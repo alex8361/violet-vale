@@ -38,6 +38,8 @@ The game opens in behind-the-person 3D view so you can see your trainer moving; 
 
 Press M (or ☰ Menu) for the slide menu: Bag items, Boxes of caught creatures, Pokédex, and your six-creature Battle Team. Catch every creature including Area Zero legendaries to earn the Shiny Charm (shinies 1 in 300 instead of 1 in 400).
 
+Creatures are drawn with bold outlines, cel shading, pattern markings and big colored-iris eyes.
+
 ## Play
 
 Open `index.html` in a browser, or serve the folder with any static host (for example GitHub Pages from the `main` branch root).
