@@ -73,7 +73,7 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">VIOLET VALE<small>BUILD V30 · monster adventure</small></div>
+  <div class="card" id="title">VIOLET VALE<small>BUILD V31 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="card" id="trainPill" title="Your training level: creatures above it will disobey">🎓 Training Lv.<b id="trainCount">10</b></div>
@@ -98,6 +98,7 @@
   <button id="rideBtn" class="secondary">Ride</button>
   <button id="storyBtn" class="secondary">📖 Story</button>
   <button id="menuBtn" class="secondary">☰ Menu (M)</button>
+  <button id="mapBtn" class="secondary">🗺 Map</button>
   <button id="interactBtn">Talk / Battle</button>
 </div>
 
@@ -172,8 +173,8 @@
 
 <script>
 'use strict';
-const BUILD = 'V30';
-const WORLD = {w:4800,h:3200};
+const BUILD = 'V31';
+const WORLD = {w:28800,h:19200}; // huge map: each section is about 10,000 steps across
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
   'Ember':{type:'fire',power:45,acc:100}, 'Flame Rush':{type:'fire',power:70,acc:95},
@@ -494,10 +495,10 @@ const TOWNS=[
   {name:'Crystal Town',x:1980,y:760,gym:'Crystal Gym'},
   {name:'Frostpeak Town',x:1750,y:470,gym:'Frost Gym'}
 ];
-for(const t of TRAINERS){t.x*=2;t.y*=2}for(const t of TOWNS){t.x*=2;t.y*=2}
-const STORES=[{name:'Vale Shop',x:2910,y:1800},...TOWNS.map(t=>({name:t.name+' Store',x:t.x+15,y:t.y+235}))];
+for(const t of TRAINERS){t.x*=12;t.y*=12}for(const t of TOWNS){t.x*=12;t.y*=12}
+const STORES=[{name:'Vale Shop',x:17460,y:10800},...TOWNS.map(t=>({name:t.name+' Store',x:t.x+15,y:t.y+235}))];
 function nearestStore(){let best=STORES[0],bd=1e9;for(const h of STORES){const d=Math.hypot(state.x-h.x,state.y-h.y);if(d<bd){bd=d;best=h}}return{...best,dist:bd}}
-const HEAL_CENTERS=[{name:'Academy Heal Center',x:1850,y:1800},...TOWNS.map(t=>({name:t.name+' Heal Center',x:t.x-95,y:t.y+105}))];
+const HEAL_CENTERS=[{name:'Academy Heal Center',x:11100,y:10800},...TOWNS.map(t=>({name:t.name+' Heal Center',x:t.x-95,y:t.y+105}))];
 function nearestHeal(){let best=HEAL_CENTERS[0],bd=1e9;for(const h of HEAL_CENTERS){const d=Math.hypot(state.x-h.x,state.y-h.y);if(d<bd){bd=d;best=h}}return{...best,dist:bd}}
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
@@ -520,9 +521,9 @@ function maxHp(c){return Math.floor(SPECIES[c.species].hp + c.level*3.2)}
 function stat(c,key){return Math.floor(SPECIES[c.species][key] + c.level*1.7)}
 
 let state = load() || {
-  started:false,x:2360,y:1520,team:[],box:[],coins:500,orbs:8,potions:3,badges:0,defeated:{},active:0,dex:{},mythical:{},items:{},repelUntil:0
+  started:false,x:14160,y:9120,bigMap:true,visitedCenters:['Academy Heal Center'],team:[],box:[],coins:500,orbs:8,potions:3,badges:0,defeated:{},active:0,dex:{},mythical:{},items:{},repelUntil:0
 };
-if(state.x<=2400&&state.y<=1600&&state.started){state.x*=2;state.y*=2}
+if(state.started&&!state.bigMap){state.x*=6;state.y*=6;state.bigMap=true}state.visitedCenters=state.visitedCenters||['Academy Heal Center'];
 state.dex=state.dex||{};state.ride=state.ride||null;state.riding=!!state.riding;state.story=state.story||{seenIntro:false,herbas:{},powers:{},battleMode:false,finalDone:false};state.story.companion=state.story.companion||null;state.story.star=state.story.star||{};state.story.pennyDone=!!state.story.pennyDone;state.story.areaZero=!!state.story.areaZero;state.story.gameComplete=!!state.story.gameComplete;state.mythical=state.mythical||{};state.items=state.items||{};state.repelUntil=state.repelUntil||0;
 (state.team||[]).concat(state.box||[]).forEach(c=>{if(c&&SPECIES[c.species])markDex(c.species,true)});
 function markDex(id,caught,shiny){const d=state.dex[id]=state.dex[id]||{};d.seen=true;if(caught)d.caught=true;if(shiny)d.shiny=true;checkShinyCharm()}
@@ -866,6 +867,7 @@ const TITANS=[
  {id:'titan4',name:'False Dragon Titan',species:'serpental',level:28,x:760,y:2050,power:'swim',powerName:'🏊 Swim',herba:'Sour Herba Mystica',place:'Lake cavern (southwest shore)'},
  {id:'titan5',name:'Quaking Earth Titan',species:'tuskelephant',level:32,x:3850,y:2750,power:'jump',powerName:'🦘 High Jump',herba:'Spicy Herba Mystica',place:'Desert cavern (southeast)'}
 ];
+for(const t of TITANS){t.x*=6;t.y*=6}
 function trainingLevel(){return Math.min(100,10+10*(state.badges||0)+(state.defeated&&state.defeated.vera?10:0)+(herbaCount()>=5?10:0)+(state.story&&state.story.battleMode?10:0))}
 function herbaCount(){return TITANS.filter(t=>state.story.herbas[t.id]).length}
 function rideName(){return state.ride?SPECIES[state.ride].name:'your ride partner'}
@@ -913,6 +915,7 @@ const STAR_BASES=[
  {id:'star-ground',type:'ground',name:'🪨 Ground Star Base',boss:'Boss Dune',x:4300,y:2900,pool:['dunepup','pebblit','bouldash'],team:[['dunepup',0],['bouldash',2],['terrhound',4]]},
  {id:'star-flying',type:'flying',name:'🪶 Flying Star Base',boss:'Boss Gale',x:2400,y:600,pool:['galeep','zephyrel','corvlet'],team:[['galeep',0],['corvlet',2],['stratowl',4]]}
 ];
+for(const b of STAR_BASES){b.x*=6;b.y*=6}
 function starCount(){return STAR_BASES.filter(b=>state.story.star[b.id]).length}
 function nextStarBase(){return STAR_BASES.find(b=>!state.story.star[b.id])}
 function pennyMessage(){
@@ -986,14 +989,14 @@ function startFinalBattle(){
 
 // Deterministic scenery
 function seeded(n){let x=Math.sin(n*999.91)*10000;return x-Math.floor(x)}
-const trees=[];for(let i=0;i<420;i++){const x=80+seeded(i+1)*4640,y=80+seeded(i+300)*3040;if(Math.hypot(x-2360,y-1300)<520)continue;if(Math.hypot((x-840)/660,(y-2240)/420)<1.15)continue;if(x>2900&&y>1760)continue;if(x>3100&&y<1300&&seeded(i+555)>.25)continue;trees.push({x,y,r:24+seeded(i+700)*22,hue:seeded(i+900)})}
-const flowers=[];for(let i=0;i<700;i++)flowers.push({x:seeded(i+1200)*WORLD.w,y:seeded(i+1600)*WORLD.h,c:choice(['#f9a8d4','#fde68a','#c4b5fd','#ffffff'])});
-const mountains=[];for(let i=0;i<60;i++){mountains.push({x:3160+seeded(i+3100)*1520,y:180+seeded(i+3400)*1040,r:55+seeded(i+3700)*70})}
-const cacti=[];for(let i=0;i<110;i++){cacti.push({x:3000+seeded(i+4100)*1640,y:1840+seeded(i+4400)*1200,s:.7+seeded(i+4700)*.7})}
+const trees=[];for(let i=0;i<1600;i++){const x=80+seeded(i+1)*28640,y=80+seeded(i+300)*19040;if(Math.hypot(x-14160,y-7800)<1500)continue;if(Math.hypot((x-5040)/3960,(y-13440)/2520)<1.15)continue;if(x>17400&&y>10560)continue;if(x>18600&&y<7800&&seeded(i+555)>.25)continue;trees.push({x,y,r:24+seeded(i+700)*22,hue:seeded(i+900)})}
+const flowers=[];for(let i=0;i<2500;i++)flowers.push({x:seeded(i+1200)*WORLD.w,y:seeded(i+1600)*WORLD.h,c:choice(['#f9a8d4','#fde68a','#c4b5fd','#ffffff'])});
+const mountains=[];for(let i=0;i<170;i++){mountains.push({x:18960+seeded(i+3100)*9120,y:1080+seeded(i+3400)*6240,r:55+seeded(i+3700)*70})}
+const cacti=[];for(let i=0;i<320;i++){cacti.push({x:18000+seeded(i+4100)*9840,y:11040+seeded(i+4400)*7200,s:.7+seeded(i+4700)*.7})}
 const buildings=[
-  {x:2020,y:1040,w:340,h:150,name:'Violet Academy',roof:'#6d28d9'},
-  {x:1660,y:1520,w:190,h:110,name:'Heal Center',roof:'#db2777'},
-  {x:2720,y:1520,w:190,h:110,name:'Vale Shop',roof:'#2563eb'},
+  {x:12120,y:6240,w:340,h:150,name:'Violet Academy',roof:'#6d28d9'},
+  {x:9960,y:9120,w:190,h:110,name:'Heal Center',roof:'#db2777'},
+  {x:16320,y:9120,w:190,h:110,name:'Vale Shop',roof:'#2563eb'},
   ...TOWNS.flatMap(t=>[
     {x:t.x-190,y:t.y-40,w:190,h:110,name:'Heal Center',roof:'#db2777'},
     {x:t.x+30,y:t.y-40,w:190,h:110,name:t.gym,roof:'#6d28d9'},
@@ -1005,7 +1008,7 @@ function blocked(x,y){
   if(x<35||y<35||x>WORLD.w-35||y>WORLD.h-35)return true;
   const pw=state.riding?state.story.powers:{};
   if(state.riding&&state.story.battleMode)return false; // 🪽 FLYING: battle mode grants flight — jump off anywhere, never lands
-  if(!pw.swim&&Math.hypot((x-840)/660,(y-2240)/410)<1)return true; // lake (Swim power crosses)
+  if(!pw.swim&&Math.hypot((x-5040)/3960,(y-13440)/2460)<1)return true; // lake (Swim power crosses)
   if(!pw.climb)for(const b of buildings)if(x>b.x-18&&x<b.x+b.w+18&&y>b.y-10&&y<b.y+b.h+24)return true;
   if(!pw.jump)for(const t of trees)if(Math.hypot(x-t.x,y-t.y)<t.r*.62)return true;
   if(!pw.glide)for(const m of mountains)if(Math.hypot(x-m.x,y-m.y)<m.r*.55)return true;
@@ -1020,9 +1023,9 @@ function spawnWilds(){
     {name:'Crystal Forest',common:['shadimp','umbraven','mossprite','zephyrel','driftloon','mukblob','puppeteer','sonibat'],uncommon:['crystail','lunamoth','ferrolet'],rare:['crystail','grinshade','sylphine','goldsprite','violetknight','illufox','ragdoll','axeblade','rageape','crimsonclaw','hatwitch','grimmtroll','catapultdrake','tombhound','chessking','hydrabyte','ironhydra','valiantblade'],legendary:'moonwing',x:[1580,2280],y:[640,880],lvl:[8,13]},
     {name:'Plains',common:['voltrix','thistlehog','dunepup','galeep','voltil','trufflet','coincat','voltorblet','growlpup'],uncommon:['emberjay','bouldash','emberhawk','raivolt','regalpuma','girafflet','punkvolt','magnetlet','wheelizard','luchahawk','plasmite'],rare:['thornback','morphkit','noctilynx','aurawolf','arcanemane','wingdrake','tuskelephant','thornzilla'],legendary:'voltisaur',legendary:null,x:[900,1460],y:[1040,1500],lvl:[5,10]}
   ];
-  for(const z of zones){z.x=z.x.map(v=>v*2);z.y=z.y.map(v=>v*2);const g=GEN_BY_HABITAT[z.name];if(g){z.common.push(...g.common);z.uncommon.push(...g.uncommon);z.rare.push(...g.rare)}}
+  for(const z of zones){z.x=z.x.map(v=>v*12);z.y=z.y.map(v=>v*12);const g=GEN_BY_HABITAT[z.name];if(g){z.common.push(...g.common);z.uncommon.push(...g.uncommon);z.rare.push(...g.rare)}}
   wilds=[];
-  for(const z of zones)for(let i=0;i<14;i++){
+  for(const z of zones)for(let i=0;i<48;i++){
     let x,y,tries=0;
     do{x=rand(z.x[0],z.x[1]);y=rand(z.y[0],z.y[1]);tries++}while(blocked(x,y)&&tries<40);
     const roll=Math.random();
@@ -1037,8 +1040,8 @@ function spawnWilds(){
   if(state.story&&state.story.areaZero){
     const pool=['chronodrake','crystalstag','ironserpent','voidmoth','originova','abyssorca','terradon','eternadrake','ozonova'];
     for(let i=0;i<14;i++){
-      const a=rand(0,6.28),r=rand(120,560);
-      wilds.push({x:2400+Math.cos(a)*r,y:1150+Math.sin(a)*r*.7,vx:rand(-12,12),vy:rand(-12,12),species:choice(pool),level:Math.floor(rand(45,61)),phase:rand(0,6.28),zone:{name:'Area Zero'},shiny:Math.random()<shinyChance()});
+      const a=rand(0,6.28),r=rand(200,1400);
+      wilds.push({x:14400+Math.cos(a)*r,y:6900+Math.sin(a)*r*.7,vx:rand(-12,12),vy:rand(-12,12),species:choice(pool),level:Math.floor(rand(45,61)),phase:rand(0,6.28),zone:{name:'Area Zero'},shiny:Math.random()<shinyChance()});
     }
   }
 }
@@ -1047,10 +1050,10 @@ function maybeOutbreak(zones){
   if(Math.random()>0.20){outbreak=null;return}
   const z=choice(zones);
   const species=choice([...z.common,...z.uncommon]);
-  const cx=rand(z.x[0]+220,z.x[1]-220),cy=rand(z.y[0]+220,z.y[1]-220);
+  const cx=rand(z.x[0]+700,z.x[1]-700),cy=rand(z.y[0]+700,z.y[1]-700);
   outbreak={species,zone:z.name,x:cx,y:cy};
   for(let i=0;i<12;i++){
-    const a=rand(0,6.28),r=rand(30,260);
+    const a=rand(0,6.28),r=rand(60,650);
     const x=clamp(cx+Math.cos(a)*r,60,WORLD.w-60),y=clamp(cy+Math.sin(a)*r*.7,60,WORLD.h-60);
     if(blocked(x,y))continue;
     wilds.push({x,y,vx:rand(-14,14),vy:rand(-14,14),species,level:Math.floor(rand(z.lvl[0]+2,z.lvl[1]+5)),phase:rand(0,6.28),zone:z,shiny:Math.random()<shinyChance(),outbreak:true});
@@ -1129,11 +1132,11 @@ function drawCreatureMap(w,x,y,scale=1){
 }
 
 function biomeColorAt(x,y){
-  if(x>3000&&y<1400)return '#dbeafe';
-  if(x>2880&&y>1720)return '#ecd29a';
-  if(x>3000&&y>=1200&&y<1880)return '#8b7bb8';
-  if(x<2040&&y>1660)return '#5da85f';
-  if(x>=1640&&x<3160&&y>1960)return '#b7c25e';
+  if(x>18000&&y<8400)return '#dbeafe';
+  if(x>17280&&y>10320)return '#ecd29a';
+  if(x>18000&&y>=7200&&y<11280)return '#8b7bb8';
+  if(x<12240&&y>9960)return '#5da85f';
+  if(x>=9840&&x<18960&&y>11760)return '#b7c25e';
   return '#77b255';
 }
 function drawSky(){
@@ -1235,8 +1238,8 @@ function collectObjects(){
   for(const t of TOWNS)objs.push({kind:'town',x:t.x,y:t.y-150,name:t.name});
   for(const tr of TRAINERS)objs.push({kind:'trainer',x:tr.x,y:tr.y,tr});
   for(const w of wilds)objs.push({kind:'wild',x:w.x,y:w.y,w});
-  objs.push({kind:'shrine',x:4100,y:640});
-  objs.push({kind:'aven',x:2520,y:1660});objs.push({kind:'nemo',x:2220,y:1660});objs.push({kind:'penny',x:2370,y:1660});for(const h of HEAL_CENTERS)objs.push({kind:'nurse',x:h.x+70,y:h.y+40});for(const b of STAR_BASES)if(!state.story.star[b.id])objs.push({kind:'starbase',x:b.x,y:b.y,base:b});objs.push({kind:'areazero',x:2400,y:1150});
+  objs.push({kind:'shrine',x:24600,y:3840});
+  objs.push({kind:'aven',x:15120,y:9960});objs.push({kind:'nemo',x:13320,y:9960});objs.push({kind:'penny',x:14220,y:9960});for(const h of HEAL_CENTERS)objs.push({kind:'nurse',x:h.x+70,y:h.y+40});for(const b of STAR_BASES)if(!state.story.star[b.id])objs.push({kind:'starbase',x:b.x,y:b.y,base:b});objs.push({kind:'areazero',x:14400,y:6900});
   for(const t of TITANS)if(!state.story.herbas[t.id])objs.push({kind:'titan',x:t.x,y:t.y,species:t.species,name:t.name});
   return objs;
 }
@@ -1353,15 +1356,15 @@ function drawSide(){
     drawObjectSide(o,sx,gy,sc);
   }
   ctx.save();ctx.strokeStyle='rgba(255,255,255,.95)';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(W/2,Math.min(H*.80,H-190)+4,58,14,0,0,7);ctx.stroke();ctx.restore();
-  if(state.riding&&state.ride){const gy=Math.min(H*.80,H-190);const lift=state.story.battleMode?120+Math.sin(performance.now()/420)*14:0;if(lift){ctx.save();ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(W/2,gy+6,64,13,0,0,7);ctx.fill();ctx.font='900 17px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText('🪽 FLYING',W/2,gy-lift-196);ctx.restore()}drawCreatureMap({species:state.ride,phase:0},W/2,gy-46-lift,2.5);drawHumanSide(W/2,gy-86-lift,1.25,facing)}
-  else drawHumanSide(W/2,Math.min(H*.80,H-190),1.55,facing);
+  if(state.riding&&state.ride){const gy=Math.min(H*.80,H-190);const lift=state.story.battleMode?120+Math.sin(performance.now()/420)*14:0;if(lift){ctx.save();ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(W/2,gy+6,64,13,0,0,7);ctx.fill();ctx.font='900 17px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText('🪽 FLYING',W/2,gy-lift-196);ctx.restore()}drawCreatureMap({species:state.ride,phase:0},W/2,gy-34-lift,1.7);drawHumanSide(W/2,gy-58-lift,0.7,facing)}
+  else drawHumanSide(W/2,Math.min(H*.80,H-190),0.85,facing);
   ctx.font='900 15px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';
   ctx.fillText('YOU',W/2,Math.min(H*.80,H-190)-238);
   drawMinimapSmall();
   // titan ◆ markers on minimap (top-right box approx 150px)
   ctx.save();ctx.fillStyle='#ef4444';ctx.font='900 13px system-ui';ctx.textAlign='center';
   for(const t of TITANS){if(state.story.herbas[t.id])continue;const mx=(W-168-14)+(t.x/WORLD.w)*168,my=(H-112-14)+(t.y/WORLD.h)*112;ctx.fillText('◆',mx,my)}
-  ctx.fillStyle='#e9d5ff';ctx.fillText('◎',(W-168-14)+(2400/WORLD.w)*168,(H-112-14)+(1150/WORLD.h)*112);ctx.fillStyle='#fbbf24';for(const b of STAR_BASES){if(state.story.star[b.id])continue;const mx=(W-168-14)+(b.x/WORLD.w)*168,my=(H-112-14)+(b.y/WORLD.h)*112;ctx.fillText('★',mx,my)}
+  ctx.fillStyle='#e9d5ff';ctx.fillText('◎',(W-168-14)+(14400/WORLD.w)*168,(H-112-14)+(6900/WORLD.h)*112);ctx.fillStyle='#fbbf24';for(const b of STAR_BASES){if(state.story.star[b.id])continue;const mx=(W-168-14)+(b.x/WORLD.w)*168,my=(H-112-14)+(b.y/WORLD.h)*112;ctx.fillText('★',mx,my)}
   ctx.restore();
 }
 function draw3D(){
@@ -1396,7 +1399,7 @@ function draw3D(){
   const objs=collectObjects().map(o=>({...o,p:project(o.x,o.y)})).filter(o=>o.p&&o.p.sx>-260&&o.p.sx<W+260)
     .sort((a,b)=>b.p.fwd-a.p.fwd);
   for(const o of objs)drawObjectSide(o,o.p.sx,o.p.gy,o.p.sc);
-  drawHumanBack(W/2,Math.min(H*.90,H-120),1.9);
+  drawHumanBack(W/2,Math.min(H*.86,H-150),0.72);
   ctx.font='900 14px system-ui';ctx.textAlign='center';ctx.fillStyle='rgba(255,255,255,.9)';
   ctx.fillText('◀ ▶ turn · ▲ walk forward · ▼ back',W/2,H-14);
   drawMinimapSmall();
@@ -1414,7 +1417,7 @@ function draw(){
   const camX=cam.x,camY=cam.y;
   ctx.fillStyle='#65a30d';ctx.fillRect(0,0,W,H);
   ctx.save();ctx.scale(zoom,zoom);ctx.translate(-camX,-camY);
-  ctx.save();ctx.scale(2,2); // biome decorations authored for the old map, doubled for the big map
+  ctx.save();ctx.scale(12,12); // biome decorations authored for the old map, scaled for the huge map
   // BIOMES: grasslands NW, icy mountains NE, lake SW, desert SE, plains S-center, crystal forest E-center
   const biome=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,90);ctx.fill()};
   biome(-60,-60,1020,780,'#77b255');            // grasslands
@@ -1445,7 +1448,7 @@ function draw(){
   label('🌾 PLAINS',1180,1060,'#3f6212');
   label('🔮 CRYSTAL FOREST',1980,665,'#5b21b6');
   // meadow patches
-  for(let i=0;i<90;i++){ctx.fillStyle=i%2?'rgba(132,204,22,.35)':'rgba(34,197,94,.28)';ctx.beginPath();ctx.ellipse(seeded(i+40)*WORLD.w,seeded(i+80)*WORLD.h,120+seeded(i)*180,60+seeded(i+9)*90,seeded(i+3)*3,0,7);ctx.fill()}
+  for(let i=0;i<90;i++){ctx.fillStyle=i%2?'rgba(132,204,22,.35)':'rgba(34,197,94,.28)';ctx.beginPath();ctx.ellipse(seeded(i+40)*2400,seeded(i+80)*1600,120+seeded(i)*180,60+seeded(i+9)*90,seeded(i+3)*3,0,7);ctx.fill()}
   // paths
   ctx.strokeStyle='#d6b48c';ctx.lineWidth=72;ctx.lineCap='round';
   ctx.beginPath();ctx.moveTo(1180,1500);ctx.quadraticCurveTo(1120,1050,1180,680);ctx.quadraticCurveTo(1200,430,1180,210);ctx.stroke();
@@ -1458,7 +1461,7 @@ function draw(){
   // crystal cave area
   ctx.fillStyle='rgba(109,40,217,.28)';ctx.beginPath();ctx.ellipse(2020,360,330,250,0,0,7);ctx.fill();
   for(let i=0;i<28;i++){const x=1760+seeded(i+2000)*520,y=150+seeded(i+2300)*430,s=18+seeded(i+2600)*42;ctx.fillStyle=i%2?'#a78bfa':'#e9d5ff';ctx.beginPath();ctx.moveTo(x,y-s);ctx.lineTo(x+s*.45,y+s*.5);ctx.lineTo(x-s*.45,y+s*.5);ctx.closePath();ctx.fill()}
-  for(const f of flowers){ctx.fillStyle=f.c;ctx.beginPath();ctx.arc(f.x,f.y,3,0,7);ctx.fill()}
+  for(const f of flowers){ctx.fillStyle=f.c;ctx.beginPath();ctx.arc(f.x/12,f.y/12,1.6,0,7);ctx.fill()}
   // arena
   ctx.fillStyle='#ede9fe';ctx.beginPath();ctx.ellipse(1180,250,210,105,0,0,7);ctx.fill();
   ctx.strokeStyle='#7c3aed';ctx.lineWidth=8;ctx.beginPath();ctx.ellipse(1180,250,170,78,0,0,7);ctx.stroke();
@@ -1500,11 +1503,11 @@ function draw(){
     ctx.fillStyle='rgba(255,255,255,.20)';for(let k=0;k<5;k++){ctx.beginPath();ctx.arc(t.x+(seeded(t.x+k)-.5)*t.r*1.2,t.y-18+(seeded(t.y+k)-.5)*t.r,3,0,7);ctx.fill()}
   }
   // mythic shrine
-  ctx.fillStyle='#ede9fe';ctx.beginPath();ctx.ellipse(4100,600,95,52,0,0,7);ctx.fill();
-  ctx.strokeStyle='#a855f7';ctx.lineWidth=6;ctx.beginPath();ctx.ellipse(4100,600,78,40,0,0,7);ctx.stroke();
-  for(const dx of[-52,52]){ctx.fillStyle='#c084fc';ctx.beginPath();ctx.moveTo(4100+dx,410);ctx.lineTo(4100+dx+20,600);ctx.lineTo(4100+dx-20,600);ctx.closePath();ctx.fill()}
-  ctx.fillStyle='#e9d5ff';ctx.beginPath();ctx.moveTo(4100,370);ctx.lineTo(4164,570);ctx.lineTo(4036,570);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#6d28d9';ctx.font='900 19px system-ui';ctx.textAlign='center';ctx.fillText('✦ MYTHIC SHRINE ✦',4100,336);
+  ctx.fillStyle='#ede9fe';ctx.beginPath();ctx.ellipse(24600,3600,95,52,0,0,7);ctx.fill();
+  ctx.strokeStyle='#a855f7';ctx.lineWidth=6;ctx.beginPath();ctx.ellipse(24600,3600,78,40,0,0,7);ctx.stroke();
+  for(const dx of[-52,52]){ctx.fillStyle='#c084fc';ctx.beginPath();ctx.moveTo(24600+dx,3410);ctx.lineTo(24600+dx+20,3600);ctx.lineTo(24600+dx-20,3600);ctx.closePath();ctx.fill()}
+  ctx.fillStyle='#e9d5ff';ctx.beginPath();ctx.moveTo(24600,3370);ctx.lineTo(24664,3570);ctx.lineTo(24536,3570);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#6d28d9';ctx.font='900 19px system-ui';ctx.textAlign='center';ctx.fillText('✦ MYTHIC SHRINE ✦',24600,3336);
   // town signs
   ctx.font='900 24px system-ui';ctx.textAlign='center';
   for(const t of TOWNS){ctx.fillStyle='rgba(255,255,255,.65)';const w=ctx.measureText(t.name).width+30;ctx.beginPath();ctx.roundRect(t.x-w/2,t.y-118,w,40,20);ctx.fill();ctx.fillStyle='#31235c';ctx.fillText(t.name,t.x,t.y-90)}
@@ -1616,7 +1619,7 @@ function update(dt){
     if(keys.left)dx-=1;if(keys.right)dx+=1;if(keys.up)dy-=1;if(keys.down)dy+=1;
     if(dx||dy)yaw=Math.atan2(dy,dx);
   }
-  const speed=((keys.sprint||sprintTouch)?520:320)*(state.riding?(state.story.battleMode?3.4:state.story.powers.sprint?2.7:1.9):1);
+  const speed=((keys.sprint||sprintTouch)?760:440)*(state.riding?(state.story.battleMode?3.4:state.story.powers.sprint?2.7:1.9):1);
   moving=!!(dx||dy);if(dx)facing=dx>0?1:-1;if(dy)facingY=dy>0?1:-1;if(moving)walkPhase+=dt*11;
   if(dx||dy){const len=Math.hypot(dx,dy);const nx=state.x+dx/len*speed*dt,ny=state.y+dy/len*speed*dt;
     if(!blocked(nx,state.y))state.x=nx;if(!blocked(state.x,ny))state.y=ny;}
@@ -1626,7 +1629,8 @@ function update(dt){
     if(!blocked(nx,ny)&&nx>w.zone.x[0]&&nx<w.zone.x[1]&&ny>w.zone.y[0]&&ny<w.zone.y[1]){w.x=nx;w.y=ny}else{w.vx*=-1;w.vy*=-1}
     if(dist(state,w)<48&&Date.now()>state.repelUntil)startBattle(makeCreature(w.species,w.level,w.shiny),{wild:w,canCatch:true});
   }
-  $('healBtn').disabled = nearestHeal().dist>170;
+  const nh=nearestHeal();$('healBtn').disabled = nh.dist>170;
+  if(nh.dist<260&&!state.visitedCenters.includes(nh.name)){state.visitedCenters.push(nh.name);save();toast(`🏥 You reached the ${nh.name}! Press 🗺 Map anytime to fly back here.`,6000)}
 }
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);draw();requestAnimationFrame(loop)}
 
@@ -1889,6 +1893,23 @@ function openBoxes(){
     else{const lead=state.team[state.active];state.team[state.active]=c;state.box[i]=lead;toast(`Swapped: ${SPECIES[c.species].name} is in your battle team, ${SPECIES[lead.species].name} went to the boxes.`)}
     save();openBoxes();});
 }
+$('mapBtn').onclick=()=>{
+  const rows=HEAL_CENTERS.map(h=>{const v=state.visitedCenters.includes(h.name);
+    return `<div class="row"><span style="flex:1"><b>${v?'🏥':'🔒'} ${h.name}</b><br><small class="muted">${v?'Visited — you can fly here':'Not reached yet — walk there first to unlock flying'}</small></span><button data-fly="${h.name}" ${v?'':'disabled'}>🪽 Fly</button></div>`}).join('');
+  openPanel('🗺 Whole Map — fly to a Heal Center',`<div style="position:relative;height:300px;border-radius:16px;overflow:hidden;background:linear-gradient(135deg,#77b255 0 38%,#dbeafe 38% 55%,#8b7bb8 55% 68%,#ecd29a 68% 100%);border:3px solid #4c1d95">
+    <span style="position:absolute;left:6%;top:8%;font-weight:900">🌿 Grasslands</span>
+    <span style="position:absolute;right:6%;top:8%;font-weight:900">🏔 Icy Mountains</span>
+    <span style="position:absolute;left:6%;bottom:8%;font-weight:900">💧 Lake</span>
+    <span style="position:absolute;left:42%;bottom:8%;font-weight:900">🌾 Plains</span>
+    <span style="position:absolute;right:6%;bottom:8%;font-weight:900">🏜 Desert</span>
+    <span style="position:absolute;right:8%;top:42%;font-weight:900">🔮 Crystal Forest</span>
+    <span style="position:absolute;left:47%;top:40%;font-size:22px" title="Area Zero">◎</span>
+    ${HEAL_CENTERS.map(h=>`<span style="position:absolute;left:${h.x/WORLD.w*100}%;top:${h.y/WORLD.h*100}%;transform:translate(-50%,-50%);font-size:20px" title="${h.name}">${state.visitedCenters.includes(h.name)?'🏥':'🔒'}</span>`).join('')}
+    <span style="position:absolute;left:${state.x/WORLD.w*100}%;top:${state.y/WORLD.h*100}%;transform:translate(-50%,-50%);font-size:22px" title="You">🧑</span>
+  </div><p class="muted">The whole map is huge — about <b>10,000 steps</b> across each section! Reach a Heal Center once, then fly back to it anytime.</p>${rows}`);
+  document.querySelectorAll('[data-fly]').forEach(b=>b.onclick=()=>{const h=HEAL_CENTERS.find(x=>x.name===b.dataset.fly);
+    state.x=h.x;state.y=h.y+190;cam.x=null;save();closePanel();toast(`🪽 You flew to the ${h.name}!`,5200);objective();});
+};
 $('viewBtn').onclick=()=>{
   viewMode=viewMode==='side'?'3d':viewMode==='3d'?'map':'side';
   $('viewBtn').textContent='View: '+(viewMode==='side'?'Side':viewMode==='3d'?'3D Person':'Map');
@@ -1914,7 +1935,7 @@ function buyItem(key){
 function useItem(key){
   if(!(state.items[key]>0))return;
   if(key==='repel'){state.items[key]--;state.repelUntil=Date.now()+90000;save();closePanel();toast('Repel active: wild creatures avoid you for 90 seconds.');return}
-  if(key==='escapeRope'){state.items[key]--;state.x=2360;state.y=1800;cam.x=null;save();closePanel();toast('You escaped back to the Academy!');return}
+  if(key==='escapeRope'){state.items[key]--;state.x=14160;state.y=10800;cam.x=null;save();closePanel();toast('You escaped back to the Academy!');return}
   if(key==='greatOrb'||key==='ultraOrb'){orbType=key;closePanel();toast(`${ITEMS[key].name} selected for your next catch.`);return}
   if(key==='superPotion'){toast('Super Potions are used in battle with the potion button.');return}
   // target-a-partner items: stones, revive, rare candy
@@ -1947,7 +1968,7 @@ $('healBtn').onclick=()=>{
 };
 $('interactBtn').onclick=()=>{
   if(battle)return;
-  if(Math.hypot(state.x-2400,state.y-1150)<210){
+  if(Math.hypot(state.x-14400,state.y-6900)<210){
     checkAreaZero();
     if(!state.story.areaZero){
       toast(`🔒 Area Zero is sealed. Complete every story first: Aven ${state.story.finalDone?'✅':'⬜'} · Nemo/Vera ${state.defeated.leader?'✅':'⬜'} · Penny ${state.story.pennyDone?'✅':'⬜'}`,6400);return;
@@ -1961,7 +1982,7 @@ $('interactBtn').onclick=()=>{
   }
   const base=STAR_BASES.find(b=>!state.story.star[b.id]&&Math.hypot(state.x-b.x,state.y-b.y)<200);
   if(base){startRaid(base);return}
-  if(Math.hypot(state.x-2370,state.y-1660)<120){
+  if(Math.hypot(state.x-14220,state.y-9960)<120){
     if(starCount()>=9&&!state.story.pennyDone){
       showStory([{art:'🎒😳',title:'Penny’s secret',text:'Penny hugs her backpack. “I… I have to tell you the truth. I am Team Star’s boss. I asked you to raid the bases because I could not stop them myself. But I have to battle you now — for Team Star!”'}],()=>{
         const team=[['cindermane',44],['brookmane',45],['voltmane',46],['fernmane',47],['frostmane',48],['ribbomane',50]];
@@ -1973,15 +1994,15 @@ $('interactBtn').onclick=()=>{
   }
   const titan=TITANS.find(t=>!state.story.herbas[t.id]&&Math.hypot(state.x-t.x,state.y-t.y)<190);
   if(titan){startTitanBattle(titan);return}
-  if(herbaCount()>=5&&!state.story.finalDone&&Math.hypot(state.x-4100,state.y-640)<260){startFinalBattle();return}
-  if(Math.hypot(state.x-2220,state.y-1660)<120){
+  if(herbaCount()>=5&&!state.story.finalDone&&Math.hypot(state.x-24600,state.y-3840)<260){startFinalBattle();return}
+  if(Math.hypot(state.x-13320,state.y-9960)<120){
     const b=state.badges||0;
     const nemoTeam=[['voltil',8+b*4],['emberhawk',10+b*4],['raivolt',12+b*4]];
     toast(`⚔️ Nemo: “There you are! Battle me — right now! I never say no to a battle!”`,3600);
     startBattle(makeCreature(nemoTeam[0][0],nemoTeam[0][1]),{trainer:{id:'nemo',name:'Nemo',reward:200+b*120,badge:false,line:'Battling is the BEST! Show me what you learned at the gyms!'},trainerQueue:nemoTeam.slice(1),canCatch:false});
     return}
-  if(Math.hypot(state.x-2520,state.y-1660)<120){toast('🧑 Aven: “'+(herbaCount()>=5?'The opposite dragon is at the Mythic Shrine, northeast! I believe in you two!':'Bramblefang is counting on the next sandwich. The Titan is marked ◆ on your minimap — heal up, then let’s go!')+'”',5200);return}
-  if(Math.hypot(state.x-4100,state.y-640)<220){
+  if(Math.hypot(state.x-15120,state.y-9960)<120){toast('🧑 Aven: “'+(herbaCount()>=5?'The opposite dragon is at the Mythic Shrine, northeast! I believe in you two!':'Bramblefang is counting on the next sandwich. The Titan is marked ◆ on your minimap — heal up, then let’s go!')+'”',5200);return}
+  if(Math.hypot(state.x-24600,state.y-3840)<220){
     const mythic=!state.mythical.prismira?'prismira':!state.mythical.chronowisp?'chronowisp':choice(['prismira','chronowisp']);
     toast('The shrine crystals sing… a mythical creature appears!');
     startBattle(makeCreature(mythic,24),{canCatch:true});return;
