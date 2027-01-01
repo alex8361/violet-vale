@@ -86,7 +86,7 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">VIOLET VALE<small>BUILD V40 · monster adventure</small></div>
+  <div class="card" id="title">VIOLET VALE<small>BUILD V41 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="card" id="trainPill" title="Your training level: creatures above it will disobey">🎓 Training Lv.<b id="trainCount">10</b></div>
@@ -193,7 +193,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V40';
+const BUILD = 'V41';
 const WORLD = {w:28800,h:19200}; // huge map: each section is about 10,000 steps across
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -1815,7 +1815,7 @@ function canFight(c){return c.hp>0&&(state.story.battleMode||!state.ride||c.spec
 function activeCreature(){return state.team[state.active]&&canFight(state.team[state.active])?state.team[state.active]:state.team.find(canFight)}
 function fighterHTML(c,label){
   const s=SPECIES[c.species];const pct=clamp(c.hp/c.maxHp*100,0,100);
-  return `<div class="info"><div class="type">${label} · ${s.type}</div><br><b style="font-size:20px">${c.shiny?'✨ Shiny ':''}${s.name}</b> Lv.${c.level}<div class="hpbar"><div class="hpfill ${pct<30?'low':''}" style="width:${pct}%;${pct<55&&pct>=30?'background:linear-gradient(90deg,#f59e0b,#facc15)':''}"></div></div><small>HP ${Math.ceil(c.hp)} / ${c.maxHp}</small>${label==='Your partner'?`<div class="hpbar" style="height:7px"><div class="hpfill" style="width:${c.level>=100?100:clamp(c.xp/(c.level*22)*100,0,100)}%;background:linear-gradient(90deg,#38bdf8,#818cf8)"></div></div><small>⭐ XP ${c.xp} / ${c.level>=100?'MAX':c.level*22} to Lv.${Math.min(100,c.level+1)}${nextEvolveLevel(c)?` · evolves at Lv.${nextEvolveLevel(c)}`:''}</small>`:''}</div><div class="art" style="${c.shiny?'filter:hue-rotate(140deg) saturate(1.5)':''}">${creatureSVG(c.species,168)}</div>`;
+  return `<div class="info"><div class="type">${label} · ${s.type}</div><br><b style="font-size:20px">${c.shiny?'✨ Shiny ':''}${s.name}</b> Lv.${c.level}<div class="hpbar"><div class="hpfill ${pct<30?'low':''}" style="width:${pct}%;${pct<55&&pct>=30?'background:linear-gradient(90deg,#f59e0b,#facc15)':''}"></div></div><small>HP ${Math.ceil(c.hp)} / ${c.maxHp}${c.status?` · ${{burn:'🔥 BURNED',poison:'☠️ POISONED',paralyzed:'⚡ PARALYZED'}[c.status]}`:''}${c.confused>0?' · 💫 CONFUSED':''}</small>${label==='Your partner'?`<div class="hpbar" style="height:7px"><div class="hpfill" style="width:${c.level>=100?100:clamp(c.xp/(c.level*22)*100,0,100)}%;background:linear-gradient(90deg,#38bdf8,#818cf8)"></div></div><small>⭐ XP ${c.xp} / ${c.level>=100?'MAX':c.level*22} to Lv.${Math.min(100,c.level+1)}${nextEvolveLevel(c)?` · evolves at Lv.${nextEvolveLevel(c)}`:''}</small>`:''}</div><div class="art" style="${c.shiny?'filter:hue-rotate(140deg) saturate(1.5)':''}">${creatureSVG(c.species,168)}</div>`;
 }
 function catchChance(type,e){
   if(type==='masterBall')return 1; // Master Ball: 100% catch
@@ -1883,7 +1883,7 @@ function endBattle(msg){
     const t=battle.titan;state.story.herbas[t.id]=true;state.story.powers[t.power]=true;state.coins+=600;
     const ride=state.team.find(c=>c.species===state.ride);if(ride){ride.level+=2;ride.maxHp=maxHp(ride);ride.hp=ride.maxHp}
     save();updateCoins();
-    state.team.forEach(c=>c.hp=c.maxHp);
+    state.team.forEach(c=>{c.hp=c.maxHp;c.status=null;c.confused=0});
     setTimeout(()=>showStory([
       {art:'🧑‍🍳🥪',title:`Aven makes a sandwich!`,text:`“We found the ${t.herba}!” Aven sets up his picnic table right in the cavern and makes a giant sandwich with the herb. He makes one for you too — your whole team is fully healed!`},
       {art:'🐕🥪',title:`Aven shares with Bramblefang`,text:`Aven kneels beside his sick partner. “Here, Bramblefang. Eat slowly.” The big hound takes a tiny bite… then another. ${['His tail thumps once. “He ate it! He really ate it!” Aven cries.','His eyes open a little brighter. He lifts his head by himself!','He sits up and licks Aven’s hand. Aven laughs through happy tears.','He stands on shaky legs and takes three whole steps!','He gobbles the last sandwich, BARK BARK! Bramblefang is FULLY RECOVERED — running in happy circles around Aven!'][herbaCount()-1]} (Bramblefang’s recovery: ${herbaCount()}/5 sandwiches)`},
@@ -1924,15 +1924,27 @@ function endBattle(msg){
 }
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function effectiveness(moveType,defType){return (TYPE_CHART[moveType]&&TYPE_CHART[moveType][defType]!==undefined)?TYPE_CHART[moveType][defType]:1}
+const STATUS_MOVES={'Ember':['burn',10],'Flame Rush':['burn',10],'Flame Fang':['burn',10],'Fire Punch':['burn',10],'Flamethrower':['burn',10],'Fire Blast':['burn',10],'Heat Wave':['burn',10],'Flare Blitz':['burn',10],'Scald':['burn',30],'Burning Jealousy':['burn',30],'Temper Flare':['burn',20],'Heat Crash':['burn',20],'Toxic':['poison',90],'Sludge Bomb':['poison',30],'Sludge Wave':['poison',10],'Gunk Shot':['poison',30],'Venoshock':['poison',30],'Toxic Spikes':['poison',50],'Thunderbolt':['paralyzed',10],'Thunder Crash':['paralyzed',30],'Thunder Fang':['paralyzed',10],'Thunder Punch':['paralyzed',10],'Body Slam':['paralyzed',30],'Spark':['paralyzed',30],'Eerie Impulse':['paralyzed',50],'Confuse Ray':['confused',100],'Hurricane':['confused',30],'Water Pulse':['confused',20],'Psybeam':['confused',10],'Moon Pulse':['confused',20]};
+const RECOIL_MOVES={'Brave Bird':1/3,'Flare Blitz':1/3,'Double-Edge':1/3,'Wood Hammer':1/3,'Takedown Rush':1/4,'Wild Charge':1/4,'Head Charge':1/4};
 async function doAttack(attacker,defender,moveName,attackerLabel){
   const move=MOVES[moveName];
+  if(attacker.status==='paralyzed'&&Math.random()<.25){renderBattle(`⚡ ${attackerLabel} is paralyzed and can't move!`);await wait(900);return}
+  if(attacker.confused>0){attacker.confused--;if(Math.random()<1/3){const self=Math.max(1,Math.floor(attacker.maxHp/12));attacker.hp=clamp(attacker.hp-self,0,attacker.maxHp);renderBattle(`💫 ${attackerLabel} is confused and hurt itself for ${self} damage!`);await wait(900);return}else if(attacker.confused===0){renderBattle(`💫 ${attackerLabel} snapped out of confusion!`);await wait(700)}}
   if(Math.random()*100>move.acc){renderBattle(`${attackerLabel} used ${moveName}, but it missed!`);await wait(750);return}
   const eff=effectiveness(move.type,SPECIES[defender.species].type);
   if(eff===0){renderBattle(`${attackerLabel} used ${moveName}. It had no effect!`);await wait(750);return}
   const crit=Math.random()<.08?1.5:1;
   let dmg=Math.floor((((attacker.level*2/5+2)*move.power*stat(attacker,'atk')/stat(defender,'def'))/50+2)*eff*crit*rand(.85,1));
   dmg=Math.max(1,dmg);defender.hp=clamp(defender.hp-dmg,0,defender.maxHp);
-  let note=eff>1?' Super effective!':eff<1?' Not very effective…':'';
+  let recoil=0;if(RECOIL_MOVES[moveName]){recoil=Math.max(1,Math.floor(dmg*RECOIL_MOVES[moveName]));attacker.hp=clamp(attacker.hp-recoil,0,attacker.maxHp)}
+  let note=eff>1?' Super effective!':eff<1?' Not very effective…':'';if(recoil)note+=` ${attackerLabel} took ${recoil} recoil damage!`;
+  const sm=STATUS_MOVES[moveName];
+  if(sm&&defender.hp>0&&Math.random()*100<sm[1]){
+    const defType=SPECIES[defender.species].type,defName=SPECIES[defender.species].name;
+    if(sm[0]==='confused'&&!(defender.confused>0)){defender.confused=2+Math.floor(Math.random()*3);note+=` 💫 ${defName} became confused!`}
+    else if(sm[0]!=='confused'&&!defender.status&&!(sm[0]==='burn'&&defType==='fire')&&!(sm[0]==='paralyzed'&&defType==='electric')){defender.status=sm[0];note+=` ${{burn:'🔥',poison:'☠️',paralyzed:'⚡'}[sm[0]]} ${defName} is ${sm[0]==='paralyzed'?'paralyzed':sm[0]+'ed'}!`}
+  }
+  if((attacker.status==='burn'||attacker.status==='poison')&&attacker.hp>0){const chip=Math.max(1,Math.floor(attacker.maxHp/16));attacker.hp=clamp(attacker.hp-chip,0,attacker.maxHp);note+=` ${attacker.status==='burn'?'🔥':'☠️'} ${attackerLabel} lost ${chip} HP from its ${attacker.status}!`}
   if(crit>1)note+=' Critical hit!';
   renderBattle(`${attackerLabel} used ${moveName}! ${dmg} damage.${note}`);
   const atkEl=document.getElementById(attacker===battle.player?'playerCard':'enemyCard');
@@ -1953,7 +1965,7 @@ async function handlePlayerFaint(){
   if(next){state.active=state.team.indexOf(next);battle.player=next;renderBattle(`Go, ${SPECIES[next.species].name}!`);await wait(650)}
   else{
     const lost=Math.min(100,state.coins);state.coins-=lost;
-    const hc=nearestHeal();state.x=hc.x;state.y=hc.y+40;state.team.forEach(c=>c.hp=c.maxHp);
+    const hc=nearestHeal();state.x=hc.x;state.y=hc.y+40;state.team.forEach(c=>{c.hp=c.maxHp;c.status=null;c.confused=0});
     endBattle(`Your team fainted and hurried to ${hc.name}. Lost ${lost} coins, but everyone is healed.`);
   }
 }
@@ -2016,11 +2028,13 @@ async function playerMove(moveName){
   const playerFirst=stat(battle.player,'spd')>=stat(battle.enemy,'spd');
   if(playerFirst){await doAttack(battle.player,battle.enemy,moveName,SPECIES[battle.player.species].name);
     if(battle&&battle.enemy.hp<=0){await winBattle();return}
+    if(battle&&battle.player.hp<=0){await handlePlayerFaint();if(battle){battle.busy=false;renderBattle('What will your partner do?')}return}
     await enemyTurn();
   }else{
     await enemyTurn();if(!battle)return;
     if(battle.player.hp>0){await doAttack(battle.player,battle.enemy,moveName,SPECIES[battle.player.species].name);
-      if(battle&&battle.enemy.hp<=0){await winBattle();return}}
+      if(battle&&battle.enemy.hp<=0){await winBattle();return}
+      if(battle&&battle.player.hp<=0){await handlePlayerFaint();if(battle){battle.busy=false;renderBattle('What will your partner do?')}return}}
   }
   if(battle){battle.busy=false;renderBattle('What will your partner do?')}
 }
@@ -2242,7 +2256,7 @@ $('healBtn').onclick=()=>{
     {art:'👩‍⚕️💗',title:'Nurse Joy',text:`“Welcome to the ${h.name}! I’m Nurse Joy. Let me take your orbs and heal the creatures inside.” You hand Nurse Joy ${state.team.length} orb${state.team.length===1?'':'s'}: ${names}.`},
     {art:'🔮✨🎵',title:'Healing…',text:'Nurse Joy places your orbs on the healing machine. Ding… ding… ding-ding-ding! 🎵 The orbs glow soft pink as every creature inside rests and recovers.'},
     {art:'💖',title:'All healed!',text:`“Thank you for waiting! Your creatures are fully healed. We hope to see you again!” — Nurse Joy hands your orbs back with a smile.`}
-  ],()=>{state.team.forEach(c=>c.hp=c.maxHp);save();toast('💖 Nurse Joy healed your whole team!')});
+  ],()=>{state.team.forEach(c=>{c.hp=c.maxHp;c.status=null;c.confused=0});save();toast('💖 Nurse Joy healed your whole team!')});
 };
 $('interactBtn').onclick=()=>{
   if(battle)return;
