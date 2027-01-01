@@ -86,7 +86,7 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">VIOLET VALE<small>BUILD V41 · monster adventure</small></div>
+  <div class="card" id="title">VIOLET VALE<small>BUILD V42 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="card" id="trainPill" title="Your training level: creatures above it will disobey">🎓 Training Lv.<b id="trainCount">10</b></div>
@@ -193,7 +193,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V41';
+const BUILD = 'V42';
 const WORLD = {w:28800,h:19200}; // huge map: each section is about 10,000 steps across
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -2316,7 +2316,7 @@ document.querySelectorAll('#dpad button').forEach(b=>{
 $('sprintBtn').addEventListener('pointerdown',e=>{e.preventDefault();sprintTouch=true});
 addEventListener('pointerup',()=>sprintTouch=false);
 
-objective();spawnWilds();
+objective();spawnWilds();updateCoins();
 if(!state.started)showStory(introPages(),()=>showStarters());else toast('Welcome back to Violet Vale! Tap 📖 Story or 📱 for your quest.');
 requestAnimationFrame(loop);
 </script>
