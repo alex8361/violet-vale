@@ -34,6 +34,8 @@ Complete every story (Aven, Nemo and Penny) to unlock Area Zero at the center of
 
 Area Zero legendaries include Originova, Abyssorca, Terradon, Eternadrake and Ozonova.
 
+The game opens in behind-the-person 3D view so you can see your trainer moving; tap View to switch to Side or Map.
+
 ## Play
 
 Open `index.html` in a browser, or serve the folder with any static host (for example GitHub Pages from the `main` branch root).

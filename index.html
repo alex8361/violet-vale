@@ -73,7 +73,7 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">VIOLET VALE<small>BUILD V25 · monster adventure</small></div>
+  <div class="card" id="title">VIOLET VALE<small>BUILD V26 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="card" id="trainPill" title="Your training level: creatures above it will disobey">🎓 Training Lv.<b id="trainCount">10</b></div>
@@ -82,7 +82,7 @@
     <button id="dexBtn" class="secondary">Dex</button>
     <button id="shopBtn" class="secondary">Bag / Shop</button>
     <button id="healBtn" class="secondary" disabled>Heal Center</button>
-    <button id="viewBtn" class="secondary">View: Side</button>
+    <button id="viewBtn" class="secondary">View: 3D Person</button>
   </div>
 </div>
 <div class="card" id="toast"></div>
@@ -160,7 +160,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V25';
+const BUILD = 'V26';
 const WORLD = {w:4800,h:3200};
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -520,7 +520,7 @@ let keys={};
 let sprintTouch=false;
 let last=performance.now();
 let cam={x:null,y:null};let facing=1;let facingY=1;let walkPhase=0;let moving=false;
-let viewMode='side';let yaw=-Math.PI/2;
+let viewMode='3d';let yaw=-Math.PI/2;
 let toastTimer=0;
 
 function updateCoins(){const el=document.getElementById('coinCount');if(el)el.textContent=state.coins;const tc=document.getElementById('trainCount');if(tc&&typeof trainingLevel==='function')tc.textContent=trainingLevel()}
@@ -1359,7 +1359,7 @@ function draw3D(){
   const objs=collectObjects().map(o=>({...o,p:project(o.x,o.y)})).filter(o=>o.p&&o.p.sx>-260&&o.p.sx<W+260)
     .sort((a,b)=>b.p.fwd-a.p.fwd);
   for(const o of objs)drawObjectSide(o,o.p.sx,o.p.gy,o.p.sc);
-  drawHumanBack(W/2,H*.96,1.9);
+  drawHumanBack(W/2,Math.min(H*.90,H-120),1.9);
   ctx.font='900 14px system-ui';ctx.textAlign='center';ctx.fillStyle='rgba(255,255,255,.9)';
   ctx.fillText('◀ ▶ turn · ▲ walk forward · ▼ back',W/2,H-14);
   drawMinimapSmall();
