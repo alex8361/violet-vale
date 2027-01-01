@@ -16,6 +16,8 @@ Page two favorites include Violetknight and Emberknight, Serpental, Aurawolf, Il
 
 Final-page legends include Mossnail, Snowleopard, Vesseldeer and Flamefish. At the start you also choose a ride partner, Pyrodrake or Voltisaur, and can mount it anytime with the Ride button for a speed boost.
 
+Story mode: the day before the academy a mysterious dragon loses its powers, eats your mom's sandwich and becomes your ride partner. Principal Cleve starts the adventure, Professor Turo calls your floating phone, and with Aven you defeat five Titan bosses for the Herba Mystica to restore Sprint, Glide, Climb, Swim and High Jump — then battle the opposite dragon to unlock Battle Mode.
+
 ## Play
 
 Open `index.html` in a browser, or serve the folder with any static host (for example GitHub Pages from the `main` branch root).

@@ -71,7 +71,7 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">VIOLET VALE<small>BUILD V13 · monster adventure</small></div>
+  <div class="card" id="title">VIOLET VALE<small>BUILD V14 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="btns">
@@ -89,9 +89,11 @@
   <button data-dir="left">◀</button><span class="blank"></span><button data-dir="right">▶</button>
   <span class="blank"></span><button data-dir="down">▼</button><span class="blank"></span>
 </div>
+<button id="phoneBtn" title="Floating phone" style="position:fixed;right:14px;top:86px;z-index:6;width:56px;height:56px;border-radius:50%;font-size:26px;background:linear-gradient(145deg,#7c3aed,#db2777);color:#fff;border:3px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,.45)">📱</button>
 <div id="actions">
   <button id="sprintBtn" class="secondary">Sprint</button>
   <button id="rideBtn" class="secondary">Ride</button>
+  <button id="storyBtn" class="secondary">📖 Story</button>
   <button id="interactBtn">Talk / Battle</button>
 </div>
 
@@ -110,6 +112,14 @@
     <h1>Choose your ride partner</h1>
     <p class="muted">Two legendary dragons offer to carry you across the vale. Pick one — it joins your team and you can ride it anytime with the Ride button for a big speed boost.</p>
     <div class="starters" id="rides" style="grid-template-columns:repeat(2,1fr)"></div>
+  </div>
+</div>
+<div class="modal" id="storyModal">
+  <div class="sheet">
+    <div id="storyArt" style="text-align:center;font-size:64px"></div>
+    <h1 id="storyTitle"></h1>
+    <p id="storyText" style="font-size:17px;line-height:1.55"></p>
+    <button id="storyNext" style="width:100%;padding:14px;font-size:17px">Next ▶</button>
   </div>
 </div>
 <div class="modal" id="panelModal">
@@ -136,7 +146,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V13';
+const BUILD = 'V14';
 const WORLD = {w:4800,h:3200};
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -469,7 +479,7 @@ let state = load() || {
   started:false,x:2360,y:1520,team:[],box:[],coins:500,orbs:8,potions:3,badges:0,defeated:{},active:0,dex:{},mythical:{},items:{},repelUntil:0
 };
 if(state.x<=2400&&state.y<=1600&&state.started){state.x*=2;state.y*=2}
-state.dex=state.dex||{};state.ride=state.ride||null;state.riding=!!state.riding;state.mythical=state.mythical||{};state.items=state.items||{};state.repelUntil=state.repelUntil||0;
+state.dex=state.dex||{};state.ride=state.ride||null;state.riding=!!state.riding;state.story=state.story||{seenIntro:false,herbas:{},powers:{},battleMode:false,finalDone:false};state.mythical=state.mythical||{};state.items=state.items||{};state.repelUntil=state.repelUntil||0;
 (state.team||[]).concat(state.box||[]).forEach(c=>{if(c&&SPECIES[c.species])markDex(c.species,true)});
 function markDex(id,caught,shiny){const d=state.dex[id]=state.dex[id]||{};d.seen=true;if(caught)d.caught=true;if(shiny)d.shiny=true}
 let wilds=[];
@@ -487,6 +497,12 @@ function load(){try{return JSON.parse(localStorage.getItem('violet-vale-save-v1'
 function toast(msg,ms=3200){const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display='none',ms)}
 function objective(){
   let text='Explore the valley. Walk into a wild creature to battle and catch it.';
+  if(state.started&&state.ride&&!state.story.finalDone){
+    const n=herbaCount();
+    if(n<5){const nx=TITANS.find(t=>!state.story.herbas[t.id]);text=`📖 Story: with Aven, defeat the ${nx.name} (Lv.${nx.level}) in the ${nx.place} ◆ for the ${nx.herba} (${n}/5) → ${rideName()} learns ${nx.powerName}. Tap 📱 anytime.`}
+    else text=`📖 Story finale: battle ${SPECIES[oppositeRide()].name} at the Mythic Shrine (northeast) to unlock Battle Mode for ${rideName()}!`;
+    $('objectiveText').textContent=text;return;
+  }
   if(!state.started) text='Choose your first partner.';
   else if(state.team.length<3) text=`Catch ${3-state.team.length} more creature${state.team.length===2?'':'s'} in the meadow, lake, or forest.`;
   else if(!state.defeated.mia) text='Battle Student Mia west of the academy, then visit Meadowbrook Town (northwest) for your first gym badge.';
@@ -774,7 +790,8 @@ function showRides(){
     if(!state.team.some(c=>c.species===state.ride)&&state.team.length<6)state.team.push(makeCreature(state.ride,10));
     markDex(state.ride,true);state.riding=true;
     $('rideModal').classList.remove('open');save();updateRideBtn();
-    toast(`🏇 ${SPECIES[state.ride].name} joined you! Tap Ride to mount or dismount. Riding is much faster.`,5200);
+    toast(`🏇 ${SPECIES[state.ride].name} joined you!`,3200);
+    if(!state.story.seenIntro){state.story.seenIntro=true;save();setTimeout(()=>showStory(academyPages()),600)}
   });
   $('rideModal').classList.add('open');
 }
@@ -784,6 +801,81 @@ $('rideBtn').onclick=()=>{
   state.riding=!state.riding;save();updateRideBtn();
   toast(state.riding?`🏇 Riding ${SPECIES[state.ride].name}! Speed boost on.`:'You dismounted.');
 };
+
+// ================= STORY MODE =================
+const TITANS=[
+ {id:'titan1',name:'Stony Cliff Titan',species:'terralith',level:16,x:700,y:560,power:'sprint',powerName:'💨 Sprint',herba:'Sweet Herba Mystica',place:'Grasslands cavern (northwest)'},
+ {id:'titan2',name:'Open Sky Titan',species:'skydrake',level:20,x:4050,y:420,power:'glide',powerName:'🪽 Glide',herba:'Bitter Herba Mystica',place:'Icy Mountains cavern (northeast)'},
+ {id:'titan3',name:'Lurking Steel Titan',species:'chessking',level:24,x:3950,y:1500,power:'climb',powerName:'🧗 Climb',herba:'Salty Herba Mystica',place:'Crystal Forest cavern (east)'},
+ {id:'titan4',name:'False Dragon Titan',species:'serpental',level:28,x:760,y:2050,power:'swim',powerName:'🏊 Swim',herba:'Sour Herba Mystica',place:'Lake cavern (southwest shore)'},
+ {id:'titan5',name:'Quaking Earth Titan',species:'tuskelephant',level:32,x:3850,y:2750,power:'jump',powerName:'🦘 High Jump',herba:'Spicy Herba Mystica',place:'Desert cavern (southeast)'}
+];
+function herbaCount(){return TITANS.filter(t=>state.story.herbas[t.id]).length}
+function rideName(){return state.ride?SPECIES[state.ride].name:'your ride partner'}
+function oppositeRide(){return state.ride==='pyrodrake'?'voltisaur':'pyrodrake'}
+let storyPages=[],storyIdx=0,storyDone=null;
+function showStory(pages,done){storyPages=pages;storyIdx=0;storyDone=done||null;renderStoryPage();$('storyModal').classList.add('open')}
+function renderStoryPage(){
+  const pg=storyPages[storyIdx];
+  $('storyArt').innerHTML=pg.art||'🟣';
+  $('storyTitle').textContent=pg.title;
+  $('storyText').textContent=pg.text;
+  $('storyNext').textContent=storyIdx>=storyPages.length-1?'Start the adventure! ▶':'Next ▶';
+}
+$('storyNext').onclick=()=>{
+  storyIdx++;
+  if(storyIdx<storyPages.length){renderStoryPage();return}
+  $('storyModal').classList.remove('open');
+  const cb=storyDone;storyDone=null;if(cb)cb();
+};
+function introPages(){
+  return [
+   {art:'🌅🐲',title:'The day before the academy',text:'Tomorrow is your first day at Violet Vale Academy. But today, on the path home, something crashes out of the sky — a mysterious dragon, weak and hurt. It has lost ALL of its powers.'},
+   {art:'🥪',title:'Mom’s sandwich',text:'You remember the sandwich your mom packed for you. You hold it out… CHOMP! The dragon eats the whole thing, wags its tail, and decides you are its best friend forever.'},
+   {art:'🔮',title:'A new friend',text:'You catch the mysterious dragon. It cannot fight yet — it is too weak — but it can carry you. Tomorrow, you both head to Violet Vale Academy together!'}
+  ];
+}
+function academyPages(){
+  return [
+   {art:'🎓',title:'Principal Cleve',text:'“Welcome to Violet Vale Academy!” says Principal Cleve. “Today begins your great adventure: explore the whole map, battle trainers, train your creatures, earn gym badges — and learn something wonderful.”'},
+   {art:'📱',title:'A call on your floating phone',text:'Brrring! Your little floating phone hovers up. “Hello, I am Professor Turo,” says the voice. “Your ride partner lost its powers. Travel with Aven to the five caverns. Defeat each Titan boss and find the Herba Mystica — each herb will give your partner one power back.”'},
+   {art:'🧑‍🤝‍🧑',title:'Aven joins you',text:'Aven waves from the academy steps. “I’ll help you find the Titans!” The five powers are: Sprint, Glide, Climb, Swim, and High Jump. Follow the 📖 Story objective and the red ◆ marks on your minimap.'}
+  ];
+}
+function turoMessage(){
+  const n=herbaCount();
+  if(state.story.finalDone)return 'Professor Turo: “Amazing. Your partner has every power back — and Battle Mode too. The vale is yours to explore!”';
+  if(n>=5)return `Professor Turo: “All five Herba Mystica! But wait — the opposite dragon, ${SPECIES[oppositeRide()].name}, is waiting at the Mythic Shrine in the northeast. Battle it with ${rideName()} beside you to unlock Battle Mode. Remember: you cannot ride while it fights!”`;
+  const next=TITANS.find(t=>!state.story.herbas[t.id]);
+  return `Professor Turo: “You have ${n}/5 Herba Mystica. Next: the ${next.name} guards the ${next.herba} in the ${next.place}. Aven marked it ◆ on your minimap. Winning gives ${rideName()} the ${next.powerName} power!”`;
+}
+$('phoneBtn').onclick=()=>{toast('📱 '+turoMessage(),9000)};
+$('storyBtn').onclick=()=>{
+  const n=herbaCount();
+  const powers=TITANS.filter(t=>state.story.powers[t.power]).map(t=>t.powerName).join(', ')||'none yet';
+  openPanel('📖 Story — The Herba Mystica Quest',`
+    <p>One day before the academy, a mysterious dragon fell from the sky, lost all its powers, ate your mom’s sandwich, and became your friend. Principal Cleve started the great adventure, and Professor Turo called your floating phone: travel with Aven, defeat the five Titan bosses in their caverns, and collect the Herba Mystica.</p>
+    <p><b>Ride partner:</b> ${rideName()}<br><b>Herba Mystica:</b> ${n}/5<br><b>Powers back:</b> ${powers}<br><b>Battle Mode:</b> ${state.story.battleMode?'✅ unlocked — your ride partner can fight (dismount first!)':'🔒 locked — beat all 5 Titans, then battle the opposite dragon at the Mythic Shrine'}</p>
+    <p class="muted">${turoMessage()}</p>
+    <button id="replayIntro">▶ Replay the intro story</button>`);
+  $('replayIntro').onclick=()=>{closePanel();showStory(introPages().concat(academyPages()))};
+};
+function startTitanBattle(t){
+  state.riding=false;updateRideBtn();
+  const enemy=makeCreature(t.species,t.level);
+  enemy.maxHp=Math.floor(enemy.maxHp*2.2);enemy.hp=enemy.maxHp;
+  toast(`⚔️ ${t.name} (Lv.${t.level}) guards the ${t.herba}! Aven cheers: “You can do it!”`,4200);
+  startBattle(enemy,{canCatch:false,titan:t});
+}
+function startFinalBattle(){
+  state.riding=false;updateRideBtn();
+  const opp=oppositeRide();
+  const enemy=makeCreature(opp,36);
+  enemy.maxHp=Math.floor(enemy.maxHp*1.8);enemy.hp=enemy.maxHp;
+  toast(`🐲 ${SPECIES[opp].name} roars! ${rideName()} steps forward — Battle Mode is on the line. You cannot ride while it fights!`,5200);
+  startBattle(enemy,{canCatch:false,finalRide:true});
+}
+
 // Deterministic scenery
 function seeded(n){let x=Math.sin(n*999.91)*10000;return x-Math.floor(x)}
 const trees=[];for(let i=0;i<420;i++){const x=80+seeded(i+1)*4640,y=80+seeded(i+300)*3040;if(Math.hypot(x-2360,y-1300)<520)continue;if(Math.hypot((x-840)/660,(y-2240)/420)<1.15)continue;if(x>2900&&y>1760)continue;if(x>3100&&y<1300&&seeded(i+555)>.25)continue;trees.push({x,y,r:24+seeded(i+700)*22,hue:seeded(i+900)})}
@@ -803,10 +895,11 @@ const buildings=[
 ];
 function blocked(x,y){
   if(x<35||y<35||x>WORLD.w-35||y>WORLD.h-35)return true;
-  if(Math.hypot((x-840)/660,(y-2240)/410)<1)return true; // lake
-  for(const b of buildings)if(x>b.x-18&&x<b.x+b.w+18&&y>b.y-10&&y<b.y+b.h+24)return true;
-  for(const t of trees)if(Math.hypot(x-t.x,y-t.y)<t.r*.62)return true;
-  for(const m of mountains)if(Math.hypot(x-m.x,y-m.y)<m.r*.55)return true;
+  const pw=state.riding?state.story.powers:{};
+  if(!pw.swim&&Math.hypot((x-840)/660,(y-2240)/410)<1)return true; // lake (Swim power crosses)
+  if(!pw.climb)for(const b of buildings)if(x>b.x-18&&x<b.x+b.w+18&&y>b.y-10&&y<b.y+b.h+24)return true;
+  if(!pw.jump)for(const t of trees)if(Math.hypot(x-t.x,y-t.y)<t.r*.62)return true;
+  if(!pw.glide)for(const m of mountains)if(Math.hypot(x-m.x,y-m.y)<m.r*.55)return true;
   return false;
 }
 function spawnWilds(){
@@ -1009,9 +1102,13 @@ function collectObjects(){
   for(const tr of TRAINERS)objs.push({kind:'trainer',x:tr.x,y:tr.y,tr});
   for(const w of wilds)objs.push({kind:'wild',x:w.x,y:w.y,w});
   objs.push({kind:'shrine',x:4100,y:640});
+  objs.push({kind:'aven',x:2520,y:1660});
+  for(const t of TITANS)if(!state.story.herbas[t.id])objs.push({kind:'titan',x:t.x,y:t.y,species:t.species,name:t.name});
   return objs;
 }
 function drawObjectSide(o,sx,gy,sc){
+  if(o.kind==='aven'){ctx.font=`900 ${Math.max(13,17*sc)}px system-ui`;ctx.textAlign='center';ctx.fillText('🧑 Aven',sx,gy-92*sc);drawHumanSide(sx,gy,sc*.95,1);return}
+  if(o.kind==='titan'){drawCreatureMap({species:o.species,phase:0},sx,gy-70*sc,sc*2.6);ctx.font=`900 ${Math.max(13,16*sc)}px system-ui`;ctx.textAlign='center';ctx.fillStyle='#fecaca';ctx.fillText('◆ '+o.name,sx,gy-190*sc);return}
   if(o.kind==='tree'){
     ctx.fillStyle='#7c4a21';ctx.fillRect(sx-5*sc,gy-52*sc,10*sc,52*sc);
     const base=o.hue>.82?'#6d28d9':o.hue>.55?'#14532d':'#166534';
@@ -1122,6 +1219,10 @@ function drawSide(){
   ctx.font='900 15px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';
   ctx.fillText('YOU',W/2,Math.min(H*.80,H-190)-238);
   drawMinimapSmall();
+  // titan ◆ markers on minimap (top-right box approx 150px)
+  ctx.save();ctx.fillStyle='#ef4444';ctx.font='900 13px system-ui';ctx.textAlign='center';
+  for(const t of TITANS){if(state.story.herbas[t.id])continue;const mx=(W-168-14)+(t.x/WORLD.w)*168,my=(H-112-14)+(t.y/WORLD.h)*112;ctx.fillText('◆',mx,my)}
+  ctx.restore();
 }
 function draw3D(){
   drawSky();
@@ -1375,7 +1476,7 @@ function update(dt){
     if(keys.left)dx-=1;if(keys.right)dx+=1;if(keys.up)dy-=1;if(keys.down)dy+=1;
     if(dx||dy)yaw=Math.atan2(dy,dx);
   }
-  const speed=((keys.sprint||sprintTouch)?520:320)*(state.riding?1.9:1);
+  const speed=((keys.sprint||sprintTouch)?520:320)*(state.riding?(state.story.powers.sprint?2.7:1.9):1);
   moving=!!(dx||dy);if(dx)facing=dx>0?1:-1;if(dy)facingY=dy>0?1:-1;if(moving)walkPhase+=dt*11;
   if(dx||dy){const len=Math.hypot(dx,dy);const nx=state.x+dx/len*speed*dt,ny=state.y+dy/len*speed*dt;
     if(!blocked(nx,state.y))state.x=nx;if(!blocked(state.x,ny))state.y=ny;}
@@ -1389,7 +1490,8 @@ function update(dt){
 }
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);draw();requestAnimationFrame(loop)}
 
-function activeCreature(){return state.team[state.active]&&state.team[state.active].hp>0?state.team[state.active]:state.team.find(c=>c.hp>0)}
+function canFight(c){return c.hp>0&&(state.story.battleMode||!state.ride||c.species!==state.ride)}
+function activeCreature(){return state.team[state.active]&&canFight(state.team[state.active])?state.team[state.active]:state.team.find(canFight)}
 function fighterHTML(c,label){
   const s=SPECIES[c.species];const pct=clamp(c.hp/c.maxHp*100,0,100);
   return `<div class="type">${label} · ${s.type}</div><div class="art" style="${c.shiny?'filter:hue-rotate(140deg) saturate(1.5)':''}">${creatureSVG(c.species,132)}</div><b>${c.shiny?'✨ Shiny ':''}${s.name}</b> Lv.${c.level}<div class="hpbar"><div class="hpfill ${pct<30?'low':''}" style="width:${pct}%"></div></div><small>HP ${Math.ceil(c.hp)} / ${c.maxHp}</small>`;
@@ -1417,13 +1519,26 @@ function startBattle(enemy,opts={}){
   const player=activeCreature();
   if(!player){toast('Your whole team fainted. Head to the Heal Center!');return}
   state.active=state.team.indexOf(player);markDex(enemy.species,false);
-  battle={enemy,player,wild:opts.wild||null,trainer:opts.trainer||null,trainerQueue:opts.trainerQueue||[],canCatch:!!opts.canCatch,busy:false};
+  state.riding=false;updateRideBtn();
+  battle={enemy,player,wild:opts.wild||null,trainer:opts.trainer||null,trainerQueue:opts.trainerQueue||[],canCatch:!!opts.canCatch,busy:false,titan:opts.titan||null,finalRide:!!opts.finalRide};
   $('battle').classList.add('open');
   const rar=rarityOf(enemy.species);
   renderBattle(opts.trainer?`${opts.trainer.name}: “${opts.trainer.line}”`:rar==='legendary'?`★ A LEGENDARY ${SPECIES[enemy.species].name} appeared! Weaken it carefully — it is very hard to catch!`:rar==='mythical'?`✦ A MYTHICAL ${SPECIES[enemy.species].name} appeared at the shrine!`:enemy.shiny?`✨ A SHINY ${SPECIES[enemy.species].name} appeared! (1 in 226!) Catch it!`:rar==='rare'?`★ A rare ${SPECIES[enemy.species].name} appeared!`:`A wild ${SPECIES[enemy.species].name} appeared!`);
 }
 function endBattle(msg){
   const wasWild=battle&&battle.wild;
+  if(battle&&battle.enemy.hp<=0&&battle.titan&&!state.story.herbas[battle.titan.id]){
+    const t=battle.titan;state.story.herbas[t.id]=true;state.story.powers[t.power]=true;state.coins+=600;
+    const ride=state.team.find(c=>c.species===state.ride);if(ride){ride.level+=2;ride.maxHp=maxHp(ride);ride.hp=ride.maxHp}
+    save();updateCoins();
+    setTimeout(()=>showStory([{art:'🌿✨',title:`${t.herba} found!`,text:`Aven makes a sandwich with the ${t.herba}. ${rideName()} eats it and glows! Power restored: ${t.powerName}! (${herbaCount()}/5) ${herbaCount()>=5?'Professor Turo is calling… the opposite dragon waits at the Mythic Shrine!':'Professor Turo marked the next Titan ◆ on your minimap.'}`}],()=>objective()),700);
+  }
+  if(battle&&battle.enemy.hp<=0&&battle.finalRide&&!state.story.finalDone){
+    state.story.finalDone=true;state.story.battleMode=true;state.coins+=1500;
+    const ride=state.team.find(c=>c.species===state.ride);if(ride){ride.level+=3;ride.maxHp=maxHp(ride);ride.hp=ride.maxHp}
+    save();updateCoins();
+    setTimeout(()=>showStory([{art:'🏆🐲',title:'BATTLE MODE UNLOCKED!',text:`${rideName()} roars with all its powers back! From now on your ride partner can FIGHT in battles — just remember, you cannot be riding it while it fights. Principal Cleve and Professor Turo are so proud. The whole vale is yours!`}],()=>objective()),700);
+  }
   battle=null;$('battle').classList.remove('open');
   if(wasWild){wilds=wilds.filter(w=>w!==wasWild);setTimeout(spawnWilds,1200)}
   save();objective();if(msg)toast(msg);
@@ -1455,7 +1570,7 @@ async function enemyTurn(){
 }
 async function handlePlayerFaint(){
   renderBattle(`${SPECIES[battle.player.species].name} fainted!`);await wait(850);
-  const next=state.team.find(c=>c.hp>0);
+  const next=state.team.find(canFight);
   if(next){state.active=state.team.indexOf(next);battle.player=next;renderBattle(`Go, ${SPECIES[next.species].name}!`);await wait(650)}
   else{
     const lost=Math.min(100,state.coins);state.coins-=lost;
@@ -1613,6 +1728,10 @@ function buy(key,price,label){
 $('healBtn').onclick=()=>{state.team.forEach(c=>c.hp=c.maxHp);save();toast(`Your whole team is fully healed at ${nearestHeal().name}!`)};
 $('interactBtn').onclick=()=>{
   if(battle)return;
+  const titan=TITANS.find(t=>!state.story.herbas[t.id]&&Math.hypot(state.x-t.x,state.y-t.y)<190);
+  if(titan){startTitanBattle(titan);return}
+  if(herbaCount()>=5&&!state.story.finalDone&&Math.hypot(state.x-4100,state.y-640)<260){startFinalBattle();return}
+  if(Math.hypot(state.x-2520,state.y-1660)<120){toast('🧑 Aven: “'+(herbaCount()>=5?'The opposite dragon is at the Mythic Shrine, northeast! I believe in you two!':'The next Titan is marked ◆ on your minimap. Heal up, then let’s go!')+'”',5200);return}
   if(Math.hypot(state.x-4100,state.y-640)<220){
     const mythic=!state.mythical.prismira?'prismira':!state.mythical.chronowisp?'chronowisp':choice(['prismira','chronowisp']);
     toast('The shrine crystals sing… a mythical creature appears!');
@@ -1636,7 +1755,7 @@ $('sprintBtn').addEventListener('pointerdown',e=>{e.preventDefault();sprintTouch
 addEventListener('pointerup',()=>sprintTouch=false);
 
 objective();spawnWilds();
-if(!state.started)showStarters();else toast('Welcome back to Violet Vale!');
+if(!state.started)showStory(introPages(),()=>showStarters());else toast('Welcome back to Violet Vale! Tap 📖 Story or 📱 for your quest.');
 requestAnimationFrame(loop);
 </script>
 </body>
