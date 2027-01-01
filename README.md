@@ -12,6 +12,8 @@ Views: Side view by default, with 3D Person (over-the-shoulder) and top-down Map
 
 31 hand-designed valley favorites roam the biomes — Leafmew, Embercroc, Quacklet, Voltil, Grinshade, Sylphine, Prismwing, Bubblebun and legendaries Pyrodrake, Voltisaur and Moonwing — alongside the generated species.
 
+Page two favorites include Violetknight and Emberknight, Serpental, Aurawolf, Illufox, Ragdoll, Arcanemane and Cloudwing.
+
 ## Play
 
 Open `index.html` in a browser, or serve the folder with any static host (for example GitHub Pages from the `main` branch root).

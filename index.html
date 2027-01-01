@@ -71,7 +71,7 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">VIOLET VALE<small>BUILD V11 · monster adventure</small></div>
+  <div class="card" id="title">VIOLET VALE<small>BUILD V12 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="btns">
@@ -128,7 +128,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V11';
+const BUILD = 'V12';
 const WORLD = {w:4800,h:3200};
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -245,6 +245,42 @@ Object.assign(SPECIES,{
 });
 Object.assign(HABITAT,{leafmew:'Grasslands',leafprowl:'Grasslands',floramask:'Grasslands (rare)',embercroc:'Desert',blazecroc:'Desert',dirgesaur:'Desert (rare)',quacklet:'Lake & Wetlands',quackdancer:'Lake & Wetlands',torrentango:'Lake & Wetlands (rare)',voltil:'Plains',raivolt:'Plains',grinshade:'Crystal Forest (rare)',sylphine:'Crystal Forest (rare)',emberhawk:'Plains / Grasslands',prismwing:'Grasslands',bubblebun:'Lake & Wetlands',lullipuff:'Grasslands',cragpup:'Icy Mountains / Desert',cragwolf:'Icy Mountains',noctilynx:'Plains (rare)',emberhound:'Desert',quackache:'Lake & Wetlands',trufflet:'Plains',tarantwig:'Grasslands',hivequeen:'Grasslands (rare)',corvlet:'Grasslands',pyrodrake:'Desert (legendary)',voltisaur:'Plains (legendary)',moonwing:'Crystal Forest (legendary)',goldsprite:'Crystal Forest (rare)',frostsaur:'Icy Mountains (rare)'});
 
+
+// ---- More hand-designed valley favorites, page two ----
+Object.assign(SPECIES,{
+ splashkarp:{name:'Splashkarp',type:'water',color:'#f97316',color2:'#fef3c7',shape:'fish',hp:44,atk:40,def:48,spd:70,moves:['Tackle','Bubble Jet','Quick Jab','Wave Crash'],catch:150,desc:'It splashes happily. Something mighty sleeps inside.'},
+ serpental:{name:'Serpental',type:'water',color:'#2563eb',color2:'#fde68a',shape:'serpent',rarity:'rare',hp:96,atk:108,def:78,spd:92,moves:['Wave Crash','Bubble Jet','Sky Dive','Aurora Beam'],catch:18,desc:'A mighty lake serpent with a crest like a crown.'},
+ coincat:{name:'Coincat',type:'normal',color:'#fde68a',color2:'#ffffff',shape:'cat',hp:52,atk:58,def:46,spd:84,moves:['Quick Jab','Tackle','Shadow Nip','Spark'],catch:80,desc:'It polishes the gold coin on its forehead daily.'},
+ regalpuma:{name:'Regalpuma',type:'normal',color:'#fef3c7',color2:'#f59e0b',shape:'cat',rarity:'uncommon',hp:72,atk:84,def:58,spd:104,moves:['Quick Jab','Shadow Nip','Tackle','Moon Pulse'],catch:40,desc:'An elegant puma with a gem on its brow.'},
+ driftloon:{name:'Driftloon',type:'ghost',color:'#a78bfa',color2:'#fde68a',shape:'balloon',hp:78,atk:62,def:50,spd:66,moves:['Shadow Nip','Gust','Moon Pulse','Sky Dive'],catch:70,desc:'A balloon spirit that drifts over the crystal forest.'},
+ florabelle:{name:'Florabelle',type:'fairy',color:'#f472b6',color2:'#dcfce7',shape:'puff',rarity:'uncommon',hp:80,atk:86,def:72,spd:72,moves:['Petal Kiss','Bloom Burst','Ribbon Beam','Vine Snap'],catch:35,desc:'A flower guardian whose bouquet never wilts.'},
+ moletrio:{name:'Moletrio',type:'ground',color:'#b45309',color2:'#fde68a',shape:'puff',rarity:'uncommon',hp:62,atk:88,def:56,spd:102,moves:['Mud Slap','Earth Shake','Quick Jab','Pebble Toss'],catch:45,desc:'Three mole siblings who finish each others tunnels.'},
+ coaltoise:{name:'Coaltoise',type:'fire',color:'#78716c',color2:'#fb923c',shape:'dragon',rarity:'uncommon',hp:88,atk:82,def:92,spd:36,moves:['Ember','Flame Rush','Earth Shake','Crystal Slam'],catch:40,desc:'Smoke puffs from its shell like a tiny volcano.'},
+ volcanamel:{name:'Volcanamel',type:'fire',color:'#ea580c',color2:'#fef3c7',shape:'dragon',rarity:'uncommon',hp:90,atk:94,def:72,spd:56,moves:['Ember','Earth Shake','Flame Rush','Mud Slap'],catch:35,desc:'Twin volcano humps rumble when it is grumpy.'},
+ axeblade:{name:'Axeblade',type:'ground',color:'#65a30d',color2:'#fef9c3',shape:'dragon',rarity:'rare',hp:90,atk:112,def:82,spd:86,moves:['Earth Shake','Crystal Slam','Quick Jab','Shadow Nip'],catch:20,desc:'Axe-blade tusks that can cleave crystal boulders.'},
+ rageape:{name:'Rageape',type:'ghost',color:'#a8a29e',color2:'#e7e5e4',shape:'puff',rarity:'rare',hp:88,atk:110,def:66,spd:102,moves:['Quick Jab','Shadow Nip','Moon Pulse','Earth Shake'],catch:22,desc:'Its wild mane flares when its fighting spirit ignites.'},
+ aurawolf:{name:'Aurawolf',type:'normal',color:'#38bdf8',color2:'#1e293b',shape:'fox',rarity:'rare',hp:84,atk:104,def:72,spd:100,moves:['Quick Jab','Moon Pulse','Spark','Shadow Nip'],catch:20,desc:'It senses feelings through the aura in its paws.'},
+ emberknight:{name:'Emberknight',type:'fire',color:'#dc2626',color2:'#fde68a',shape:'knight',rarity:'rare',hp:92,atk:110,def:88,spd:72,moves:['Flame Rush','Solar Flare','Quick Jab','Earth Shake'],catch:15,desc:'A cannon-arm knight blazing with honor.'},
+ violetknight:{name:'Violetknight',type:'ghost',color:'#4c1d95',color2:'#c084fc',shape:'knight',rarity:'rare',hp:88,atk:114,def:76,spd:98,moves:['Shadow Nip','Moon Pulse','Flame Rush','Prism Beam'],catch:15,desc:'Twin violet flame blades. The vale beloved guardian.'},
+ goomlet:{name:'Goomlet',type:'water',color:'#c4b5fd',color2:'#ede9fe',shape:'blob',hp:58,atk:52,def:56,spd:44,moves:['Bubble Jet','Tackle','Wave Crash','Moon Pulse'],catch:75,desc:'A squishy slug-dragon that loves rainy days.'},
+ goodragon:{name:'Goodragon',type:'water',color:'#a78bfa',color2:'#ede9fe',shape:'dragon',rarity:'rare',hp:104,atk:98,def:92,spd:70,moves:['Wave Crash','Moon Pulse','Aurora Beam','Bubble Jet'],catch:18,desc:'A gentle hug-loving dragon with slimy feelers.'},
+ girafflet:{name:'Girafflet',type:'normal',color:'#f59e0b',color2:'#fef3c7',shape:'giraffe',rarity:'uncommon',hp:78,atk:84,def:62,spd:86,moves:['Quick Jab','Moon Pulse','Tackle','Spark'],catch:40,desc:'Its tail has a mind of its own. Mostly.'},
+ mukblob:{name:'Mukblob',type:'ghost',color:'#9333ea',color2:'#e9d5ff',shape:'blob',rarity:'uncommon',hp:96,atk:88,def:76,spd:44,moves:['Shadow Nip','Moon Pulse','Mud Slap','Earth Shake'],catch:40,desc:'A cheerful sludge blob. Do not hug without gloves.'},
+ punkvolt:{name:'Punkvolt',type:'electric',color:'#6d28d9',color2:'#fde047',shape:'fox',rarity:'uncommon',hp:80,atk:98,def:62,spd:94,moves:['Spark','Volt Fang','Shadow Nip','Tempest Bolt'],catch:35,desc:'It strums its chest spikes like a bass guitar.'},
+ shroomcap:{name:'Shroomcap',type:'grass',color:'#dc2626',color2:'#ffffff',shape:'mushroom',rarity:'uncommon',hp:92,atk:80,def:78,spd:46,moves:['Vine Snap','Bloom Burst','Petal Kiss','Earth Shake'],catch:45,desc:'Its cap looks suspiciously like a capture orb.'},
+ voltorblet:{name:'Voltorblet',type:'electric',color:'#ef4444',color2:'#ffffff',shape:'orb',hp:56,atk:66,def:54,spd:96,moves:['Spark','Quick Jab','Volt Fang','Tackle'],catch:70,desc:'A grinning orb that rolls toward trouble.'},
+ magnetlet:{name:'Magnetlet',type:'electric',color:'#94a3b8',color2:'#ef4444',shape:'orb',rarity:'uncommon',hp:62,atk:84,def:82,spd:66,moves:['Spark','Volt Fang','Crystal Slam','Tempest Bolt'],catch:45,desc:'Its magnet arms hum with storm energy.'},
+ dittolet:{name:'Dittolet',type:'normal',color:'#c4b5fd',color2:'#ede9fe',shape:'blob',rarity:'rare',hp:72,atk:72,def:72,spd:72,moves:['Tackle','Quick Jab','Shadow Nip','Spark'],catch:30,desc:'A wobbly copycat blob with a simple smile.'},
+ growlpup:{name:'Growlpup',type:'fire',color:'#f97316',color2:'#fef3c7',shape:'fox',hp:58,atk:66,def:50,spd:66,moves:['Ember','Quick Jab','Flame Rush','Tackle'],catch:70,desc:'A loyal striped pup with a cream mane.'},
+ arcanemane:{name:'Arcanemane',type:'fire',color:'#ea580c',color2:'#fef9c3',shape:'fox',rarity:'rare',hp:96,atk:108,def:76,spd:102,moves:['Flame Rush','Solar Flare','Quick Jab','Sky Dive'],catch:18,desc:'A majestic maned hound, swift as wildfire.'},
+ ringbear:{name:'Ringbear',type:'normal',color:'#92400e',color2:'#fde68a',shape:'puff',rarity:'uncommon',hp:94,atk:102,def:72,spd:58,moves:['Tackle','Quick Jab','Earth Shake','Shadow Nip'],catch:35,desc:'The ring on its belly glows under a full moon.'},
+ cloudwing:{name:'Cloudwing',type:'flying',color:'#7dd3fc',color2:'#ffffff',shape:'bird',rarity:'rare',hp:90,atk:88,def:84,spd:80,moves:['Gust','Sky Dive','Moon Pulse','Aurora Beam'],catch:20,desc:'It naps inside its own fluffy cloud wings.'},
+ illufox:{name:'Illufox',type:'ghost',color:'#312e81',color2:'#dc2626',shape:'fox',rarity:'rare',hp:76,atk:104,def:62,spd:108,moves:['Shadow Nip','Moon Pulse','Quick Jab','Prism Beam'],catch:20,desc:'A trickster fox with a crimson mane of illusions.'},
+ ragdoll:{name:'Ragdoll',type:'ghost',color:'#fde68a',color2:'#a8a29e',shape:'puff',rarity:'rare',hp:70,atk:96,def:64,spd:92,moves:['Shadow Nip','Moon Pulse','Quick Jab','Petal Kiss'],catch:25,desc:'A shy spirit hiding in a handmade costume.'},
+ bananasaur:{name:'Bananasaur',type:'grass',color:'#65a30d',color2:'#fde047',shape:'dragon',rarity:'uncommon',hp:100,atk:90,def:80,spd:56,moves:['Vine Snap','Bloom Burst','Sky Dive','Earth Shake'],catch:30,desc:'Leaf wings and a chin full of bananas.'}
+});
+Object.assign(HABITAT,{splashkarp:'Lake & Wetlands',serpental:'Lake & Wetlands (rare)',coincat:'Plains',regalpuma:'Plains',driftloon:'Crystal Forest',florabelle:'Grasslands',moletrio:'Desert / Plains',coaltoise:'Desert',volcanamel:'Desert',axeblade:'Crystal Forest (rare)',rageape:'Crystal Forest (rare)',aurawolf:'Plains (rare)',emberknight:'Desert (rare)',violetknight:'Crystal Forest (rare)',goomlet:'Lake & Wetlands',goodragon:'Lake & Wetlands (rare)',girafflet:'Plains',mukblob:'Crystal Forest',punkvolt:'Plains',shroomcap:'Grasslands',voltorblet:'Plains',magnetlet:'Plains',dittolet:'Grasslands (rare)',growlpup:'Grasslands / Plains',arcanemane:'Plains (rare)',ringbear:'Grasslands',cloudwing:'Icy Mountains (rare)',illufox:'Crystal Forest (rare)',ragdoll:'Crystal Forest (rare)',bananasaur:'Grasslands'});
+
 // ---- Valley expansion: generated species bring the Dex to exactly 400 ----
 const GEN_TYPES=[
  {type:'grass',habitat:'Grasslands',colors:['#22c55e','#16a34a','#65a30d','#059669'],lite:'#bbf7d0',moves:['Vine Snap','Bloom Burst','Quick Jab','Earth Shake'],pre:['Fern','Moss','Briar','Clover','Petal','Thorn','Willow','Sprout','Meadow','Juniper','Alder','Sorrel'],suf:['kit','pup','sprite','horn','tail','wing','bloom','shade','hopper','mane','let','fang']},
@@ -314,7 +350,7 @@ const ITEMS={
   escapeRope:{name:'Escape Rope',price:150,desc:'Teleport to the Academy (Bag)'}
 };
 const STONE_EVOLVE={fireStone:{cindercub:'pyrolynx',smokitten:'ashlynx',morphkit:'cindermane'},grassStone:{sproutle:'bloomhorn',mossprite:'verdantler',morphkit:'fernmane'},waterStone:{brookfin:'tidalune',puddlet:'tidalsaur',morphkit:'brookmane'},thunderStone:{voltrix:'galvaneer',morphkit:'voltmane'},iceStone:{frostkit:'glacifox',morphkit:'frostmane'},moonStone:{shadimp:'umbraith',morphkit:'noctmane'},earthStone:{dunepup:'terrhound',morphkit:'dunemane'},skyStone:{galeep:'stratowl',morphkit:'zephmane'},fairyStone:{petalune:'bloomfae',morphkit:'ribbomane'}};
-const EVOLVE = {cindercub:'pyrolynx',brookfin:'tidalune',sproutle:'bloomhorn',leafmew:'leafprowl',embercroc:'blazecroc',quacklet:'quackdancer',voltil:'raivolt',cragpup:'cragwolf'};
+const EVOLVE = {cindercub:'pyrolynx',brookfin:'tidalune',sproutle:'bloomhorn',leafmew:'leafprowl',embercroc:'blazecroc',quacklet:'quackdancer',voltil:'raivolt',cragpup:'cragwolf',splashkarp:'serpental',coincat:'regalpuma',goomlet:'goodragon',growlpup:'arcanemane'};
 const TYPE_CHART = {
   fire:{grass:2,ice:2,water:.5,fire:.5,rock:.5}, water:{fire:2,rock:2,grass:.5,water:.5},
   grass:{water:2,rock:2,fire:.5,grass:.5,flying:.5}, electric:{water:2,flying:2,grass:.5,electric:.5,rock:0},
@@ -569,6 +605,75 @@ function creatureSVG(id,size=120){
     <ellipse cx="60" cy="76" rx="5.4" ry="6.4" fill="#9d174d"/>
     ${eyes}${cheeks}
     <ellipse cx="42" cy="104" rx="10" ry="5.5" fill="${c}"/><ellipse cx="78" cy="104" rx="10" ry="5.5" fill="${c}"/>`;
+  }else if(s.shape==='serpent'){
+    body=`<path d="M30 96 Q20 66 44 58 Q24 44 44 30 Q60 20 78 30" stroke="${c}" stroke-width="21" fill="none" stroke-linecap="round"/>
+    <path d="M30 96 Q20 66 44 58 Q24 44 44 30" stroke="${c2}" stroke-width="8" fill="none" stroke-linecap="round" opacity=".8"/>
+    <path d="M78 30 L104 16 L98 40 L112 34 L94 52Z" fill="${c2}"/>
+    <ellipse cx="76" cy="38" rx="24" ry="20" fill="url(#${gid})"/>
+    <path d="M58 24 L50 6 L68 18 M76 20 L76 2 L88 18" stroke="${c2}" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <ellipse cx="82" cy="48" rx="14" ry="9" fill="${c2}"/>
+    <path d="M70 52 Q84 60 96 50" stroke="#7f1d1d" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+    <path d="M76 55 l3 7 3 -6 M87 54 l3 7 3 -6" fill="#fff"/>
+    <ellipse cx="68" cy="34" rx="5.4" ry="7" fill="#7f1d1d"/><circle cx="70" cy="31" r="2" fill="#fff"/>
+    <path d="M24 100 L8 108 L26 112Z" fill="${c2}"/>`;
+  }else if(s.shape==='balloon'){
+    body=`<path d="M42 82 Q36 100 44 108 M78 82 Q84 100 76 108" stroke="${c2}" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M24 52 Q10 60 18 74 Q30 72 32 60Z" fill="${c}"/><path d="M96 52 Q110 60 102 74 Q90 72 88 60Z" fill="${c}"/>
+    <ellipse cx="60" cy="52" rx="37" ry="36" fill="url(#${gid})"/>
+    <path d="M60 16 Q50 6 60 2 Q70 6 60 16Z" fill="#ffffff"/>
+    <path d="M46 84 L60 96 L74 84 L70 78 L50 78Z" fill="${c2}"/>
+    <ellipse cx="46" cy="50" rx="6" ry="8.4" fill="#241a2e"/><ellipse cx="74" cy="50" rx="6" ry="8.4" fill="#241a2e"/>
+    <circle cx="48.4" cy="46.5" r="2.4" fill="#fff"/><circle cx="76.4" cy="46.5" r="2.4" fill="#fff"/>
+    <path d="M48 66 Q60 72 72 66" stroke="#241a2e" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M56 69 l2.6 6 2.6 -5" fill="#fff"/>
+    ${cheeks}`;
+  }else if(s.shape==='knight'){
+    body=`<path d="M22 30 L6 84 L20 88 L32 44Z" fill="${c2}"/><path d="M98 30 L114 84 L100 88 L88 44Z" fill="${c2}"/>
+    <path d="M26 36 L14 78 M94 36 L106 78" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+    <path d="M38 108 L46 66 L58 66 L56 108Z" fill="#1e1b2e"/><path d="M64 108 L62 66 L74 66 L82 108Z" fill="#1e1b2e"/>
+    <path d="M34 40 Q60 28 86 40 L82 72 Q60 80 38 72Z" fill="url(#${gid})"/>
+    <path d="M60 36 L50 66 L60 72 L70 66Z" fill="${c2}"/>
+    <circle cx="60" cy="26" r="17" fill="#1e1b2e"/>
+    <path d="M60 8 Q72 0 84 8 Q72 12 66 20 Q60 12 60 8Z" fill="${c2}"/>
+    <ellipse cx="53" cy="26" rx="4" ry="5.4" fill="${c2}"/><ellipse cx="67" cy="26" rx="4" ry="5.4" fill="${c2}"/>
+    <path d="M44 40 Q30 48 28 62 M76 40 Q90 48 92 62" stroke="${c}" stroke-width="9" fill="none" stroke-linecap="round"/>`;
+  }else if(s.shape==='blob'){
+    body=`<path d="M24 92 Q16 58 40 44 Q44 26 62 28 Q84 24 92 46 Q104 62 96 92 Q60 104 24 92Z" fill="url(#${gid})"/>
+    <ellipse cx="46" cy="48" rx="12" ry="8" fill="#ffffff" opacity=".45"/>
+    <path d="M30 74 Q20 82 28 90 M90 74 Q100 82 92 90" stroke="${c}" stroke-width="8" fill="none" stroke-linecap="round"/>
+    ${eyes}
+    <path d="M50 78 Q60 84 70 78" stroke="#241a2e" stroke-width="3" fill="none" stroke-linecap="round"/>
+    ${cheeks}`;
+  }else if(s.shape==='orb'){
+    body=`<circle cx="60" cy="62" r="40" fill="url(#${gid})"/>
+    <path d="M20 62 A40 40 0 0 1 100 62Z" fill="${c}"/>
+    <rect x="18" y="59" width="84" height="6" fill="#241a2e"/>
+    <circle cx="60" cy="62" r="9" fill="#ffffff" stroke="#241a2e" stroke-width="3.4"/>
+    <ellipse cx="44" cy="44" rx="6" ry="8" fill="#241a2e"/><ellipse cx="76" cy="44" rx="6" ry="8" fill="#241a2e"/>
+    <circle cx="46.4" cy="40.5" r="2.4" fill="#fff"/><circle cx="78.4" cy="40.5" r="2.4" fill="#fff"/>
+    <path d="M42 84 Q60 94 78 84" stroke="#241a2e" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+    <path d="M30 30 Q22 16 34 12 M90 30 Q98 16 86 12" stroke="${c2}" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+  }else if(s.shape==='giraffe'){
+    body=`<path d="M84 78 Q106 74 102 52 Q116 76 96 92Z" fill="#292524"/>
+    <ellipse cx="56" cy="84" rx="34" ry="24" fill="url(#${gid})"/>
+    <path d="M70 72 L78 34 L96 38 L88 76Z" fill="url(#${gid})"/>
+    <ellipse cx="90" cy="34" rx="17" ry="14" fill="url(#${gid})"/>
+    <path d="M80 24 L76 10 M96 22 L98 8" stroke="${c}" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="76" cy="9" r="5" fill="#292524"/><circle cx="98" cy="7" r="5" fill="#292524"/>
+    <circle cx="44" cy="80" r="8" fill="#92400e" opacity=".75"/><circle cx="66" cy="92" r="6.4" fill="#92400e" opacity=".75"/><circle cx="82" cy="56" r="5.4" fill="#92400e" opacity=".75"/>
+    <ellipse cx="86" cy="32" rx="4.6" ry="6" fill="#241a2e"/><circle cx="88" cy="29.4" r="1.9" fill="#fff"/>
+    <ellipse cx="100" cy="40" rx="7" ry="5.4" fill="${c2}"/>
+    <path d="M38 104 v8 M72 104 v8" stroke="${c}" stroke-width="9" stroke-linecap="round"/>`;
+  }else if(s.shape==='mushroom'){
+    body=`<path d="M18 58 Q22 18 60 16 Q98 18 102 58 Q60 70 18 58Z" fill="url(#${gid})"/>
+    <circle cx="42" cy="38" r="9" fill="#ffffff"/><circle cx="76" cy="32" r="7" fill="#ffffff"/><circle cx="62" cy="50" r="5.4" fill="#ffffff"/>
+    <ellipse cx="60" cy="82" rx="26" ry="24" fill="#fef3c7"/>
+    <path d="M36 78 Q22 84 28 96 M84 78 Q98 84 92 96" stroke="#fef3c7" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <ellipse cx="50" cy="78" rx="5" ry="6.6" fill="#241a2e"/><ellipse cx="70" cy="78" rx="5" ry="6.6" fill="#241a2e"/>
+    <circle cx="52" cy="75" r="2" fill="#fff"/><circle cx="72" cy="75" r="2" fill="#fff"/>
+    <path d="M52 90 Q60 95 68 90" stroke="#241a2e" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+    ${cheeks}
+    <ellipse cx="46" cy="105" rx="10" ry="5.4" fill="#d6a05a"/><ellipse cx="74" cy="105" rx="10" ry="5.4" fill="#d6a05a"/>`;
   }else{ // rock
     body=`<path d="M38 34 L48 12 L60 30Z" fill="${c2}"/><path d="M64 30 L78 10 L86 36Z" fill="${c2}"/>
     <path d="M26 92 L32 44 L54 28 L84 34 L96 58 L92 92Z" fill="url(#${gid})"/>
@@ -623,12 +728,12 @@ function blocked(x,y){
 }
 function spawnWilds(){
   const zones=[
-    {name:'Grasslands',common:['sproutle','mossprite','thistlehog','galeep','voltrix','leafmew','corvlet','lullipuff'],uncommon:['petalune','emberjay','prismwing','tarantwig'],rare:['lunamoth','morphkit','floramask','hivequeen'],legendary:'solmane',x:[140,880],y:[140,700],lvl:[3,7]},
-    {name:'Lake & Wetlands',common:['brookfin','puddlet','tidepup','galeep','quacklet','quackache'],uncommon:['coralisk','galvaneel','zephyrel','bubblebun'],rare:['galvaneel'],legendary:'tempestrix',x:[140,880],y:[860,1480],lvl:[5,9]},
-    {name:'Desert',common:['dunepup','cindercub','smokitten','pebblit','embercroc'],uncommon:['magmollusk','bouldash','ferrolet','emberhound'],rare:['thornback','dirgesaur','pyrodrake'],legendary:'terralith',x:[1520,2280],y:[940,1500],lvl:[7,12]},
-    {name:'Icy Mountains',common:['frostkit','zephyrel','umbraven','pebblit','cragpup'],uncommon:['glacierm','frostkit'],rare:['glacierm','frostsaur','cragwolf'],legendary:'lunastag',x:[1600,2280],y:[130,620],lvl:[9,14]},
-    {name:'Crystal Forest',common:['shadimp','umbraven','mossprite','zephyrel'],uncommon:['crystail','lunamoth','ferrolet'],rare:['crystail','grinshade','sylphine','goldsprite'],legendary:'moonwing',x:[1580,2280],y:[640,880],lvl:[8,13]},
-    {name:'Plains',common:['voltrix','thistlehog','dunepup','galeep','voltil','trufflet'],uncommon:['emberjay','bouldash','emberhawk','raivolt'],rare:['thornback','morphkit','noctilynx'],legendary:'voltisaur',legendary:null,x:[900,1460],y:[1040,1500],lvl:[5,10]}
+    {name:'Grasslands',common:['sproutle','mossprite','thistlehog','galeep','voltrix','leafmew','corvlet','lullipuff'],uncommon:['petalune','emberjay','prismwing','tarantwig','florabelle','shroomcap','ringbear','bananasaur'],rare:['lunamoth','morphkit','floramask','hivequeen','dittolet'],legendary:'solmane',x:[140,880],y:[140,700],lvl:[3,7]},
+    {name:'Lake & Wetlands',common:['brookfin','puddlet','tidepup','galeep','quacklet','quackache','splashkarp','goomlet'],uncommon:['coralisk','galvaneel','zephyrel','bubblebun'],rare:['galvaneel','serpental','goodragon'],legendary:'tempestrix',x:[140,880],y:[860,1480],lvl:[5,9]},
+    {name:'Desert',common:['dunepup','cindercub','smokitten','pebblit','embercroc'],uncommon:['magmollusk','bouldash','ferrolet','emberhound','coaltoise','volcanamel','moletrio'],rare:['thornback','dirgesaur','pyrodrake','emberknight'],legendary:'terralith',x:[1520,2280],y:[940,1500],lvl:[7,12]},
+    {name:'Icy Mountains',common:['frostkit','zephyrel','umbraven','pebblit','cragpup'],uncommon:['glacierm','frostkit'],rare:['glacierm','frostsaur','cragwolf','cloudwing'],legendary:'lunastag',x:[1600,2280],y:[130,620],lvl:[9,14]},
+    {name:'Crystal Forest',common:['shadimp','umbraven','mossprite','zephyrel','driftloon','mukblob'],uncommon:['crystail','lunamoth','ferrolet'],rare:['crystail','grinshade','sylphine','goldsprite','violetknight','illufox','ragdoll','axeblade','rageape'],legendary:'moonwing',x:[1580,2280],y:[640,880],lvl:[8,13]},
+    {name:'Plains',common:['voltrix','thistlehog','dunepup','galeep','voltil','trufflet','coincat','voltorblet','growlpup'],uncommon:['emberjay','bouldash','emberhawk','raivolt','regalpuma','girafflet','punkvolt','magnetlet'],rare:['thornback','morphkit','noctilynx','aurawolf','arcanemane'],legendary:'voltisaur',legendary:null,x:[900,1460],y:[1040,1500],lvl:[5,10]}
   ];
   for(const z of zones){z.x=z.x.map(v=>v*2);z.y=z.y.map(v=>v*2);const g=GEN_BY_HABITAT[z.name];if(g){z.common.push(...g.common);z.uncommon.push(...g.uncommon);z.rare.push(...g.rare)}}
   wilds=[];
@@ -663,7 +768,7 @@ function maybeOutbreak(zones){
 
 function drawCreatureMap(w,x,y,scale=1){
   const raw=SPECIES[c.species||c];
-  const fam={cat:'fox',mouse:'fox',rabbit:'fox',dragon:'fox',duck:'bird',butterfly:'bird',bee:'bird',grin:'ghost',spider:'rock',puff:'fox',round:'fox'};
+  const fam={cat:'fox',mouse:'fox',rabbit:'fox',dragon:'fox',duck:'bird',butterfly:'bird',bee:'bird',grin:'ghost',spider:'rock',puff:'fox',round:'fox',serpent:'fish',balloon:'ghost',knight:'ghost',blob:'ghost',orb:'rock',giraffe:'fox',mushroom:'fox'};
   const s=fam[raw.shape]?{...raw,shape:fam[raw.shape]}:raw;
   ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
   ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(0,24,25,8,0,0,7);ctx.fill();
