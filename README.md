@@ -8,6 +8,8 @@ Visuals: smooth follow camera, sunlight and drifting cloud shadows, animated lak
 
 The Dex holds 400 species with search, and your trainer wears a violet academy uniform (white shirt, violet tie and blazer trim, grey shorts, hat and backpack) with a walking animation.
 
+Views: Side view by default, with 3D Person (over-the-shoulder) and top-down Map views from the View button. The map is 4800x3200 with 84+ roaming creatures. Rare outbreaks gather a group of one species in a biome (gold star on the minimap); every wild creature has a 1-in-226 chance to be shiny with alternate colors and sparkles.
+
 ## Play
 
 Open `index.html` in a browser, or serve the folder with any static host (for example GitHub Pages from the `main` branch root).
