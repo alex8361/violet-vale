@@ -71,7 +71,7 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">VIOLET VALE<small>BUILD V7 · monster adventure</small></div>
+  <div class="card" id="title">VIOLET VALE<small>BUILD V8 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="btns">
@@ -127,7 +127,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V7';
+const BUILD = 'V8';
 const WORLD = {w:2400,h:1600};
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -142,7 +142,8 @@ const MOVES = {
   'Mud Slap':{type:'ground',power:45,acc:95}, 'Earth Shake':{type:'ground',power:75,acc:90},
   'Solar Flare':{type:'fire',power:95,acc:90}, 'Lunar Eclipse':{type:'ghost',power:95,acc:90},
   'Continental Slam':{type:'rock',power:100,acc:85}, 'Tempest Bolt':{type:'electric',power:95,acc:90},
-  'Prism Beam':{type:'ghost',power:100,acc:90}, 'Time Ripple':{type:'ghost',power:90,acc:95}
+  'Prism Beam':{type:'ghost',power:100,acc:90}, 'Time Ripple':{type:'ghost',power:90,acc:95},
+  'Petal Kiss':{type:'fairy',power:55,acc:100}, 'Ribbon Beam':{type:'fairy',power:78,acc:92}
 };
 const SPECIES = {
   cindercub:{name:'Cindercub',type:'fire',color:'#f97316',color2:'#fde68a',shape:'fox',hp:52,atk:58,def:45,spd:62,moves:['Tackle','Ember','Quick Jab','Flame Rush'],catch:45,desc:'A warm cub whose tail sparks when it is excited.'},
@@ -188,21 +189,33 @@ const SPECIES = {
   glacifox:{name:'Glacifox',type:'ice',color:'#7dd3fc',color2:'#ffffff',shape:'fox',rarity:'rare',hp:82,atk:90,def:74,spd:92,moves:['Aurora Beam','Frost Breath','Moon Pulse','Quick Jab'],catch:30,desc:'Evolves from Frostkit with an Ice Stone. Nine tails of living snow.'},
   umbraith:{name:'Umbraith',type:'ghost',color:'#1e1b4b',color2:'#c4b5fd',shape:'ghost',rarity:'rare',hp:84,atk:98,def:72,spd:94,moves:['Lunar Eclipse','Moon Pulse','Shadow Nip','Prism Beam'],catch:28,desc:'Evolves from Shadimp with a Moon Stone. It whispers from moonlit shadows.'},
   terrhound:{name:'Terrhound',type:'ground',color:'#92400e',color2:'#fde68a',shape:'fox',rarity:'rare',hp:90,atk:92,def:84,spd:70,moves:['Earth Shake','Mud Slap','Crystal Slam','Flame Rush'],catch:30,desc:'Evolves from Dunepup with an Earth Stone. Earthquakes follow its bark.'},
-  stratowl:{name:'Stratowl',type:'flying',color:'#6366f1',color2:'#e0e7ff',shape:'bird',rarity:'rare',hp:80,atk:90,def:70,spd:106,moves:['Sky Dive','Gust','Moon Pulse','Tempest Bolt'],catch:30,desc:'Evolves from Galeep with a Sky Stone. It sleeps above the clouds.'}
+  stratowl:{name:'Stratowl',type:'flying',color:'#6366f1',color2:'#e0e7ff',shape:'bird',rarity:'rare',hp:80,atk:90,def:70,spd:106,moves:['Sky Dive','Gust','Moon Pulse','Tempest Bolt'],catch:30,desc:'Evolves from Galeep with a Sky Stone. It sleeps above the clouds.'}  ,
+  morphkit:{name:'Morphkit',type:'normal',color:'#d6a05a',color2:'#fef3c7',shape:'fox',rarity:'rare',hp:58,atk:58,def:54,spd:66,moves:['Quick Jab','Tackle','Shadow Nip','Spark'],catch:45,desc:'A rare fox with unstable genes. It can evolve 9 different ways with evolution stones!'},
+  cindermane:{name:'Cindermane',type:'fire',color:'#ea580c',color2:'#fde68a',shape:'fox',rarity:'rare',hp:82,atk:96,def:68,spd:84,moves:['Solar Flare','Flame Rush','Quick Jab','Earth Shake'],catch:25,desc:'Morphkit + Fire Stone. Its mane burns like a campfire.'},
+  brookmane:{name:'Brookmane',type:'water',color:'#0284c7',color2:'#bae6fd',shape:'fox',rarity:'rare',hp:92,atk:86,def:80,spd:74,moves:['Wave Crash','Bubble Jet','Aurora Beam','Quick Jab'],catch:25,desc:'Morphkit + Water Stone. It melts into streams to hide.'},
+  voltmane:{name:'Voltmane',type:'electric',color:'#eab308',color2:'#fef9c3',shape:'fox',rarity:'rare',hp:78,atk:94,def:64,spd:110,moves:['Tempest Bolt','Volt Fang','Quick Jab','Sky Dive'],catch:25,desc:'Morphkit + Thunder Stone. Static crackles through its spiky mane.'},
+  fernmane:{name:'Fernmane',type:'grass',color:'#16a34a',color2:'#bbf7d0',shape:'fox',rarity:'rare',hp:88,atk:88,def:82,spd:70,moves:['Bloom Burst','Vine Snap','Earth Shake','Moon Pulse'],catch:25,desc:'Morphkit + Grass Stone. Leaves grow where it naps.'},
+  frostmane:{name:'Frostmane',type:'ice',color:'#38bdf8',color2:'#ffffff',shape:'fox',rarity:'rare',hp:84,atk:90,def:76,spd:80,moves:['Aurora Beam','Frost Breath','Moon Pulse','Quick Jab'],catch:25,desc:'Morphkit + Ice Stone. Its breath freezes puddles solid.'},
+  noctmane:{name:'Noctmane',type:'ghost',color:'#312e81',color2:'#facc15',shape:'fox',rarity:'rare',hp:86,atk:94,def:72,spd:88,moves:['Lunar Eclipse','Moon Pulse','Shadow Nip','Prism Beam'],catch:25,desc:'Morphkit + Moon Stone. Golden rings glow on its dark fur at night.'},
+  dunemane:{name:'Dunemane',type:'ground',color:'#b45309',color2:'#fde68a',shape:'fox',rarity:'rare',hp:94,atk:92,def:86,spd:64,moves:['Earth Shake','Mud Slap','Crystal Slam','Flame Rush'],catch:25,desc:'Morphkit + Earth Stone. It swims through desert sand.'},
+  zephmane:{name:'Zephmane',type:'flying',color:'#f9a8d4',color2:'#fdf2f8',shape:'fox',rarity:'rare',hp:84,atk:88,def:70,spd:102,moves:['Sky Dive','Gust','Moon Pulse','Tempest Bolt'],catch:25,desc:'Morphkit + Sky Stone. Ribbon-like feelers sense every breeze.'},
+  ribbomane:{name:'Ribbomane',type:'fairy',color:'#f9a8d4',color2:'#fdf2f8',shape:'fox',rarity:'rare',hp:88,atk:90,def:78,spd:86,moves:['Ribbon Beam','Petal Kiss','Moon Pulse','Quick Jab'],catch:25,desc:'Morphkit + Fairy Stone. Its ribbon feelers calm angry creatures.'},
+  bloomfae:{name:'Bloomfae',type:'fairy',color:'#ec4899',color2:'#fdf2f8',shape:'bird',rarity:'rare',hp:80,atk:92,def:70,spd:96,moves:['Petal Kiss','Ribbon Beam','Bloom Burst','Gust'],catch:28,desc:'Evolves from Petalune with a Fairy Stone. It sprinkles sparkling pollen.'}
 };
 const RARITY = {crystail:'rare',shadimp:'uncommon',frostkit:'uncommon'};
 function rarityOf(id){return SPECIES[id].rarity||RARITY[id]||'common'}
 function rarityLabel(id){const r=rarityOf(id);return r==='legendary'?'★ LEGENDARY':r==='mythical'?'✦ MYTHICAL':r==='rare'?'★ Rare':r==='uncommon'?'Uncommon':'Common'}
-const HABITAT = {cindercub:'Desert',pyrolynx:'Desert',brookfin:'Lake & Wetlands',tidalune:'Lake & Wetlands',sproutle:'Grasslands',bloomhorn:'Grasslands',voltrix:'Plains',pebblit:'Desert / Icy Mountains',galeep:'Grasslands',shadimp:'Crystal Forest',frostkit:'Icy Mountains',crystail:'Crystal Forest',mossprite:'Grasslands',thistlehog:'Grasslands / Plains',puddlet:'Lake & Wetlands',coralisk:'Lake & Wetlands',galvaneel:'Lake & Wetlands',smokitten:'Desert',dunepup:'Desert / Plains',bouldash:'Desert',zephyrel:'Icy Mountains',umbraven:'Crystal Forest / Icy Mountains',glacierm:'Icy Mountains',magmollusk:'Desert',lunamoth:'Grasslands / Crystal Forest',thornback:'Plains',emberjay:'Grasslands / Plains',tidepup:'Lake & Wetlands',ferrolet:'Desert / Crystal Forest',petalune:'Grasslands',solmane:'Grasslands (legendary)',lunastag:'Icy Mountains (legendary)',terralith:'Desert (legendary)',tempestrix:'Lake & Wetlands (legendary)',prismira:'Mythic Shrine',chronowisp:'Mythic Shrine',verdantler:'Grass Stone evolution',ashlynx:'Fire Stone evolution',tidalsaur:'Water Stone evolution',galvaneer:'Thunder Stone evolution',glacifox:'Ice Stone evolution',umbraith:'Moon Stone evolution',terrhound:'Earth Stone evolution',stratowl:'Sky Stone evolution'};
+const HABITAT = {cindercub:'Desert',pyrolynx:'Desert',brookfin:'Lake & Wetlands',tidalune:'Lake & Wetlands',sproutle:'Grasslands',bloomhorn:'Grasslands',voltrix:'Plains',pebblit:'Desert / Icy Mountains',galeep:'Grasslands',shadimp:'Crystal Forest',frostkit:'Icy Mountains',crystail:'Crystal Forest',mossprite:'Grasslands',thistlehog:'Grasslands / Plains',puddlet:'Lake & Wetlands',coralisk:'Lake & Wetlands',galvaneel:'Lake & Wetlands',smokitten:'Desert',dunepup:'Desert / Plains',bouldash:'Desert',zephyrel:'Icy Mountains',umbraven:'Crystal Forest / Icy Mountains',glacierm:'Icy Mountains',magmollusk:'Desert',lunamoth:'Grasslands / Crystal Forest',thornback:'Plains',emberjay:'Grasslands / Plains',tidepup:'Lake & Wetlands',ferrolet:'Desert / Crystal Forest',petalune:'Grasslands',solmane:'Grasslands (legendary)',lunastag:'Icy Mountains (legendary)',terralith:'Desert (legendary)',tempestrix:'Lake & Wetlands (legendary)',prismira:'Mythic Shrine',chronowisp:'Mythic Shrine',verdantler:'Grass Stone evolution',ashlynx:'Fire Stone evolution',tidalsaur:'Water Stone evolution',galvaneer:'Thunder Stone evolution',glacifox:'Ice Stone evolution',umbraith:'Moon Stone evolution',terrhound:'Earth Stone evolution',stratowl:'Sky Stone evolution',morphkit:'Grasslands / Plains (rare)',cindermane:'Morphkit + Fire Stone',brookmane:'Morphkit + Water Stone',voltmane:'Morphkit + Thunder Stone',fernmane:'Morphkit + Grass Stone',frostmane:'Morphkit + Ice Stone',noctmane:'Morphkit + Moon Stone',dunemane:'Morphkit + Earth Stone',zephmane:'Morphkit + Sky Stone',ribbomane:'Morphkit + Fairy Stone',bloomfae:'Fairy Stone evolution'};
 const ITEMS={
-  fireStone:{name:'🔥 Fire Stone',price:700,desc:'Evolves Cindercub / Smokitten'},
-  grassStone:{name:'🌿 Grass Stone',price:700,desc:'Evolves Sproutle / Mossprite'},
-  waterStone:{name:'💧 Water Stone',price:700,desc:'Evolves Brookfin / Puddlet'},
-  thunderStone:{name:'⚡ Thunder Stone',price:750,desc:'Evolves Voltrix'},
-  iceStone:{name:'❄️ Ice Stone',price:750,desc:'Evolves Frostkit'},
-  moonStone:{name:'🌙 Moon Stone',price:800,desc:'Evolves Shadimp'},
-  earthStone:{name:'🪨 Earth Stone',price:700,desc:'Evolves Dunepup'},
-  skyStone:{name:'🪶 Sky Stone',price:750,desc:'Evolves Galeep'},
+  fireStone:{name:'🔥 Fire Stone',price:700,desc:'Evolves Cindercub / Smokitten / Morphkit'},
+  grassStone:{name:'🌿 Grass Stone',price:700,desc:'Evolves Sproutle / Mossprite / Morphkit'},
+  waterStone:{name:'💧 Water Stone',price:700,desc:'Evolves Brookfin / Puddlet / Morphkit'},
+  thunderStone:{name:'⚡ Thunder Stone',price:750,desc:'Evolves Voltrix / Morphkit'},
+  iceStone:{name:'❄️ Ice Stone',price:750,desc:'Evolves Frostkit / Morphkit'},
+  moonStone:{name:'🌙 Moon Stone',price:800,desc:'Evolves Shadimp / Morphkit'},
+  earthStone:{name:'🪨 Earth Stone',price:700,desc:'Evolves Dunepup / Morphkit'},
+  skyStone:{name:'🪶 Sky Stone',price:750,desc:'Evolves Galeep / Morphkit'},
+  fairyStone:{name:'🧚 Fairy Stone',price:800,desc:'Evolves Petalune / Morphkit'},
   greatOrb:{name:'Great Orb',price:150,desc:'1.6x catch rate'},
   ultraOrb:{name:'Ultra Orb',price:300,desc:'2.2x catch rate'},
   superPotion:{name:'Super Potion',price:120,desc:'Restores 100 HP in battle'},
@@ -211,14 +224,15 @@ const ITEMS={
   repel:{name:'Repel',price:100,desc:'Wild creatures avoid you for 90 seconds'},
   escapeRope:{name:'Escape Rope',price:150,desc:'Teleport to the Academy (Bag)'}
 };
-const STONE_EVOLVE={fireStone:{cindercub:'pyrolynx',smokitten:'ashlynx'},grassStone:{sproutle:'bloomhorn',mossprite:'verdantler'},waterStone:{brookfin:'tidalune',puddlet:'tidalsaur'},thunderStone:{voltrix:'galvaneer'},iceStone:{frostkit:'glacifox'},moonStone:{shadimp:'umbraith'},earthStone:{dunepup:'terrhound'},skyStone:{galeep:'stratowl'}};
+const STONE_EVOLVE={fireStone:{cindercub:'pyrolynx',smokitten:'ashlynx',morphkit:'cindermane'},grassStone:{sproutle:'bloomhorn',mossprite:'verdantler',morphkit:'fernmane'},waterStone:{brookfin:'tidalune',puddlet:'tidalsaur',morphkit:'brookmane'},thunderStone:{voltrix:'galvaneer',morphkit:'voltmane'},iceStone:{frostkit:'glacifox',morphkit:'frostmane'},moonStone:{shadimp:'umbraith',morphkit:'noctmane'},earthStone:{dunepup:'terrhound',morphkit:'dunemane'},skyStone:{galeep:'stratowl',morphkit:'zephmane'},fairyStone:{petalune:'bloomfae',morphkit:'ribbomane'}};
 const EVOLVE = {cindercub:'pyrolynx',brookfin:'tidalune',sproutle:'bloomhorn'};
 const TYPE_CHART = {
   fire:{grass:2,ice:2,water:.5,fire:.5,rock:.5}, water:{fire:2,rock:2,grass:.5,water:.5},
   grass:{water:2,rock:2,fire:.5,grass:.5,flying:.5}, electric:{water:2,flying:2,grass:.5,electric:.5,rock:0},
   rock:{fire:2,flying:2,ice:2,grass:.5}, flying:{grass:2,electric:.5,rock:.5},
   ghost:{ghost:2,normal:0}, ice:{grass:2,flying:2,fire:.5,water:.5,ice:.5}, normal:{rock:.5,ghost:0},
-  ground:{fire:2,electric:2,rock:2,grass:.5,flying:0}
+  ground:{fire:2,electric:2,rock:2,grass:.5,flying:0},
+  fairy:{ghost:2,normal:1.5,fire:.5,grass:.5}
 };
 const TRAINERS = [
   {id:'mia',name:'Student Mia',x:760,y:520,color:'#ec4899',species:'voltrix',level:7,reward:180,line:'My Voltrix has been practicing all morning!'},
@@ -345,12 +359,12 @@ function blocked(x,y){
 }
 function spawnWilds(){
   const zones=[
-    {name:'Grasslands',common:['sproutle','mossprite','thistlehog','galeep','voltrix'],uncommon:['petalune','emberjay'],rare:['lunamoth'],legendary:'solmane',x:[140,880],y:[140,700],lvl:[3,7]},
+    {name:'Grasslands',common:['sproutle','mossprite','thistlehog','galeep','voltrix'],uncommon:['petalune','emberjay'],rare:['lunamoth','morphkit'],legendary:'solmane',x:[140,880],y:[140,700],lvl:[3,7]},
     {name:'Lake & Wetlands',common:['brookfin','puddlet','tidepup','galeep'],uncommon:['coralisk','galvaneel','zephyrel'],rare:['galvaneel'],legendary:'tempestrix',x:[140,880],y:[860,1480],lvl:[5,9]},
     {name:'Desert',common:['dunepup','cindercub','smokitten','pebblit'],uncommon:['magmollusk','bouldash','ferrolet'],rare:['thornback'],legendary:'terralith',x:[1520,2280],y:[940,1500],lvl:[7,12]},
     {name:'Icy Mountains',common:['frostkit','zephyrel','umbraven','pebblit'],uncommon:['glacierm','frostkit'],rare:['glacierm'],legendary:'lunastag',x:[1600,2280],y:[130,620],lvl:[9,14]},
     {name:'Crystal Forest',common:['shadimp','umbraven','mossprite','zephyrel'],uncommon:['crystail','lunamoth','ferrolet'],rare:['crystail'],legendary:null,x:[1580,2280],y:[640,880],lvl:[8,13]},
-    {name:'Plains',common:['voltrix','thistlehog','dunepup','galeep'],uncommon:['emberjay','bouldash'],rare:['thornback'],legendary:null,x:[900,1460],y:[1040,1500],lvl:[5,10]}
+    {name:'Plains',common:['voltrix','thistlehog','dunepup','galeep'],uncommon:['emberjay','bouldash'],rare:['thornback','morphkit'],legendary:null,x:[900,1460],y:[1040,1500],lvl:[5,10]}
   ];
   wilds=[];
   for(const z of zones)for(let i=0;i<7;i++){
