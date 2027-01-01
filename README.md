@@ -8,7 +8,7 @@ Visuals: smooth follow camera, sunlight and drifting cloud shadows, animated lak
 
 The Dex holds 400 species with search, and your trainer wears a violet academy uniform (white shirt, violet tie and blazer trim, grey shorts, hat and backpack) with a walking animation.
 
-Views: Side view by default, with 3D Person (over-the-shoulder) and top-down Map views from the View button. The map is 4800x3200 with 84+ roaming creatures. Rare outbreaks gather a group of one species in a biome (gold star on the minimap); every wild creature has a 1-in-226 chance to be shiny with alternate colors and sparkles.
+Views: Behind-the-person 3D Person view by default, with Side and top-down Map views from the View button. The map is 4800x3200 with 84+ roaming creatures. Rare outbreaks gather a group of one species in a biome (gold star on the minimap); every wild creature has a 1-in-400 chance to be shiny with alternate colors and sparkles.
 
 31 hand-designed valley favorites roam the biomes — Leafmew, Embercroc, Quacklet, Voltil, Grinshade, Sylphine, Prismwing, Bubblebun and legendaries Pyrodrake, Voltisaur and Moonwing — alongside the generated species.
 
@@ -36,7 +36,7 @@ Area Zero legendaries include Originova, Abyssorca, Terradon, Eternadrake and Oz
 
 The game opens in behind-the-person 3D view so you can see your trainer moving; tap View to switch to Side or Map.
 
-Press M (or ☰ Menu) for the slide menu: Bag items, Boxes of caught creatures, Pokédex, and your six-creature Battle Team. Catch every creature including Area Zero legendaries to earn the Shiny Charm (shinies 1 in 75).
+Press M (or ☰ Menu) for the slide menu: Bag items, Boxes of caught creatures, Pokédex, and your six-creature Battle Team. Catch every creature including Area Zero legendaries to earn the Shiny Charm (shinies 1 in 300 instead of 1 in 400).
 
 ## Play
 

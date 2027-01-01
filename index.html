@@ -73,7 +73,7 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">VIOLET VALE<small>BUILD V28 · monster adventure</small></div>
+  <div class="card" id="title">VIOLET VALE<small>BUILD V29 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="card" id="trainPill" title="Your training level: creatures above it will disobey">🎓 Training Lv.<b id="trainCount">10</b></div>
@@ -172,7 +172,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V28';
+const BUILD = 'V29';
 const WORLD = {w:4800,h:3200};
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -527,8 +527,8 @@ state.dex=state.dex||{};state.ride=state.ride||null;state.riding=!!state.riding;
 (state.team||[]).concat(state.box||[]).forEach(c=>{if(c&&SPECIES[c.species])markDex(c.species,true)});
 function markDex(id,caught,shiny){const d=state.dex[id]=state.dex[id]||{};d.seen=true;if(caught)d.caught=true;if(shiny)d.shiny=true;checkShinyCharm()}
 function dexCaughtCount(){return Object.keys(SPECIES).filter(id=>state.dex[id]&&state.dex[id].caught).length}
-function checkShinyCharm(){if(!state.shinyCharm&&dexCaughtCount()>=Object.keys(SPECIES).length){state.shinyCharm=true;save();toast('✨🏅 SHINY CHARM! You caught EVERY creature, including the Area Zero legendaries! Shinies are now 1 in 75 instead of 1 in 226!',12000)}}
-function shinyChance(){return state.shinyCharm?1/75:1/226}
+function checkShinyCharm(){if(!state.shinyCharm&&dexCaughtCount()>=Object.keys(SPECIES).length){state.shinyCharm=true;save();toast('✨🏅 SHINY CHARM! You caught EVERY creature, including the Area Zero legendaries! Shinies are now 1 in 300 instead of 1 in 400!',12000)}}
+function shinyChance(){return state.shinyCharm?1/300:1/400}
 let wilds=[];
 let battle=null;let orbType='violet';
 let keys={};
@@ -1051,7 +1051,7 @@ function maybeOutbreak(zones){
     if(blocked(x,y))continue;
     wilds.push({x,y,vx:rand(-14,14),vy:rand(-14,14),species,level:Math.floor(rand(z.lvl[0]+2,z.lvl[1]+5)),phase:rand(0,6.28),zone:z,shiny:Math.random()<shinyChance(),outbreak:true});
   }
-  if(state.started)setTimeout(()=>toast(`🌟 OUTBREAK! A group of ${SPECIES[species].name} was spotted in the ${z.name}! Each one could be shiny (1 in 226)!`,5200),600);
+  if(state.started)setTimeout(()=>toast(`🌟 OUTBREAK! A group of ${SPECIES[species].name} was spotted in the ${z.name}! Each one could be shiny (1 in 400, or 1 in 300 with the Shiny Charm)!`,5200),600);
 }
 
 function drawCreatureMap(w,x,y,scale=1){
@@ -1641,7 +1641,7 @@ function startBattle(enemy,opts={}){
   battle={enemy,player,wild:opts.wild||null,trainer:opts.trainer||null,trainerQueue:opts.trainerQueue||[],canCatch:!!opts.canCatch,busy:false,titan:opts.titan||null,finalRide:!!opts.finalRide,raid:opts.raid||null,starBase:opts.starBase||null,penny:!!opts.penny,psygen:!!opts.psygen};
   $('battle').classList.add('open');
   const rar=rarityOf(enemy.species);
-  renderBattle(opts.trainer?`${opts.trainer.name}: “${opts.trainer.line}”`:rar==='legendary'?`★ A LEGENDARY ${SPECIES[enemy.species].name} appeared! Weaken it carefully — it is very hard to catch!`:rar==='mythical'?`✦ A MYTHICAL ${SPECIES[enemy.species].name} appeared at the shrine!`:enemy.shiny?`✨ A SHINY ${SPECIES[enemy.species].name} appeared! (1 in 226!) Catch it!`:rar==='rare'?`★ A rare ${SPECIES[enemy.species].name} appeared!`:`A wild ${SPECIES[enemy.species].name} appeared!`);
+  renderBattle(opts.trainer?`${opts.trainer.name}: “${opts.trainer.line}”`:rar==='legendary'?`★ A LEGENDARY ${SPECIES[enemy.species].name} appeared! Weaken it carefully — it is very hard to catch!`:rar==='mythical'?`✦ A MYTHICAL ${SPECIES[enemy.species].name} appeared at the shrine!`:enemy.shiny?`✨ A SHINY ${SPECIES[enemy.species].name} appeared! (${state.shinyCharm?'1 in 300 with your Shiny Charm':'1 in 400'}!) Catch it!`:rar==='rare'?`★ A rare ${SPECIES[enemy.species].name} appeared!`:`A wild ${SPECIES[enemy.species].name} appeared!`);
 }
 function endBattle(msg){
   const wasWild=battle&&battle.wild;
@@ -1845,14 +1845,14 @@ function renderDex(query){
   const shown=filtered.slice(0,120);
   const cards=shown.map(id=>{const sp=SPECIES[id];const d=state.dex[id]||{};
     return `<div class="member"><div style="${d.seen?'':'filter:brightness(0);opacity:.35'}">${creatureSVG(id,84)}</div><b>${d.seen?sp.name:'???'}</b><br><span class="type">${rarityLabel(id)}</span> <span class="type">${sp.type}</span><br><small>${d.caught?'✓ Caught':'Not seen yet'}${d.shiny?' · ✨ Shiny caught':d.seen?' · Seen':''}</small><br><small>Habitat: ${HABITAT[id]||'Violet Vale'}</small>${d.seen?`<br><small class="muted">${sp.desc}</small>`:''}</div>`}).join('');
-  openPanel('📖 Pokédex — every creature in the game',`<p class="muted">${state.shinyCharm?'✨🏅 <b>Shiny Charm earned!</b> Shinies are 1 in 75.':`✨ Catch <b>every</b> creature (${caught}/${ids.length}) — including the Area Zero legendaries — to earn the <b>Shiny Charm</b> (shinies 1 in 75 instead of 1 in 226)!`}</p><p class="muted">Seen <b>${seen}/${ids.length}</b> · Caught <b>${caught}/${ids.length}</b>. Legendaries roam rarely in each zone (gold ring). Mythicals wait at the ✦ Mythic Shrine in the northeast — stand by it and tap Talk / Battle.</p><div class="row"><input id="dexSearch" placeholder="Search name, type or habitat…" value="${query||''}" style="flex:1;padding:12px;border-radius:14px;border:1px solid #c4b5fd;font-size:16px"><button id="dexGo">Search</button></div><p class="muted">Showing ${shown.length} of ${filtered.length} matches.</p><div class="teamGrid">${cards}</div>`);
+  openPanel('📖 Pokédex — every creature in the game',`<p class="muted">${state.shinyCharm?'✨🏅 <b>Shiny Charm earned!</b> Shinies are 1 in 300.':`✨ Catch <b>every</b> creature (${caught}/${ids.length}) — including the Area Zero legendaries — to earn the <b>Shiny Charm</b> (shinies 1 in 300 instead of 1 in 400)!`}</p><p class="muted">Seen <b>${seen}/${ids.length}</b> · Caught <b>${caught}/${ids.length}</b>. Legendaries roam rarely in each zone (gold ring). Mythicals wait at the ✦ Mythic Shrine in the northeast — stand by it and tap Talk / Battle.</p><div class="row"><input id="dexSearch" placeholder="Search name, type or habitat…" value="${query||''}" style="flex:1;padding:12px;border-radius:14px;border:1px solid #c4b5fd;font-size:16px"><button id="dexGo">Search</button></div><p class="muted">Showing ${shown.length} of ${filtered.length} matches.</p><div class="teamGrid">${cards}</div>`);
   const go=()=>renderDex($('dexSearch').value);
   $('dexGo').onclick=go;
   $('dexSearch').onkeydown=e=>{if(e.key==='Enter')go()};
 }
 let menuOpen=false;
 function toggleMenu(force){menuOpen=force!==undefined?force:!menuOpen;$('menuSlide').style.transform=menuOpen?'translateX(0)':'translateX(105%)';
-  $('menuCharm').innerHTML=state.shinyCharm?'✨🏅 Shiny Charm: shinies 1 in 75!':`✨ Shiny Charm progress: ${dexCaughtCount()}/400 caught`;}
+  $('menuCharm').innerHTML=state.shinyCharm?'✨🏅 Shiny Charm: shinies 1 in 300!':`✨ Shiny Charm progress: ${dexCaughtCount()}/400 caught`;}
 $('menuBtn').onclick=()=>toggleMenu();
 $('menuClose').onclick=()=>toggleMenu(false);
 $('menuBag').onclick=()=>{toggleMenu(false);$('shopBtn').click()};
