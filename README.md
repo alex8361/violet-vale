@@ -20,6 +20,8 @@ Story mode: the day before the academy a mysterious dragon loses its powers, eat
 
 After Principal Cleve's speech you choose to adventure first with Aven (Titan/Herba Mystica story) or Nemo (gym battle story) — both stories stay playable either way.
 
+Battle Mode also grants flying: jump off anywhere and never land, soaring over everything. Each Herba Mystica, Aven makes a sandwich picnic that restores a power and heals your team.
+
 ## Play
 
 Open `index.html` in a browser, or serve the folder with any static host (for example GitHub Pages from the `main` branch root).

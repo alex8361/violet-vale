@@ -71,7 +71,7 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">VIOLET VALE<small>BUILD V15 · monster adventure</small></div>
+  <div class="card" id="title">VIOLET VALE<small>BUILD V17 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="btns">
@@ -156,7 +156,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V15';
+const BUILD = 'V17';
 const WORLD = {w:4800,h:3200};
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -810,7 +810,7 @@ function updateRideBtn(){$('rideBtn').textContent=state.riding?'Dismount':'Ride'
 $('rideBtn').onclick=()=>{
   if(!state.ride){showRides();return}
   state.riding=!state.riding;save();updateRideBtn();
-  toast(state.riding?`🏇 Riding ${SPECIES[state.ride].name}! Speed boost on.`:'You dismounted.');
+  toast(state.riding?(state.story.battleMode?`🪽 FLYING on ${SPECIES[state.ride].name}! You jump off and never land — soar over everything!`:`🏇 Riding ${SPECIES[state.ride].name}! Speed boost on.`):'You dismounted.');
 };
 
 // ================= STORY MODE =================
@@ -882,7 +882,7 @@ $('storyBtn').onclick=()=>{
   const powers=TITANS.filter(t=>state.story.powers[t.power]).map(t=>t.powerName).join(', ')||'none yet';
   openPanel('📖 Story — The Herba Mystica Quest',`
     <p>One day before the academy, a mysterious dragon fell from the sky, lost all its powers, ate your mom’s sandwich, and became your friend. Principal Cleve started the great adventure, and Professor Turo called your floating phone: travel with Aven, defeat the five Titan bosses in their caverns, and collect the Herba Mystica.</p>
-    <p><b>Ride partner:</b> ${rideName()}<br><b>Herba Mystica:</b> ${n}/5<br><b>Powers back:</b> ${powers}<br><b>Battle Mode:</b> ${state.story.battleMode?'✅ unlocked — your ride partner can fight (dismount first!)':'🔒 locked — beat all 5 Titans, then battle the opposite dragon at the Mythic Shrine'}</p>
+    <p><b>Ride partner:</b> ${rideName()}<br><b>Herba Mystica:</b> ${n}/5<br><b>Powers back:</b> ${powers}<br><b>Battle Mode:</b> ${state.story.battleMode?'✅ unlocked — your ride partner can fight (dismount first!) and grants 🪽 FLYING: jump off anywhere, never land, soar over everything':'🔒 locked — beat all 5 Titans, then battle the opposite dragon at the Mythic Shrine (also grants flying!)'}</p>
     <p><b>🧑‍🍳 Aven’s story:</b> ${herbaCount()}/5 Herba Mystica · <b>⚔️ Nemo’s story:</b> ${state.badges||0}/6 gym badges<br><b>Adventuring first with:</b> ${state.story.companion==='nemo'?'Nemo':'Aven'} (you can play both stories anytime)</p><p class="muted">${turoMessage()}</p><p class="muted">${nemoMessage()}</p><button id="switchCompanion">Switch who I adventure with first</button>
     <button id="replayIntro">▶ Replay the intro story</button>`);
   $('switchCompanion').onclick=()=>{closePanel();showCompanionChoice()};
@@ -924,6 +924,7 @@ const buildings=[
 function blocked(x,y){
   if(x<35||y<35||x>WORLD.w-35||y>WORLD.h-35)return true;
   const pw=state.riding?state.story.powers:{};
+  if(state.riding&&state.story.battleMode)return false; // 🪽 FLYING: battle mode grants flight — jump off anywhere, never lands
   if(!pw.swim&&Math.hypot((x-840)/660,(y-2240)/410)<1)return true; // lake (Swim power crosses)
   if(!pw.climb)for(const b of buildings)if(x>b.x-18&&x<b.x+b.w+18&&y>b.y-10&&y<b.y+b.h+24)return true;
   if(!pw.jump)for(const t of trees)if(Math.hypot(x-t.x,y-t.y)<t.r*.62)return true;
@@ -1243,7 +1244,7 @@ function drawSide(){
     drawObjectSide(o,sx,gy,sc);
   }
   ctx.save();ctx.strokeStyle='rgba(255,255,255,.95)';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(W/2,Math.min(H*.80,H-190)+4,58,14,0,0,7);ctx.stroke();ctx.restore();
-  if(state.riding&&state.ride){const gy=Math.min(H*.80,H-190);drawCreatureMap({species:state.ride,phase:0},W/2,gy-46,2.5);drawHumanSide(W/2,gy-86,1.25,facing)}
+  if(state.riding&&state.ride){const gy=Math.min(H*.80,H-190);const lift=state.story.battleMode?120+Math.sin(performance.now()/420)*14:0;if(lift){ctx.save();ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(W/2,gy+6,64,13,0,0,7);ctx.fill();ctx.font='900 17px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText('🪽 FLYING',W/2,gy-lift-196);ctx.restore()}drawCreatureMap({species:state.ride,phase:0},W/2,gy-46-lift,2.5);drawHumanSide(W/2,gy-86-lift,1.25,facing)}
   else drawHumanSide(W/2,Math.min(H*.80,H-190),1.55,facing);
   ctx.font='900 15px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';
   ctx.fillText('YOU',W/2,Math.min(H*.80,H-190)-238);
@@ -1505,7 +1506,7 @@ function update(dt){
     if(keys.left)dx-=1;if(keys.right)dx+=1;if(keys.up)dy-=1;if(keys.down)dy+=1;
     if(dx||dy)yaw=Math.atan2(dy,dx);
   }
-  const speed=((keys.sprint||sprintTouch)?520:320)*(state.riding?(state.story.powers.sprint?2.7:1.9):1);
+  const speed=((keys.sprint||sprintTouch)?520:320)*(state.riding?(state.story.battleMode?3.4:state.story.powers.sprint?2.7:1.9):1);
   moving=!!(dx||dy);if(dx)facing=dx>0?1:-1;if(dy)facingY=dy>0?1:-1;if(moving)walkPhase+=dt*11;
   if(dx||dy){const len=Math.hypot(dx,dy);const nx=state.x+dx/len*speed*dt,ny=state.y+dy/len*speed*dt;
     if(!blocked(nx,state.y))state.x=nx;if(!blocked(state.x,ny))state.y=ny;}
@@ -1560,13 +1561,17 @@ function endBattle(msg){
     const t=battle.titan;state.story.herbas[t.id]=true;state.story.powers[t.power]=true;state.coins+=600;
     const ride=state.team.find(c=>c.species===state.ride);if(ride){ride.level+=2;ride.maxHp=maxHp(ride);ride.hp=ride.maxHp}
     save();updateCoins();
-    setTimeout(()=>showStory([{art:'🌿✨',title:`${t.herba} found!`,text:`Aven makes a sandwich with the ${t.herba}. ${rideName()} eats it and glows! Power restored: ${t.powerName}! (${herbaCount()}/5) ${herbaCount()>=5?'Professor Turo is calling… the opposite dragon waits at the Mythic Shrine!':'Professor Turo marked the next Titan ◆ on your minimap.'}`}],()=>objective()),700);
+    state.team.forEach(c=>c.hp=c.maxHp);
+    setTimeout(()=>showStory([
+      {art:'🧑‍🍳🥪',title:`Aven makes a sandwich!`,text:`“We found the ${t.herba}!” Aven sets up his picnic table right in the cavern and makes a giant sandwich with the herb. He makes one for you too — your whole team is fully healed!`},
+      {art:'🐲✨',title:`${rideName()} eats the sandwich!`,text:`CHOMP! Just like the sandwich your mom packed on the first day. ${rideName()} glows with light… Power restored: ${t.powerName}! (${herbaCount()}/5) ${herbaCount()>=5?'Professor Turo is calling… the opposite dragon waits at the Mythic Shrine!':'Aven grins: “Next Titan, next sandwich!” Professor Turo marked it ◆ on your minimap.'}`}
+    ],()=>objective()),700);
   }
   if(battle&&battle.enemy.hp<=0&&battle.finalRide&&!state.story.finalDone){
     state.story.finalDone=true;state.story.battleMode=true;state.coins+=1500;
     const ride=state.team.find(c=>c.species===state.ride);if(ride){ride.level+=3;ride.maxHp=maxHp(ride);ride.hp=ride.maxHp}
     save();updateCoins();
-    setTimeout(()=>showStory([{art:'🏆🐲',title:'BATTLE MODE UNLOCKED!',text:`${rideName()} roars with all its powers back! From now on your ride partner can FIGHT in battles — just remember, you cannot be riding it while it fights. Principal Cleve and Professor Turo are so proud. The whole vale is yours!`}],()=>objective()),700);
+    setTimeout(()=>showStory([{art:'🏆🐲',title:'BATTLE MODE UNLOCKED!',text:`${rideName()} roars with all its powers back! BATTLE MODE unlocked: your ride partner can FIGHT in battles (you cannot ride it while it fights) — and it also grants FLYING! Jump off anywhere and it never lands: soar over mountains, lakes, towns and trees, faster than ever. Principal Cleve and Professor Turo are so proud. The whole vale is yours!`}],()=>objective()),700);
   }
   battle=null;$('battle').classList.remove('open');
   if(wasWild){wilds=wilds.filter(w=>w!==wasWild);setTimeout(spawnWilds,1200)}
