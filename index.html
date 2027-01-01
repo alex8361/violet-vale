@@ -73,7 +73,7 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">VIOLET VALE<small>BUILD V27 · monster adventure</small></div>
+  <div class="card" id="title">VIOLET VALE<small>BUILD V28 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="card" id="trainPill" title="Your training level: creatures above it will disobey">🎓 Training Lv.<b id="trainCount">10</b></div>
@@ -97,6 +97,7 @@
   <button id="sprintBtn" class="secondary">Sprint</button>
   <button id="rideBtn" class="secondary">Ride</button>
   <button id="storyBtn" class="secondary">📖 Story</button>
+  <button id="menuBtn" class="secondary">☰ Menu (M)</button>
   <button id="interactBtn">Talk / Battle</button>
 </div>
 
@@ -136,6 +137,17 @@
     </div>
   </div>
 </div>
+<div id="menuSlide" style="position:fixed;top:0;right:0;height:100%;width:min(340px,88vw);background:linear-gradient(180deg,#2e1065,#4c1d95);color:#fff;z-index:30;transform:translateX(105%);transition:transform .28s ease;box-shadow:-12px 0 32px rgba(0,0,0,.45);padding:22px 18px;box-sizing:border-box">
+  <div class="row"><h2 style="margin:0">☰ Menu</h2><span class="spacer"></span><button class="secondary" id="menuClose">✕</button></div>
+  <p style="opacity:.85">Press <b>M</b> on the keyboard to open or close this menu.</p>
+  <div style="display:grid;gap:14px;margin-top:18px">
+    <button id="menuBag" style="font-size:20px;padding:18px;text-align:left">🎒 Bag<br><small>Items you carry</small></button>
+    <button id="menuBoxes" style="font-size:20px;padding:18px;text-align:left">📦 Boxes<br><small>Creatures you caught</small></button>
+    <button id="menuDex" style="font-size:20px;padding:18px;text-align:left">📖 Pokédex<br><small>Every creature in the game</small></button>
+    <button id="menuTeam" style="font-size:20px;padding:18px;text-align:left">⚔️ Battle Team<br><small>The six you battle with</small></button>
+  </div>
+  <p id="menuCharm" style="margin-top:20px;opacity:.9"></p>
+</div>
 <div class="modal" id="panelModal">
   <div class="sheet">
     <div class="row"><h2 id="panelTitle">Team</h2><span class="spacer"></span><button class="secondary" id="closePanel">Close</button></div>
@@ -160,7 +172,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V27';
+const BUILD = 'V28';
 const WORLD = {w:4800,h:3200};
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -513,7 +525,10 @@ let state = load() || {
 if(state.x<=2400&&state.y<=1600&&state.started){state.x*=2;state.y*=2}
 state.dex=state.dex||{};state.ride=state.ride||null;state.riding=!!state.riding;state.story=state.story||{seenIntro:false,herbas:{},powers:{},battleMode:false,finalDone:false};state.story.companion=state.story.companion||null;state.story.star=state.story.star||{};state.story.pennyDone=!!state.story.pennyDone;state.story.areaZero=!!state.story.areaZero;state.story.gameComplete=!!state.story.gameComplete;state.mythical=state.mythical||{};state.items=state.items||{};state.repelUntil=state.repelUntil||0;
 (state.team||[]).concat(state.box||[]).forEach(c=>{if(c&&SPECIES[c.species])markDex(c.species,true)});
-function markDex(id,caught,shiny){const d=state.dex[id]=state.dex[id]||{};d.seen=true;if(caught)d.caught=true;if(shiny)d.shiny=true}
+function markDex(id,caught,shiny){const d=state.dex[id]=state.dex[id]||{};d.seen=true;if(caught)d.caught=true;if(shiny)d.shiny=true;checkShinyCharm()}
+function dexCaughtCount(){return Object.keys(SPECIES).filter(id=>state.dex[id]&&state.dex[id].caught).length}
+function checkShinyCharm(){if(!state.shinyCharm&&dexCaughtCount()>=Object.keys(SPECIES).length){state.shinyCharm=true;save();toast('✨🏅 SHINY CHARM! You caught EVERY creature, including the Area Zero legendaries! Shinies are now 1 in 75 instead of 1 in 226!',12000)}}
+function shinyChance(){return state.shinyCharm?1/75:1/226}
 let wilds=[];
 let battle=null;let orbType='violet';
 let keys={};
@@ -1012,14 +1027,14 @@ function spawnWilds(){
     else if(roll<0.10){species=choice(z.rare);level=Math.floor(rand(z.lvl[0]+3,z.lvl[1]+5))}
     else if(roll<0.38){species=choice(z.uncommon);level=Math.floor(rand(z.lvl[0]+1,z.lvl[1]+3))}
     else{species=choice(z.common);level=Math.floor(rand(z.lvl[0],z.lvl[1]+1))}
-    wilds.push({x,y,vx:rand(-18,18),vy:rand(-18,18),species,level,phase:rand(0,6.28),zone:z,shiny:Math.random()<1/226});
+    wilds.push({x,y,vx:rand(-18,18),vy:rand(-18,18),species,level,phase:rand(0,6.28),zone:z,shiny:Math.random()<shinyChance()});
   }
   maybeOutbreak(zones);
   if(state.story&&state.story.areaZero){
     const pool=['chronodrake','crystalstag','ironserpent','voidmoth','originova','abyssorca','terradon','eternadrake','ozonova'];
     for(let i=0;i<14;i++){
       const a=rand(0,6.28),r=rand(120,560);
-      wilds.push({x:2400+Math.cos(a)*r,y:1150+Math.sin(a)*r*.7,vx:rand(-12,12),vy:rand(-12,12),species:choice(pool),level:Math.floor(rand(45,61)),phase:rand(0,6.28),zone:{name:'Area Zero'},shiny:Math.random()<1/226});
+      wilds.push({x:2400+Math.cos(a)*r,y:1150+Math.sin(a)*r*.7,vx:rand(-12,12),vy:rand(-12,12),species:choice(pool),level:Math.floor(rand(45,61)),phase:rand(0,6.28),zone:{name:'Area Zero'},shiny:Math.random()<shinyChance()});
     }
   }
 }
@@ -1034,7 +1049,7 @@ function maybeOutbreak(zones){
     const a=rand(0,6.28),r=rand(30,260);
     const x=clamp(cx+Math.cos(a)*r,60,WORLD.w-60),y=clamp(cy+Math.sin(a)*r*.7,60,WORLD.h-60);
     if(blocked(x,y))continue;
-    wilds.push({x,y,vx:rand(-14,14),vy:rand(-14,14),species,level:Math.floor(rand(z.lvl[0]+2,z.lvl[1]+5)),phase:rand(0,6.28),zone:z,shiny:Math.random()<1/226,outbreak:true});
+    wilds.push({x,y,vx:rand(-14,14),vy:rand(-14,14),species,level:Math.floor(rand(z.lvl[0]+2,z.lvl[1]+5)),phase:rand(0,6.28),zone:z,shiny:Math.random()<shinyChance(),outbreak:true});
   }
   if(state.started)setTimeout(()=>toast(`🌟 OUTBREAK! A group of ${SPECIES[species].name} was spotted in the ${z.name}! Each one could be shiny (1 in 226)!`,5200),600);
 }
@@ -1816,7 +1831,7 @@ function closePanel(){$('panelModal').classList.remove('open')}
 $('closePanel').onclick=closePanel;
 $('teamBtn').onclick=()=>{
   const members=state.team.map((c,i)=>`<div class="member">${creatureSVG(c.species,92)}<br><b>${SPECIES[c.species].name}</b> Lv.${c.level}<br><span class="type">${SPECIES[c.species].type}</span><div class="hpbar"><div class="hpfill ${c.hp/c.maxHp<.3?'low':''}" style="width:${c.hp/c.maxHp*100}%"></div></div>HP ${Math.ceil(c.hp)}/${c.maxHp}<br><button data-lead="${i}" ${i===state.active?'disabled':''}>${i===state.active?'Leading':'Make leader'}</button></div>`).join('');
-  openPanel('Your team',`<p class="muted">Coins: <b>${state.coins}</b> · Violet Orbs: <b>${state.orbs}</b> · Potions: <b>${state.potions}</b> · Badges: <b>${state.badges}</b>${state.box.length?` · In storage: <b>${state.box.length}</b>`:''}</p><div class="teamGrid">${members||'<p>No partner yet.</p>'}</div><p class="muted">Progress is saved in this browser on this device.</p><button class="secondary" id="resetBtn">Reset adventure</button>`);
+  openPanel('⚔️ Battle Team — the six you battle with',`<p class="muted">Coins: <b>${state.coins}</b> · Violet Orbs: <b>${state.orbs}</b> · Potions: <b>${state.potions}</b> · Badges: <b>${state.badges}</b>${state.box.length?` · In storage: <b>${state.box.length}</b>`:''}</p><div class="teamGrid">${members||'<p>No partner yet.</p>'}</div><p class="muted">Progress is saved in this browser on this device.</p><button class="secondary" id="resetBtn">Reset adventure</button>`);
   document.querySelectorAll('[data-lead]').forEach(b=>b.onclick=()=>{state.active=+b.dataset.lead;save();closePanel();toast(`${SPECIES[state.team[state.active].species].name} is now leading.`)});
   const reset=$('resetBtn');if(reset)reset.onclick=()=>{if(confirm('Reset Violet Vale and start over?')){localStorage.removeItem('violet-vale-save-v1');location.reload()}};
 };
@@ -1830,10 +1845,27 @@ function renderDex(query){
   const shown=filtered.slice(0,120);
   const cards=shown.map(id=>{const sp=SPECIES[id];const d=state.dex[id]||{};
     return `<div class="member"><div style="${d.seen?'':'filter:brightness(0);opacity:.35'}">${creatureSVG(id,84)}</div><b>${d.seen?sp.name:'???'}</b><br><span class="type">${rarityLabel(id)}</span> <span class="type">${sp.type}</span><br><small>${d.caught?'✓ Caught':'Not seen yet'}${d.shiny?' · ✨ Shiny caught':d.seen?' · Seen':''}</small><br><small>Habitat: ${HABITAT[id]||'Violet Vale'}</small>${d.seen?`<br><small class="muted">${sp.desc}</small>`:''}</div>`}).join('');
-  openPanel('Creature Dex',`<p class="muted">Seen <b>${seen}/${ids.length}</b> · Caught <b>${caught}/${ids.length}</b>. Legendaries roam rarely in each zone (gold ring). Mythicals wait at the ✦ Mythic Shrine in the northeast — stand by it and tap Talk / Battle.</p><div class="row"><input id="dexSearch" placeholder="Search name, type or habitat…" value="${query||''}" style="flex:1;padding:12px;border-radius:14px;border:1px solid #c4b5fd;font-size:16px"><button id="dexGo">Search</button></div><p class="muted">Showing ${shown.length} of ${filtered.length} matches.</p><div class="teamGrid">${cards}</div>`);
+  openPanel('📖 Pokédex — every creature in the game',`<p class="muted">${state.shinyCharm?'✨🏅 <b>Shiny Charm earned!</b> Shinies are 1 in 75.':`✨ Catch <b>every</b> creature (${caught}/${ids.length}) — including the Area Zero legendaries — to earn the <b>Shiny Charm</b> (shinies 1 in 75 instead of 1 in 226)!`}</p><p class="muted">Seen <b>${seen}/${ids.length}</b> · Caught <b>${caught}/${ids.length}</b>. Legendaries roam rarely in each zone (gold ring). Mythicals wait at the ✦ Mythic Shrine in the northeast — stand by it and tap Talk / Battle.</p><div class="row"><input id="dexSearch" placeholder="Search name, type or habitat…" value="${query||''}" style="flex:1;padding:12px;border-radius:14px;border:1px solid #c4b5fd;font-size:16px"><button id="dexGo">Search</button></div><p class="muted">Showing ${shown.length} of ${filtered.length} matches.</p><div class="teamGrid">${cards}</div>`);
   const go=()=>renderDex($('dexSearch').value);
   $('dexGo').onclick=go;
   $('dexSearch').onkeydown=e=>{if(e.key==='Enter')go()};
+}
+let menuOpen=false;
+function toggleMenu(force){menuOpen=force!==undefined?force:!menuOpen;$('menuSlide').style.transform=menuOpen?'translateX(0)':'translateX(105%)';
+  $('menuCharm').innerHTML=state.shinyCharm?'✨🏅 Shiny Charm: shinies 1 in 75!':`✨ Shiny Charm progress: ${dexCaughtCount()}/400 caught`;}
+$('menuBtn').onclick=()=>toggleMenu();
+$('menuClose').onclick=()=>toggleMenu(false);
+$('menuBag').onclick=()=>{toggleMenu(false);$('shopBtn').click()};
+$('menuDex').onclick=()=>{toggleMenu(false);renderDex('')};
+$('menuTeam').onclick=()=>{toggleMenu(false);$('teamBtn').click()};
+$('menuBoxes').onclick=()=>{toggleMenu(false);openBoxes()};
+function openBoxes(){
+  const cards=state.box.map((c,i)=>`<div class="member">${creatureSVG(c.species,92)}<br><b>${c.shiny?'✨ ':''}${SPECIES[c.species].name}</b> Lv.${c.level}<br><span class="type">${SPECIES[c.species].type}</span><div class="hpbar"><div class="hpfill ${c.hp/c.maxHp<.3?'low':''}" style="width:${c.hp/c.maxHp*100}%"></div></div>HP ${Math.ceil(c.hp)}/${c.maxHp}<br><button data-box="${i}">${state.team.length<6?'Add to battle team':'Swap with leader'}</button></div>`).join('');
+  openPanel('📦 Boxes — creatures you caught',`<p class="muted">Battle team: <b>${state.team.length}/6</b> · In boxes: <b>${state.box.length}</b>. Caught creatures go to the boxes when your battle team is full.</p><div class="teamGrid">${cards||'<p class="muted">Your boxes are empty. Catch more creatures!</p>'}</div>`);
+  document.querySelectorAll('[data-box]').forEach(b=>b.onclick=()=>{const i=+b.dataset.box;const c=state.box[i];
+    if(state.team.length<6){state.box.splice(i,1);state.team.push(c);toast(`${SPECIES[c.species].name} joined your battle team!`)}
+    else{const lead=state.team[state.active];state.team[state.active]=c;state.box[i]=lead;toast(`Swapped: ${SPECIES[c.species].name} is in your battle team, ${SPECIES[lead.species].name} went to the boxes.`)}
+    save();openBoxes();});
 }
 $('viewBtn').onclick=()=>{
   viewMode=viewMode==='side'?'3d':viewMode==='3d'?'map':'side';
@@ -1939,7 +1971,7 @@ $('interactBtn').onclick=()=>{
 };
 
 const KEYMAP={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ShiftLeft:'sprint',ShiftRight:'sprint'};
-addEventListener('keydown',e=>{const k=KEYMAP[e.code];if(k){keys[k]=true;e.preventDefault()}if(e.code==='KeyE'||e.code==='Space')$('interactBtn').click()});
+addEventListener('keydown',e=>{const k=KEYMAP[e.code];if(k){keys[k]=true;e.preventDefault()}if(e.code==='KeyE'||e.code==='Space')$('interactBtn').click();if(e.code==='KeyM'||e.code==='Tab'){e.preventDefault();toggleMenu()}if(e.code==='Escape'){toggleMenu(false);closePanel()}});
 addEventListener('keyup',e=>{const k=KEYMAP[e.code];if(k)keys[k]=false});
 document.querySelectorAll('#dpad button').forEach(b=>{
   const dir=b.dataset.dir;
