@@ -71,7 +71,7 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">VIOLET VALE<small>BUILD V17 · monster adventure</small></div>
+  <div class="card" id="title">VIOLET VALE<small>BUILD V19 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="btns">
@@ -156,7 +156,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V17';
+const BUILD = 'V19';
 const WORLD = {w:4800,h:3200};
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -850,7 +850,7 @@ function academyPages(){
   return [
    {art:'🎓',title:'Principal Cleve',text:'“Welcome to Violet Vale Academy!” says Principal Cleve. “Today begins your great adventure: explore the whole map, battle trainers, train your creatures, earn gym badges — and learn something wonderful.”'},
    {art:'📱',title:'A call on your floating phone',text:'Brrring! Your little floating phone hovers up. “Hello, I am Professor Turo,” says the voice. “Your ride partner lost its powers. Travel with Aven to the five caverns. Defeat each Titan boss and find the Herba Mystica — each herb will give your partner one power back.”'},
-   {art:'🧑‍🤝‍🧑',title:'Aven joins you',text:'Aven waves from the academy steps. “I’ll help you find the Titans!” The five powers are: Sprint, Glide, Climb, Swim, and High Jump. Follow the 📖 Story objective and the red ◆ marks on your minimap.'}
+   {art:'🧑‍🤝‍🧑',title:'Aven joins you',text:'Aven waves from the academy steps, gently carrying his partner Bramblefang, a big hound who is very sick and too weak to walk. “The Herba Mystica can heal him,” Aven says. “Every sandwich I make, I’ll share with Bramblefang. Please… help me find all five.” The five powers are: Sprint, Glide, Climb, Swim, and High Jump. Follow the 📖 Story objective and the red ◆ marks on your minimap.'}
   ];
 }
 
@@ -883,7 +883,7 @@ $('storyBtn').onclick=()=>{
   openPanel('📖 Story — The Herba Mystica Quest',`
     <p>One day before the academy, a mysterious dragon fell from the sky, lost all its powers, ate your mom’s sandwich, and became your friend. Principal Cleve started the great adventure, and Professor Turo called your floating phone: travel with Aven, defeat the five Titan bosses in their caverns, and collect the Herba Mystica.</p>
     <p><b>Ride partner:</b> ${rideName()}<br><b>Herba Mystica:</b> ${n}/5<br><b>Powers back:</b> ${powers}<br><b>Battle Mode:</b> ${state.story.battleMode?'✅ unlocked — your ride partner can fight (dismount first!) and grants 🪽 FLYING: jump off anywhere, never land, soar over everything':'🔒 locked — beat all 5 Titans, then battle the opposite dragon at the Mythic Shrine (also grants flying!)'}</p>
-    <p><b>🧑‍🍳 Aven’s story:</b> ${herbaCount()}/5 Herba Mystica · <b>⚔️ Nemo’s story:</b> ${state.badges||0}/6 gym badges<br><b>Adventuring first with:</b> ${state.story.companion==='nemo'?'Nemo':'Aven'} (you can play both stories anytime)</p><p class="muted">${turoMessage()}</p><p class="muted">${nemoMessage()}</p><button id="switchCompanion">Switch who I adventure with first</button>
+    <p><b>🐕 Bramblefang (Aven’s sick partner):</b> ${herbaCount()>=5?'✅ fully recovered after all 5 Herba Mystica sandwiches!':herbaCount()+'/5 sandwiches — getting better with every one'}<br><b>🧑‍🍳 Aven’s story:</b> ${herbaCount()}/5 Herba Mystica · <b>⚔️ Nemo’s story:</b> ${state.badges||0}/6 gym badges<br><b>Adventuring first with:</b> ${state.story.companion==='nemo'?'Nemo':'Aven'} (you can play both stories anytime)</p><p class="muted">${turoMessage()}</p><p class="muted">${nemoMessage()}</p><button id="switchCompanion">Switch who I adventure with first</button>
     <button id="replayIntro">▶ Replay the intro story</button>`);
   $('switchCompanion').onclick=()=>{closePanel();showCompanionChoice()};
   $('replayIntro').onclick=()=>{closePanel();showStory(introPages().concat(academyPages()))};
@@ -1564,7 +1564,8 @@ function endBattle(msg){
     state.team.forEach(c=>c.hp=c.maxHp);
     setTimeout(()=>showStory([
       {art:'🧑‍🍳🥪',title:`Aven makes a sandwich!`,text:`“We found the ${t.herba}!” Aven sets up his picnic table right in the cavern and makes a giant sandwich with the herb. He makes one for you too — your whole team is fully healed!`},
-      {art:'🐲✨',title:`${rideName()} eats the sandwich!`,text:`CHOMP! Just like the sandwich your mom packed on the first day. ${rideName()} glows with light… Power restored: ${t.powerName}! (${herbaCount()}/5) ${herbaCount()>=5?'Professor Turo is calling… the opposite dragon waits at the Mythic Shrine!':'Aven grins: “Next Titan, next sandwich!” Professor Turo marked it ◆ on your minimap.'}`}
+      {art:'🐕🥪',title:`Aven shares with Bramblefang`,text:`Aven kneels beside his sick partner. “Here, Bramblefang. Eat slowly.” The big hound takes a tiny bite… then another. ${['His tail thumps once. “He ate it! He really ate it!” Aven cries.','His eyes open a little brighter. He lifts his head by himself!','He sits up and licks Aven’s hand. Aven laughs through happy tears.','He stands on shaky legs and takes three whole steps!','He gobbles the last sandwich, BARK BARK! Bramblefang is FULLY RECOVERED — running in happy circles around Aven!'][herbaCount()-1]} (Bramblefang’s recovery: ${herbaCount()}/5 sandwiches)`},
+      {art:'🐲✨',title:`${rideName()} eats the sandwich!`,text:`CHOMP! Just like the sandwich your mom packed on the first day. ${rideName()} glows with light… Power restored: ${t.powerName}! (${herbaCount()}/5) ${herbaCount()>=5?'Bramblefang is healed, and Professor Turo is calling… the opposite dragon waits at the Mythic Shrine!':'Aven grins: “Next Titan, next sandwich — for Bramblefang and your partner!” Professor Turo marked it ◆ on your minimap.'}`}
     ],()=>objective()),700);
   }
   if(battle&&battle.enemy.hp<=0&&battle.finalRide&&!state.story.finalDone){
@@ -1633,8 +1634,8 @@ async function winBattle(){
   if(battle.trainer){
     const tr=battle.trainer;const first=!state.defeated[tr.id];
     if(first){state.defeated[tr.id]=true;state.coins+=tr.reward;if(tr.badge)state.badges=(state.badges||0)+1;
-      endBattle(tr.badge?`🪙 +${tr.reward} coins! You defeated ${tr.name} and earned the ${tr.badgeName||'Badge'}! (${state.badges} badge${state.badges===1?'':'s'}) ⚔️ Nemo: “${state.badges>=6?'SIX BADGES! Vera is next!':'Amazing battle! Next gym, let’s go!'}”`:`🪙 +${tr.reward} coins! You defeated ${tr.name}!`);}
-    else{const rematch=Math.floor(tr.reward*0.4);state.coins+=rematch;endBattle(`🪙 +${rematch} coins! You defeated ${tr.name} again.`)}
+      endBattle(tr.badge?`🪙 +${tr.reward} coins! You defeated ${tr.name} and earned the ${tr.badgeName||'Badge'}! (${state.badges} badge${state.badges===1?'':'s'}) ⚔️ Nemo: “${state.badges>=6?'SIX BADGES! Vera is next!':'Amazing battle! Next gym, let’s go!'}”`:tr.id==='nemo'?`🪙 +${tr.reward} coins! ⚔️ Nemo: “You beat me! Amazing! Now go battle ${nextGym()?nextGym()[2]+' in '+nextGym()[1]:'Academy Leader Vera'}!”`:`🪙 +${tr.reward} coins! You defeated ${tr.name}!`);}
+    else{const rematch=Math.floor(tr.reward*0.4);state.coins+=rematch;endBattle(tr.id==='nemo'?`🪙 +${rematch} coins! ⚔️ Nemo: “What a battle!! ${nextGym()?'Next gym: '+nextGym()[2]+' in '+nextGym()[1]+' — let’s gooo!':'You beat every gym. Champion energy!'}”`:`🪙 +${rematch} coins! You defeated ${tr.name} again.`)}
   }else{
     const rarBonus=rarityOf(enemy.species)==='legendary'?500:rarityOf(enemy.species)==='mythical'?800:rarityOf(enemy.species)==='rare'?80:0;const coins=12+enemy.level*3+rarBonus;state.coins+=coins;endBattle(`🪙 +${coins} coins! Victory over the wild ${SPECIES[enemy.species].name}!`);
   }
@@ -1765,8 +1766,13 @@ $('interactBtn').onclick=()=>{
   const titan=TITANS.find(t=>!state.story.herbas[t.id]&&Math.hypot(state.x-t.x,state.y-t.y)<190);
   if(titan){startTitanBattle(titan);return}
   if(herbaCount()>=5&&!state.story.finalDone&&Math.hypot(state.x-4100,state.y-640)<260){startFinalBattle();return}
-  if(Math.hypot(state.x-2220,state.y-1660)<120){toast('⚔️ '+nemoMessage(),6400);return}
-  if(Math.hypot(state.x-2520,state.y-1660)<120){toast('🧑 Aven: “'+(herbaCount()>=5?'The opposite dragon is at the Mythic Shrine, northeast! I believe in you two!':'The next Titan is marked ◆ on your minimap. Heal up, then let’s go!')+'”',5200);return}
+  if(Math.hypot(state.x-2220,state.y-1660)<120){
+    const b=state.badges||0;
+    const nemoTeam=[['voltil',8+b*4],['emberhawk',10+b*4],['raivolt',12+b*4]];
+    toast(`⚔️ Nemo: “There you are! Battle me — right now! I never say no to a battle!”`,3600);
+    startBattle(makeCreature(nemoTeam[0][0],nemoTeam[0][1]),{trainer:{id:'nemo',name:'Nemo',reward:200+b*120,badge:false,line:'Battling is the BEST! Show me what you learned at the gyms!'},trainerQueue:nemoTeam.slice(1),canCatch:false});
+    return}
+  if(Math.hypot(state.x-2520,state.y-1660)<120){toast('🧑 Aven: “'+(herbaCount()>=5?'The opposite dragon is at the Mythic Shrine, northeast! I believe in you two!':'Bramblefang is counting on the next sandwich. The Titan is marked ◆ on your minimap — heal up, then let’s go!')+'”',5200);return}
   if(Math.hypot(state.x-4100,state.y-640)<220){
     const mythic=!state.mythical.prismira?'prismira':!state.mythical.chronowisp?'chronowisp':choice(['prismira','chronowisp']);
     toast('The shrine crystals sing… a mythical creature appears!');

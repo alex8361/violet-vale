@@ -22,6 +22,8 @@ After Principal Cleve's speech you choose to adventure first with Aven (Titan/He
 
 Battle Mode also grants flying: jump off anywhere and never land, soaring over everything. Each Herba Mystica, Aven makes a sandwich picnic that restores a power and heals your team.
 
+Aven shares every sandwich with his sick partner Bramblefang, who recovers a little with each Herba Mystica and is fully healed after all five. Nemo asks you for a battle every time you meet her, and her team levels up with your badges.
+
 ## Play
 
 Open `index.html` in a browser, or serve the folder with any static host (for example GitHub Pages from the `main` branch root).
