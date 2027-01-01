@@ -86,7 +86,7 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">VIOLET VALE<small>BUILD V36 · monster adventure</small></div>
+  <div class="card" id="title">VIOLET VALE<small>BUILD V38 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="card" id="trainPill" title="Your training level: creatures above it will disobey">🎓 Training Lv.<b id="trainCount">10</b></div>
@@ -112,6 +112,7 @@
   <button id="storyBtn" class="secondary">📖 Story</button>
   <button id="menuBtn" class="secondary">☰ Menu (M)</button>
   <button id="mapBtn" class="secondary">🗺 Map</button>
+  <button id="moveShopBtn" class="secondary">💿 Buy Moves</button>
   <button id="interactBtn">Talk / Battle</button>
 </div>
 
@@ -192,7 +193,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V36';
+const BUILD = 'V38';
 const WORLD = {w:28800,h:19200}; // huge map: each section is about 10,000 steps across
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -486,7 +487,27 @@ const ITEMS={
   escapeRope:{name:'Escape Rope',price:150,desc:'Teleport to the Academy (Bag)'}
 };
 const STONE_EVOLVE={fireStone:{cindercub:'pyrolynx',smokitten:'ashlynx',morphkit:'cindermane'},grassStone:{sproutle:'bloomhorn',mossprite:'verdantler',morphkit:'fernmane'},waterStone:{brookfin:'tidalune',puddlet:'tidalsaur',morphkit:'brookmane'},thunderStone:{voltrix:'galvaneer',morphkit:'voltmane'},iceStone:{frostkit:'glacifox',morphkit:'frostmane'},moonStone:{shadimp:'umbraith',morphkit:'noctmane'},earthStone:{dunepup:'terrhound',morphkit:'dunemane'},skyStone:{galeep:'stratowl',morphkit:'zephmane'},fairyStone:{petalune:'bloomfae',morphkit:'ribbomane'}};
-const EVOLVE = {cindercub:'pyrolynx',brookfin:'tidalune',sproutle:'bloomhorn',leafmew:'leafprowl',embercroc:'blazecroc',quacklet:'quackdancer',voltil:'raivolt',cragpup:'cragwolf',splashkarp:'serpental',coincat:'regalpuma',goomlet:'goodragon',growlpup:'arcanemane',sandcroc:'dunecroc'};
+const EVOLVE = {cindercub:'pyrolynx',brookfin:'tidalune',sproutle:'bloomhorn',leafmew:'leafprowl',leafprowl:'floramask',embercroc:'blazecroc',blazecroc:'dirgesaur',quacklet:'quackdancer',quackdancer:'torrentango',voltil:'raivolt',cragpup:'cragwolf',splashkarp:'serpental',coincat:'regalpuma',goomlet:'goodragon',growlpup:'arcanemane',sandcroc:'dunecroc'};
+// The level each creature evolves at (like Pikachu -> Raichu at Lv.50: our electric mouse Voltil -> Raivolt at Lv.50!)
+const EVOLVE_LEVEL = {cindercub:16,brookfin:16,sproutle:16,leafmew:16,leafprowl:36,embercroc:16,blazecroc:36,quacklet:16,quackdancer:36,voltil:50,cragpup:25,splashkarp:20,coincat:28,goomlet:40,growlpup:30,sandcroc:29};
+function evolveTarget(c){
+  if(EVOLVE[c.species]&&c.level>=(EVOLVE_LEVEL[c.species]||16))return EVOLVE[c.species];
+  const sp=SPECIES[c.species];
+  if(!sp||sp.rarity==='legendary'||sp.rarity==='mythical'||c.species==='morphkit')return null; // legendaries/mythicals/Morphkit (stone) don't level-evolve
+  const stage=c.evoStage||0;
+  const need=stage===0?30:stage===1?55:null;
+  if(!need||c.level<need)return null;
+  const total=x=>x.hp+x.atk+x.def+x.spd;
+  const cands=Object.keys(SPECIES).filter(k=>{const t=SPECIES[k];return k!==c.species&&t.type===sp.type&&t.rarity!=='legendary'&&t.rarity!=='mythical'&&total(t)>total(sp)+25});
+  if(!cands.length)return null;
+  let h=0;for(const ch of c.species)h=(h*31+ch.charCodeAt(0))>>>0;
+  return cands[h%cands.length];
+}
+function nextEvolveLevel(c){
+  if(EVOLVE[c.species])return EVOLVE_LEVEL[c.species]||16;
+  const sp=SPECIES[c.species];if(!sp||sp.rarity==='legendary'||sp.rarity==='mythical'||c.species==='morphkit')return null;
+  return (c.evoStage||0)===0?30:(c.evoStage||0)===1?55:null;
+}
 const TYPE_CHART = {
   fire:{grass:2,ice:2,water:.5,fire:.5,rock:.5}, water:{fire:2,rock:2,grass:.5,water:.5},
   grass:{water:2,rock:2,fire:.5,grass:.5,flying:.5}, electric:{water:2,flying:2,grass:.5,electric:.5,rock:0},
@@ -1662,7 +1683,7 @@ function canFight(c){return c.hp>0&&(state.story.battleMode||!state.ride||c.spec
 function activeCreature(){return state.team[state.active]&&canFight(state.team[state.active])?state.team[state.active]:state.team.find(canFight)}
 function fighterHTML(c,label){
   const s=SPECIES[c.species];const pct=clamp(c.hp/c.maxHp*100,0,100);
-  return `<div class="info"><div class="type">${label} · ${s.type}</div><br><b style="font-size:20px">${c.shiny?'✨ Shiny ':''}${s.name}</b> Lv.${c.level}<div class="hpbar"><div class="hpfill ${pct<30?'low':''}" style="width:${pct}%;${pct<55&&pct>=30?'background:linear-gradient(90deg,#f59e0b,#facc15)':''}"></div></div><small>HP ${Math.ceil(c.hp)} / ${c.maxHp}</small></div><div class="art" style="${c.shiny?'filter:hue-rotate(140deg) saturate(1.5)':''}">${creatureSVG(c.species,168)}</div>`;
+  return `<div class="info"><div class="type">${label} · ${s.type}</div><br><b style="font-size:20px">${c.shiny?'✨ Shiny ':''}${s.name}</b> Lv.${c.level}<div class="hpbar"><div class="hpfill ${pct<30?'low':''}" style="width:${pct}%;${pct<55&&pct>=30?'background:linear-gradient(90deg,#f59e0b,#facc15)':''}"></div></div><small>HP ${Math.ceil(c.hp)} / ${c.maxHp}</small>${label==='Your partner'?`<div class="hpbar" style="height:7px"><div class="hpfill" style="width:${c.level>=100?100:clamp(c.xp/(c.level*22)*100,0,100)}%;background:linear-gradient(90deg,#38bdf8,#818cf8)"></div></div><small>⭐ XP ${c.xp} / ${c.level>=100?'MAX':c.level*22} to Lv.${Math.min(100,c.level+1)}${nextEvolveLevel(c)?` · evolves at Lv.${nextEvolveLevel(c)}`:''}</small>`:''}</div><div class="art" style="${c.shiny?'filter:hue-rotate(140deg) saturate(1.5)':''}">${creatureSVG(c.species,168)}</div>`;
 }
 function catchChance(type,e){
   if(type==='masterBall')return 1; // Master Ball: 100% catch
@@ -1683,7 +1704,7 @@ function renderBattle(log){
   $('enemyCard').innerHTML=fighterHTML(battle.enemy,battle.trainer?battle.trainer.name:rarityLabel(battle.enemy.species));
   $('playerCard').innerHTML=fighterHTML(battle.player,'Your partner');
   if(log!==undefined){$('battleLog').textContent=log;if(log.startsWith('What will'))battleMenuState='main'}
-  const moves=SPECIES[battle.player.species].moves;
+  const moves=battle.player.moves||SPECIES[battle.player.species].moves;
   $('moves').innerHTML=moves.map(m=>`<button data-move="${m}" ${battle.busy?'disabled':''}>${m}<small>${MOVES[m].type} · power ${MOVES[m].power}</small></button>`).join('');
   document.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>playerMove(b.dataset.move));
   showBattleMenu(battle.busy?'none':battleMenuState);
@@ -1808,7 +1829,8 @@ async function gainXP(amount){
   const c=battle.player;c.xp+=amount;
   let msgs=[`${SPECIES[c.species].name} gained ${amount} XP.`];
   while(c.xp>=c.level*22&&c.level<100){c.xp-=c.level*22;c.level=Math.min(100,c.level+1);const oldMax=c.maxHp;c.maxHp=maxHp(c);c.hp+=c.maxHp-oldMax;msgs.push(`Level up! Now Lv.${c.level}.`);
-    if(EVOLVE[c.species]&&c.level>=12){const from=SPECIES[c.species].name;c.species=EVOLVE[c.species];c.maxHp=maxHp(c);c.hp=c.maxHp;msgs.push(`${from} evolved into ${SPECIES[c.species].name}!`)}
+    const target=evolveTarget(c);
+    if(target){const from=SPECIES[c.species].name;c.species=target;c.evoStage=(c.evoStage||0)+1;c.maxHp=maxHp(c);c.hp=c.maxHp;markDex(target,true);msgs.push(`✨ What?! ${from} is evolving… ${from} evolved into ${SPECIES[target].name}!`)}
   }
   renderBattle(msgs.join(' '));await wait(1050);
 }
@@ -1953,6 +1975,41 @@ function renderDex(query){
 let menuOpen=false;
 function toggleMenu(force){menuOpen=force!==undefined?force:!menuOpen;$('menuSlide').style.transform=menuOpen?'translateX(0)':'translateX(105%)';
   $('menuCharm').innerHTML=state.shinyCharm?'✨🏅 Shiny Charm: shinies 1 in 300!':`✨ Shiny Charm progress: ${dexCaughtCount()}/400 caught`;}
+function creatureMoves(c){return c.moves||SPECIES[c.species].moves}
+function movePrice(m){return MOVES[m].power*12}
+let moveShopTarget=0,pendingMove=null;
+function openMoveShop(){
+  const nh=nearestHeal();
+  if(nh.dist>260){toast(`💿 Moves are sold at a Heal Center! Nearest: ${nh.center.name} — walk there first, then press 💿 Buy Moves.`);return}
+  if(!state.team.length){toast('Pick a starter first!');return}
+  const c=state.team[moveShopTarget]||state.team[0];moveShopTarget=state.team.indexOf(c);
+  const known=creatureMoves(c);
+  const teamRow=state.team.map((t,i)=>`<button data-mt="${i}" class="${i===moveShopTarget?'':'secondary'}">${SPECIES[t.species].name} Lv.${t.level}</button>`).join(' ');
+  let body=`<p>🏥 <b>${nh.center.name}</b> — Nurse Joy sells move discs! You have 🪙 <b>${state.coins}</b> coins.<br>Teach a new move to:</p><div class="row">${teamRow}</div>
+  <p><b>${SPECIES[c.species].name}</b> knows: ${known.map(m=>`${m} (${MOVES[m].type} · ${MOVES[m].power})`).join(' · ')}</p>`;
+  if(pendingMove){
+    body+=`<p>Teach <b>${pendingMove}</b> (${MOVES[pendingMove].type} · power ${MOVES[pendingMove].power}) for 🪙 ${movePrice(pendingMove)} — which move should ${SPECIES[c.species].name} forget?</p><div class="row">`
+      +known.map((m,i)=>`<button data-slot="${i}">Forget ${m}</button>`).join(' ')
+      +`<button id="cancelMove" class="secondary">Cancel</button></div>`;
+  }else{
+    const buyable=Object.keys(MOVES).filter(m=>!known.includes(m)).sort((a,b)=>MOVES[a].power-MOVES[b].power);
+    body+='<div class="teamGrid">'+buyable.map(m=>`<div class="member"><b>${m}</b><br><small>${MOVES[m].type} · power ${MOVES[m].power} · acc ${MOVES[m].acc}</small><br><button data-buy-move="${m}" ${state.coins<movePrice(m)?'disabled':''}>Buy 🪙 ${movePrice(m)}</button></div>`).join('')+'</div>';
+  }
+  openPanel('💿 Buy Moves at the Heal Center',body);
+  document.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{moveShopTarget=+b.dataset.mt;pendingMove=null;openMoveShop()});
+  document.querySelectorAll('[data-buy-move]').forEach(b=>b.onclick=()=>{pendingMove=b.dataset.buyMove;openMoveShop()});
+  document.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>{
+    const price=movePrice(pendingMove);
+    if(state.coins<price){toast('Not enough coins!');return}
+    state.coins-=price;
+    if(!c.moves)c.moves=[...SPECIES[c.species].moves];
+    const forgot=c.moves[+b.dataset.slot];c.moves[+b.dataset.slot]=pendingMove;
+    toast(`💿 ${SPECIES[c.species].name} forgot ${forgot} and learned ${pendingMove}! (-${price} coins)`);
+    pendingMove=null;save();updateCoins();openMoveShop();
+  });
+  const cm=$('cancelMove');if(cm)cm.onclick=()=>{pendingMove=null;openMoveShop()};
+}
+$('moveShopBtn').onclick=()=>openMoveShop();
 $('menuBtn').onclick=()=>toggleMenu();
 $('menuClose').onclick=()=>toggleMenu(false);
 $('menuBag').onclick=()=>{toggleMenu(false);$('shopBtn').click()};

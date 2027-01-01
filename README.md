@@ -50,6 +50,8 @@ Battle scene: your creature big front-left, enemy across an arena circle, backgr
 
 Battle controls: three buttons — Battle (4 moves), Catch (choose a ball; chance depends on ball, level and HP left, chances raised), Run (70% escape). Walking is slow and calm; riding is faster.
 
+XP/levels/evolution: defeating creatures grants XP, level up to 100, evolve at special levels (Voltil -> Raivolt at Lv.50; starters Lv.16; others Lv.30 and Lv.55). At a Heal Center, Buy Moves discs with coins and teach them to your team.
+
 ## Play
 
 Open `index.html` in a browser, or serve the folder with any static host (for example GitHub Pages from the `main` branch root).
