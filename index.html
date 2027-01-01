@@ -66,8 +66,9 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">VIOLET VALE<small>BUILD V2 · monster adventure</small></div>
+  <div class="card" id="title">VIOLET VALE<small>BUILD V3 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
+  <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="btns">
     <button id="teamBtn" class="secondary">Team</button>
     <button id="dexBtn" class="secondary">Dex</button>
@@ -121,7 +122,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V2';
+const BUILD = 'V3';
 const WORLD = {w:2400,h:1600};
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -217,6 +218,7 @@ let state = load() || {
   started:false,x:1180,y:760,team:[],box:[],coins:500,orbs:8,potions:3,badges:0,defeated:{},active:0,dex:{},mythical:{}
 };
 state.dex=state.dex||{};state.mythical=state.mythical||{};
+(state.team||[]).concat(state.box||[]).forEach(c=>{if(c&&SPECIES[c.species])markDex(c.species,true)});
 function markDex(id,caught){const d=state.dex[id]=state.dex[id]||{};d.seen=true;if(caught)d.caught=true}
 let wilds=[];
 let battle=null;
@@ -225,7 +227,8 @@ let sprintTouch=false;
 let last=performance.now();
 let toastTimer=0;
 
-function save(){try{localStorage.setItem('violet-vale-save-v1',JSON.stringify(state))}catch(e){}}
+function updateCoins(){const el=document.getElementById('coinCount');if(el)el.textContent=state.coins}
+function save(){updateCoins();try{localStorage.setItem('violet-vale-save-v1',JSON.stringify(state))}catch(e){}}
 function load(){try{return JSON.parse(localStorage.getItem('violet-vale-save-v1'))}catch(e){return null}}
 function toast(msg,ms=3200){const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display='none',ms)}
 function objective(){
@@ -257,7 +260,7 @@ function showStarters(){
   }).join('');
   document.querySelectorAll('[data-starter]').forEach(el=>el.onclick=()=>{
     state.started=true;state.team=[makeCreature(el.dataset.starter,5)];state.active=0;markDex(el.dataset.starter,true);
-    $('starterModal').classList.remove('open');save();objective();spawnWilds();
+    $('starterModal').classList.remove('open');save();objective();spawnWilds();updateCoins();
     toast(`You chose ${SPECIES[el.dataset.starter].name}! Walk into a wild creature to battle.`);
   });
   $('starterModal').classList.add('open');
@@ -364,7 +367,7 @@ function draw(){
     ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(tr.x,tr.y+28,22,7,0,0,7);ctx.fill();
     ctx.fillStyle=tr.color;ctx.beginPath();ctx.arc(tr.x,tr.y,20,0,7);ctx.fill();
     ctx.fillStyle='#fde68a';ctx.beginPath();ctx.arc(tr.x,tr.y-24,13,0,7);ctx.fill();
-    ctx.fillStyle='#fff';ctx.font='900 15px system-ui';ctx.fillText(state.defeated[tr.id]?'✓ '+tr.name:tr.name,tr.x,tr.y-48);
+    ctx.fillStyle='#fff';ctx.font='900 15px system-ui';ctx.fillText((state.defeated[tr.id]?'✓ ':'')+tr.name+' · 🪙'+(state.defeated[tr.id]?Math.floor(tr.reward*0.4):tr.reward),tr.x,tr.y-48);
   }
   // wilds
   for(const w of wilds){const rar=rarityOf(w.species);
@@ -483,10 +486,10 @@ async function winBattle(){
   if(battle.trainer){
     const tr=battle.trainer;const first=!state.defeated[tr.id];
     if(first){state.defeated[tr.id]=true;state.coins+=tr.reward;if(tr.badge)state.badges=1;
-      endBattle(tr.badge?`You defeated Vera and earned the Violet Badge + ${tr.reward} coins!`:`You defeated ${tr.name} and earned ${tr.reward} coins!`);}
-    else endBattle(`You defeated ${tr.name} again. Great training!`);
+      endBattle(tr.badge?`🪙 +${tr.reward} coins! You defeated Vera and earned the Violet Badge!`:`🪙 +${tr.reward} coins! You defeated ${tr.name}!`);}
+    else{const rematch=Math.floor(tr.reward*0.4);state.coins+=rematch;endBattle(`🪙 +${rematch} coins! You defeated ${tr.name} again.`)}
   }else{
-    const coins=12+enemy.level*3;state.coins+=coins;endBattle(`Victory! Found ${coins} coins.`);
+    const rarBonus=rarityOf(enemy.species)==='legendary'?500:rarityOf(enemy.species)==='mythical'?800:rarityOf(enemy.species)==='rare'?80:0;const coins=12+enemy.level*3+rarBonus;state.coins+=coins;endBattle(`🪙 +${coins} coins! Victory over the wild ${SPECIES[enemy.species].name}!`);
   }
 }
 async function playerMove(moveName){
