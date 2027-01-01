@@ -24,6 +24,8 @@ Battle Mode also grants flying: jump off anywhere and never land, soaring over e
 
 Aven shares every sandwich with his sick partner Bramblefang, who recovers a little with each Herba Mystica and is fully healed after all five. Nemo asks you for a battle every time you meet her, and her team levels up with your badges.
 
+Your training level starts at 10 and rises by 10 for every gym leader you beat, all the way to 100. A creature above your training level shakes its head and refuses to attack. Max creature level is 100.
+
 ## Play
 
 Open `index.html` in a browser, or serve the folder with any static host (for example GitHub Pages from the `main` branch root).

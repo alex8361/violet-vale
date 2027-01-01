@@ -41,6 +41,8 @@
   .fighter .art svg{filter:drop-shadow(0 14px 10px rgba(0,0,0,.35));animation:bob 1.6s ease-in-out infinite;position:relative;z-index:1}
   @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
   .fighter.hitflash{animation:hitflash .45s}
+  .fighter.shakehead .art svg{animation:shakehead .55s ease-in-out 2}
+  @keyframes shakehead{0%,100%{transform:rotate(0)}20%{transform:rotate(-9deg) translateX(-7px)}45%{transform:rotate(9deg) translateX(7px)}70%{transform:rotate(-7deg) translateX(-5px)}}
   @keyframes hitflash{0%{filter:brightness(2.2)}100%{filter:brightness(1)}}
   .fighter .art{height:132px;display:flex;align-items:center;justify-content:center}
   .hpbar{height:12px;background:rgba(0,0,0,.45);border-radius:999px;overflow:hidden;margin:8px 0 4px}
@@ -71,9 +73,10 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">VIOLET VALE<small>BUILD V19 · monster adventure</small></div>
+  <div class="card" id="title">VIOLET VALE<small>BUILD V20 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
+  <div class="card" id="trainPill" title="Your training level: creatures above it will disobey">🎓 Training Lv.<b id="trainCount">10</b></div>
   <div class="btns">
     <button id="teamBtn" class="secondary">Team</button>
     <button id="dexBtn" class="secondary">Dex</button>
@@ -156,7 +159,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V19';
+const BUILD = 'V20';
 const WORLD = {w:4800,h:3200};
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -501,7 +504,7 @@ let cam={x:null,y:null};let facing=1;let facingY=1;let walkPhase=0;let moving=fa
 let viewMode='side';let yaw=-Math.PI/2;
 let toastTimer=0;
 
-function updateCoins(){const el=document.getElementById('coinCount');if(el)el.textContent=state.coins}
+function updateCoins(){const el=document.getElementById('coinCount');if(el)el.textContent=state.coins;const tc=document.getElementById('trainCount');if(tc&&typeof trainingLevel==='function')tc.textContent=trainingLevel()}
 function save(){updateCoins();try{localStorage.setItem('violet-vale-save-v1',JSON.stringify(state))}catch(e){}}
 function load(){try{return JSON.parse(localStorage.getItem('violet-vale-save-v1'))}catch(e){return null}}
 function toast(msg,ms=3200){const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display='none',ms)}
@@ -821,6 +824,7 @@ const TITANS=[
  {id:'titan4',name:'False Dragon Titan',species:'serpental',level:28,x:760,y:2050,power:'swim',powerName:'🏊 Swim',herba:'Sour Herba Mystica',place:'Lake cavern (southwest shore)'},
  {id:'titan5',name:'Quaking Earth Titan',species:'tuskelephant',level:32,x:3850,y:2750,power:'jump',powerName:'🦘 High Jump',herba:'Spicy Herba Mystica',place:'Desert cavern (southeast)'}
 ];
+function trainingLevel(){return Math.min(100,10+10*(state.badges||0)+(state.defeated&&state.defeated.vera?10:0)+(herbaCount()>=5?10:0)+(state.story&&state.story.battleMode?10:0))}
 function herbaCount(){return TITANS.filter(t=>state.story.herbas[t.id]).length}
 function rideName(){return state.ride?SPECIES[state.ride].name:'your ride partner'}
 function oppositeRide(){return state.ride==='pyrodrake'?'voltisaur':'pyrodrake'}
@@ -883,7 +887,7 @@ $('storyBtn').onclick=()=>{
   openPanel('📖 Story — The Herba Mystica Quest',`
     <p>One day before the academy, a mysterious dragon fell from the sky, lost all its powers, ate your mom’s sandwich, and became your friend. Principal Cleve started the great adventure, and Professor Turo called your floating phone: travel with Aven, defeat the five Titan bosses in their caverns, and collect the Herba Mystica.</p>
     <p><b>Ride partner:</b> ${rideName()}<br><b>Herba Mystica:</b> ${n}/5<br><b>Powers back:</b> ${powers}<br><b>Battle Mode:</b> ${state.story.battleMode?'✅ unlocked — your ride partner can fight (dismount first!) and grants 🪽 FLYING: jump off anywhere, never land, soar over everything':'🔒 locked — beat all 5 Titans, then battle the opposite dragon at the Mythic Shrine (also grants flying!)'}</p>
-    <p><b>🐕 Bramblefang (Aven’s sick partner):</b> ${herbaCount()>=5?'✅ fully recovered after all 5 Herba Mystica sandwiches!':herbaCount()+'/5 sandwiches — getting better with every one'}<br><b>🧑‍🍳 Aven’s story:</b> ${herbaCount()}/5 Herba Mystica · <b>⚔️ Nemo’s story:</b> ${state.badges||0}/6 gym badges<br><b>Adventuring first with:</b> ${state.story.companion==='nemo'?'Nemo':'Aven'} (you can play both stories anytime)</p><p class="muted">${turoMessage()}</p><p class="muted">${nemoMessage()}</p><button id="switchCompanion">Switch who I adventure with first</button>
+    <p><b>🎓 Your training level: Lv.${trainingLevel()}/100</b> — starts at 10, +10 for every gym leader you beat (and Vera, healing Bramblefang, and Battle Mode take you to 100). A creature above your training level shakes its head and refuses to attack! Max creature level is 100.<br><b>🐕 Bramblefang (Aven’s sick partner):</b> ${herbaCount()>=5?'✅ fully recovered after all 5 Herba Mystica sandwiches!':herbaCount()+'/5 sandwiches — getting better with every one'}<br><b>🧑‍🍳 Aven’s story:</b> ${herbaCount()}/5 Herba Mystica · <b>⚔️ Nemo’s story:</b> ${state.badges||0}/6 gym badges<br><b>Adventuring first with:</b> ${state.story.companion==='nemo'?'Nemo':'Aven'} (you can play both stories anytime)</p><p class="muted">${turoMessage()}</p><p class="muted">${nemoMessage()}</p><button id="switchCompanion">Switch who I adventure with first</button>
     <button id="replayIntro">▶ Replay the intro story</button>`);
   $('switchCompanion').onclick=()=>{closePanel();showCompanionChoice()};
   $('replayIntro').onclick=()=>{closePanel();showStory(introPages().concat(academyPages()))};
@@ -1616,7 +1620,7 @@ async function handlePlayerFaint(){
 async function gainXP(amount){
   const c=battle.player;c.xp+=amount;
   let msgs=[`${SPECIES[c.species].name} gained ${amount} XP.`];
-  while(c.xp>=c.level*22){c.xp-=c.level*22;c.level++;const oldMax=c.maxHp;c.maxHp=maxHp(c);c.hp+=c.maxHp-oldMax;msgs.push(`Level up! Now Lv.${c.level}.`);
+  while(c.xp>=c.level*22&&c.level<100){c.xp-=c.level*22;c.level=Math.min(100,c.level+1);const oldMax=c.maxHp;c.maxHp=maxHp(c);c.hp+=c.maxHp-oldMax;msgs.push(`Level up! Now Lv.${c.level}.`);
     if(EVOLVE[c.species]&&c.level>=12){const from=SPECIES[c.species].name;c.species=EVOLVE[c.species];c.maxHp=maxHp(c);c.hp=c.maxHp;msgs.push(`${from} evolved into ${SPECIES[c.species].name}!`)}
   }
   renderBattle(msgs.join(' '));await wait(1050);
@@ -1634,7 +1638,7 @@ async function winBattle(){
   if(battle.trainer){
     const tr=battle.trainer;const first=!state.defeated[tr.id];
     if(first){state.defeated[tr.id]=true;state.coins+=tr.reward;if(tr.badge)state.badges=(state.badges||0)+1;
-      endBattle(tr.badge?`🪙 +${tr.reward} coins! You defeated ${tr.name} and earned the ${tr.badgeName||'Badge'}! (${state.badges} badge${state.badges===1?'':'s'}) ⚔️ Nemo: “${state.badges>=6?'SIX BADGES! Vera is next!':'Amazing battle! Next gym, let’s go!'}”`:tr.id==='nemo'?`🪙 +${tr.reward} coins! ⚔️ Nemo: “You beat me! Amazing! Now go battle ${nextGym()?nextGym()[2]+' in '+nextGym()[1]:'Academy Leader Vera'}!”`:`🪙 +${tr.reward} coins! You defeated ${tr.name}!`);}
+      endBattle(tr.badge?`🪙 +${tr.reward} coins! You defeated ${tr.name} and earned the ${tr.badgeName||'Badge'}! (${state.badges} badge${state.badges===1?'':'s'}) 🎓 Training level up! Now Lv.${trainingLevel()} — creatures up to Lv.${trainingLevel()} will obey you. ⚔️ Nemo: “${state.badges>=6?'SIX BADGES! Vera is next!':'Amazing battle! Next gym, let’s go!'}”`:tr.id==='nemo'?`🪙 +${tr.reward} coins! ⚔️ Nemo: “You beat me! Amazing! Now go battle ${nextGym()?nextGym()[2]+' in '+nextGym()[1]:'Academy Leader Vera'}!”`:`🪙 +${tr.reward} coins! You defeated ${tr.name}!`);}
     else{const rematch=Math.floor(tr.reward*0.4);state.coins+=rematch;endBattle(tr.id==='nemo'?`🪙 +${rematch} coins! ⚔️ Nemo: “What a battle!! ${nextGym()?'Next gym: '+nextGym()[2]+' in '+nextGym()[1]+' — let’s gooo!':'You beat every gym. Champion energy!'}”`:`🪙 +${rematch} coins! You defeated ${tr.name} again.`)}
   }else{
     const rarBonus=rarityOf(enemy.species)==='legendary'?500:rarityOf(enemy.species)==='mythical'?800:rarityOf(enemy.species)==='rare'?80:0;const coins=12+enemy.level*3+rarBonus;state.coins+=coins;endBattle(`🪙 +${coins} coins! Victory over the wild ${SPECIES[enemy.species].name}!`);
@@ -1642,6 +1646,14 @@ async function winBattle(){
 }
 async function playerMove(moveName){
   if(!battle||battle.busy)return;battle.busy=true;renderBattle();
+  if(battle.player.level>trainingLevel()){
+    const nm=SPECIES[battle.player.species].name;
+    renderBattle(`🙅 ${nm} Lv.${battle.player.level} shakes its head and refuses to attack! Your training level is ${trainingLevel()} — beat gym leaders to raise it by 10 each time.`);
+    const el=document.getElementById('playerCard');if(el){el.classList.remove('shakehead');void el.offsetWidth;el.classList.add('shakehead')}
+    await wait(1500);await enemyTurn();
+    if(battle){battle.busy=false;renderBattle('What will your partner do? (Switch, catch, use an item, or run!)')}
+    return;
+  }
   const playerFirst=stat(battle.player,'spd')>=stat(battle.enemy,'spd');
   if(playerFirst){await doAttack(battle.player,battle.enemy,moveName,SPECIES[battle.player.species].name);
     if(battle&&battle.enemy.hp<=0){await winBattle();return}
@@ -1753,7 +1765,7 @@ function useItem(key){
     const c=state.team[+b.dataset.target];state.items[key]--;
     if(STONE_EVOLVE[key]){const from=SPECIES[c.species].name;c.species=STONE_EVOLVE[key][c.species];c.maxHp=maxHp(c);c.hp=c.maxHp;markDex(c.species,true);save();closePanel();toast(`✨ ${from} evolved into ${SPECIES[c.species].name}!`)}
     else if(key==='revive'){c.hp=Math.floor(c.maxHp/2);save();closePanel();toast(`${SPECIES[c.species].name} revived with ${c.hp} HP!`)}
-    else if(key==='rareCandy'){c.level++;const oldMax=c.maxHp;c.maxHp=maxHp(c);c.hp+=c.maxHp-oldMax;save();closePanel();toast(`🍬 ${SPECIES[c.species].name} grew to Lv.${c.level}!`)}
+    else if(key==='rareCandy'){if(c.level>=100){toast('🍬 Already Lv.100 — the maximum!');return}c.level=Math.min(100,c.level+1);const oldMax=c.maxHp;c.maxHp=maxHp(c);c.hp+=c.maxHp-oldMax;save();closePanel();toast(`🍬 ${SPECIES[c.species].name} grew to Lv.${c.level}!`)}
   });
 }
 function buy(key,price,label){
