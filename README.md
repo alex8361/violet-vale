@@ -70,4 +70,4 @@ Violet Vale is an original creature-collecting adventure inspired by open-world 
 
 MIT — see `LICENSE`.
 
-- **135 TM move discs** (from the player's TM screenshots): most sold for coins at Heal Centers; the strongest (power 80+, up to Giga Impact/Hyper Beam 150) are trainer/ground-only — beat trainers (first win guaranteed, rematches 30%) or pick up 60 shining discs scattered on the ground, then teach free.
+- **201 TM move discs** (from the player's TM screenshots): most sold for coins at Heal Centers; the strongest (power 80+, up to Giga Impact/Hyper Beam 150) are trainer/ground-only — beat trainers (first win guaranteed, rematches 30%) or pick up 60 shining discs scattered on the ground, then teach free.

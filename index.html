@@ -86,7 +86,7 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">VIOLET VALE<small>BUILD V39 · monster adventure</small></div>
+  <div class="card" id="title">VIOLET VALE<small>BUILD V40 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="card" id="trainPill" title="Your training level: creatures above it will disobey">🎓 Training Lv.<b id="trainCount">10</b></div>
@@ -193,7 +193,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V39';
+const BUILD = 'V40';
 const WORLD = {w:28800,h:19200}; // huge map: each section is about 10,000 steps across
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -280,7 +280,64 @@ Object.assign(MOVES,{
   'Dragon Outrage':{type:'flying',power:120,acc:100},'Overheat':{type:'fire',power:130,acc:90},
   'Focus Blast':{type:'fairy',power:120,acc:70},'Leaf Storm':{type:'grass',power:130,acc:90},
   'Hurricane':{type:'flying',power:110,acc:70},'Trick Room':{type:'fairy',power:35,acc:100},
-  'Bug Buzz':{type:'grass',power:90,acc:100},'Hyper Beam':{type:'normal',power:150,acc:90}
+  'Bug Buzz':{type:'grass',power:90,acc:100},'Hyper Beam':{type:'normal',power:150,acc:90},
+  'Brave Bird':{type:'flying',power:120,acc:100},'Flare Blitz':{type:'fire',power:120,acc:100},
+  'Thunder Crash':{type:'electric',power:110,acc:70},'Close Combat':{type:'normal',power:120,acc:100},
+  'Solar Beam':{type:'grass',power:120,acc:100},'Draco Meteor':{type:'flying',power:130,acc:90},
+  'Steel Beam':{type:'rock',power:140,acc:95},'Crystal Blast':{type:'normal',power:80,acc:100},
+  'Roar':{type:'normal',power:35,acc:100},'Charge Up':{type:'electric',power:35,acc:100},
+  'Haze':{type:'ice',power:35,acc:100},'Toxic':{type:'grass',power:35,acc:90},
+  'Sand Tomb':{type:'ground',power:35,acc:85},'Spite':{type:'ghost',power:35,acc:100},
+  'Gravity':{type:'fairy',power:35,acc:100},
+  'Smack Down':{type:'rock',power:50,acc:100},
+  'Gyro Ball':{type:'rock',power:60,acc:100},
+  'Knock Off':{type:'ghost',power:65,acc:100},
+  'Bug Bite':{type:'grass',power:60,acc:100},
+  'Super Fang':{type:'normal',power:50,acc:90},
+  'Vacuum Wave':{type:'normal',power:40,acc:100},
+  'Lunge':{type:'grass',power:80,acc:100},
+  'High Horsepower':{type:'ground',power:95,acc:95},
+  'Icicle Spear':{type:'ice',power:25,acc:100},
+  'Scald':{type:'water',power:80,acc:100},
+  'Heat Crash':{type:'fire',power:80,acc:100},
+  'Solar Blade':{type:'grass',power:125,acc:100},
+  'Uproar':{type:'normal',power:90,acc:100},
+  'Focus Punch':{type:'normal',power:150,acc:100},
+  'Weather Ball':{type:'normal',power:50,acc:100},
+  'Grassy Glide':{type:'grass',power:55,acc:100},
+  'Burning Jealousy':{type:'fire',power:70,acc:100},
+  'Flip Turn':{type:'water',power:60,acc:100},
+  'Dual Wingbeat':{type:'flying',power:40,acc:90},
+  'Poltergeist':{type:'ghost',power:110,acc:90},
+  'Lash Out':{type:'ghost',power:75,acc:100},
+  'Scale Shot':{type:'flying',power:25,acc:90},
+  'Misty Explosion':{type:'fairy',power:100,acc:100},
+  'Pain Split':{type:'normal',power:35,acc:100},
+  'Psych Up':{type:'normal',power:35,acc:100},
+  'Double-Edge':{type:'normal',power:120,acc:100},
+  'Endeavor':{type:'normal',power:60,acc:100},
+  'Petal Blizzard':{type:'grass',power:90,acc:100},
+  'Temper Flare':{type:'fire',power:75,acc:100},
+  'Whirlpool':{type:'water',power:35,acc:85},
+  'Muddy Water':{type:'water',power:90,acc:85},
+  'Supercell Slam':{type:'electric',power:100,acc:95},
+  'Electroweb':{type:'electric',power:55,acc:95},
+  'Triple Axel':{type:'ice',power:20,acc:90},
+  'Coaching':{type:'normal',power:35,acc:100},
+  'Sludge Wave':{type:'grass',power:95,acc:100},
+  'Scorching Sands':{type:'ground',power:70,acc:100},
+  'Feather Dance':{type:'flying',power:35,acc:100},
+  'Future Sight':{type:'fairy',power:120,acc:100},
+  'Expanding Force':{type:'fairy',power:80,acc:100},
+  'Skitter Smack':{type:'grass',power:70,acc:90},
+  'Meteor Beam':{type:'rock',power:120,acc:90},
+  'Throat Chop':{type:'ghost',power:80,acc:100},
+  'Breaking Swipe':{type:'flying',power:60,acc:100},
+  'Metal Sound':{type:'rock',power:35,acc:85},
+  'Curse':{type:'ghost',power:35,acc:100},
+  'Hard Press':{type:'rock',power:70,acc:100},
+  'Dragon Cheer':{type:'flying',power:35,acc:100},
+  'Alluring Voice':{type:'fairy',power:80,acc:100},'Psychic Noise':{type:'fairy',power:75,acc:100},'Upper Hand':{type:'normal',power:65,acc:100}
 });
 const SPECIES = {
   cindercub:{name:'Cindercub',type:'fire',color:'#f97316',color2:'#fde68a',shape:'fox',hp:52,atk:58,def:45,spd:62,moves:['Tackle','Ember','Quick Jab','Flame Rush'],catch:45,desc:'A warm cub whose tail sparks when it is excited.'},
@@ -2052,7 +2109,7 @@ function toggleMenu(force){menuOpen=force!==undefined?force:!menuOpen;$('menuSli
   $('menuCharm').innerHTML=state.shinyCharm?'✨🏅 Shiny Charm: shinies 1 in 300!':`✨ Shiny Charm progress: ${dexCaughtCount()}/400 caught`;}
 function creatureMoves(c){return c.moves||SPECIES[c.species].moves}
 function movePrice(m){return MOVES[m].power*12}
-const TRAINER_ONLY_MOVES=['Gunk Shot','Foul Play','Sky Dive','Takedown Rush','Liquidation','Body Slam','Psychic Fangs','Seed Bomb','Waterfall Crash','Dark Pulse','Flash Cannon','Aura Sphere','Psyshock','Zen Headbutt','Tunnel Dig','Leech Life','Power Gem','Iron Headbutt','X-Scissor','Drill Run','Crunch Bite','Fire Blast','Hydro Pump','Blizzard','Earthquake','Stone Edge','Heat Wave','Hyper Voice','Energy Ball','Mind Blast','Surf Wave','Flamethrower','Thunderbolt','Play Rough','Earth Power','Ice Beam','Wild Charge','Sludge Bomb','Phantom Force','Dragon Pulse','Shadow Ball','Pollen Puff','Giga Impact','Blast Burn','Hydro Cannon','Frenzy Plant','Dragon Outrage','Overheat','Focus Blast','Leaf Storm','Hurricane','Bug Buzz','Hyper Beam'];
+const TRAINER_ONLY_MOVES=['Gunk Shot','Foul Play','Sky Dive','Takedown Rush','Liquidation','Body Slam','Psychic Fangs','Seed Bomb','Waterfall Crash','Dark Pulse','Flash Cannon','Aura Sphere','Psyshock','Zen Headbutt','Tunnel Dig','Leech Life','Power Gem','Iron Headbutt','X-Scissor','Drill Run','Crunch Bite','Fire Blast','Hydro Pump','Blizzard','Earthquake','Stone Edge','Heat Wave','Hyper Voice','Energy Ball','Mind Blast','Surf Wave','Flamethrower','Thunderbolt','Play Rough','Earth Power','Ice Beam','Wild Charge','Sludge Bomb','Phantom Force','Dragon Pulse','Shadow Ball','Pollen Puff','Giga Impact','Blast Burn','Hydro Cannon','Frenzy Plant','Dragon Outrage','Overheat','Focus Blast','Leaf Storm','Hurricane','Bug Buzz','Hyper Beam','Brave Bird','Flare Blitz','Thunder Crash','Close Combat','Solar Beam','Draco Meteor','Steel Beam','High Horsepower','Solar Blade','Uproar','Focus Punch','Poltergeist','Misty Explosion','Double-Edge','Petal Blizzard','Muddy Water','Supercell Slam','Sludge Wave','Future Sight','Meteor Beam'];
 function grantDisc(from){
   state.discs=state.discs||[];
   const pool=TRAINER_ONLY_MOVES.filter(m=>!state.discs.includes(m));
