@@ -66,10 +66,11 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">VIOLET VALE<small>BUILD V1 · monster adventure</small></div>
+  <div class="card" id="title">VIOLET VALE<small>BUILD V2 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="btns">
     <button id="teamBtn" class="secondary">Team</button>
+    <button id="dexBtn" class="secondary">Dex</button>
     <button id="shopBtn" class="secondary">Bag / Shop</button>
     <button id="healBtn" class="secondary" disabled>Heal Center</button>
   </div>
@@ -120,7 +121,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V1';
+const BUILD = 'V2';
 const WORLD = {w:2400,h:1600};
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -131,7 +132,11 @@ const MOVES = {
   'Pebble Toss':{type:'rock',power:50,acc:90}, 'Crystal Slam':{type:'rock',power:78,acc:88},
   'Gust':{type:'flying',power:45,acc:100}, 'Sky Dive':{type:'flying',power:72,acc:92},
   'Shadow Nip':{type:'ghost',power:50,acc:100}, 'Moon Pulse':{type:'ghost',power:75,acc:92},
-  'Frost Breath':{type:'ice',power:50,acc:95}, 'Aurora Beam':{type:'ice',power:72,acc:92}
+  'Frost Breath':{type:'ice',power:50,acc:95}, 'Aurora Beam':{type:'ice',power:72,acc:92},
+  'Mud Slap':{type:'ground',power:45,acc:95}, 'Earth Shake':{type:'ground',power:75,acc:90},
+  'Solar Flare':{type:'fire',power:95,acc:90}, 'Lunar Eclipse':{type:'ghost',power:95,acc:90},
+  'Continental Slam':{type:'rock',power:100,acc:85}, 'Tempest Bolt':{type:'electric',power:95,acc:90},
+  'Prism Beam':{type:'ghost',power:100,acc:90}, 'Time Ripple':{type:'ghost',power:90,acc:95}
 };
 const SPECIES = {
   cindercub:{name:'Cindercub',type:'fire',color:'#f97316',color2:'#fde68a',shape:'fox',hp:52,atk:58,def:45,spd:62,moves:['Tackle','Ember','Quick Jab','Flame Rush'],catch:45,desc:'A warm cub whose tail sparks when it is excited.'},
@@ -145,14 +150,42 @@ const SPECIES = {
   galeep:{name:'Galeep',type:'flying',color:'#c084fc',color2:'#f3e8ff',shape:'bird',hp:50,atk:55,def:44,spd:76,moves:['Quick Jab','Gust','Tackle','Sky Dive'],catch:100,desc:'A violet chick that rides valley updrafts.'},
   shadimp:{name:'Shadimp',type:'ghost',color:'#7c3aed',color2:'#ddd6fe',shape:'ghost',hp:52,atk:64,def:46,spd:70,moves:['Shadow Nip','Quick Jab','Moon Pulse','Spark'],catch:75,desc:'It giggles from inside hollow crystal trees.'},
   frostkit:{name:'Frostkit',type:'ice',color:'#a5f3fc',color2:'#ffffff',shape:'fox',hp:52,atk:58,def:50,spd:66,moves:['Quick Jab','Frost Breath','Tackle','Aurora Beam'],catch:80,desc:'Its breath makes tiny snowflakes even in summer.'},
-  crystail:{name:'Crystail',type:'rock',color:'#8b5cf6',color2:'#f5d0fe',shape:'rock',hp:62,atk:70,def:70,spd:52,moves:['Pebble Toss','Crystal Slam','Shadow Nip','Moon Pulse'],catch:55,desc:'A rare crystal creature from the violet cave.'}
+  crystail:{name:'Crystail',type:'rock',color:'#8b5cf6',color2:'#f5d0fe',shape:'rock',hp:62,atk:70,def:70,spd:52,moves:['Pebble Toss','Crystal Slam','Shadow Nip','Moon Pulse'],catch:55,desc:'A rare crystal creature from the violet cave.'}  ,
+  mossprite:{name:'Mossprite',type:'grass',color:'#4ade80',color2:'#dcfce7',shape:'round',hp:50,atk:52,def:48,spd:60,moves:['Vine Snap','Quick Jab','Gust','Bloom Burst'],catch:140,desc:'It leaves tiny flowers wherever it hops.'},
+  thistlehog:{name:'Thistlehog',type:'grass',color:'#65a30d',color2:'#fef9c3',shape:'round',hp:60,atk:58,def:62,spd:40,moves:['Tackle','Vine Snap','Pebble Toss','Bloom Burst'],catch:110,desc:'Its thistle spines keep bigger creatures polite.'},
+  puddlet:{name:'Puddlet',type:'water',color:'#7dd3fc',color2:'#f0f9ff',shape:'fish',hp:54,atk:48,def:52,spd:52,moves:['Bubble Jet','Tackle','Frost Breath','Wave Crash'],catch:150,desc:'A living puddle that follows rainy-day trainers.'},
+  coralisk:{name:'Coralisk',type:'water',color:'#fb7185',color2:'#ffe4e6',shape:'fish',rarity:'uncommon',hp:62,atk:64,def:58,spd:55,moves:['Bubble Jet','Wave Crash','Pebble Toss','Aurora Beam'],catch:80,desc:'Coral horns grow brighter near clean water.'},
+  galvaneel:{name:'Galvaneel',type:'electric',color:'#fde047',color2:'#fefce8',shape:'fish',rarity:'uncommon',hp:56,atk:68,def:50,spd:74,moves:['Spark','Bubble Jet','Volt Fang','Wave Crash'],catch:75,desc:'It lights up the lake bottom like a string of lanterns.'},
+  smokitten:{name:'Smokitten',type:'fire',color:'#57534e',color2:'#fdba74',shape:'fox',hp:50,atk:60,def:44,spd:72,moves:['Ember','Shadow Nip','Quick Jab','Flame Rush'],catch:100,desc:'It naps in chimneys and sneezes little smoke rings.'},
+  dunepup:{name:'Dunepup',type:'ground',color:'#d6b48c',color2:'#fef3c7',shape:'fox',hp:58,atk:60,def:54,spd:58,moves:['Mud Slap','Tackle','Pebble Toss','Earth Shake'],catch:120,desc:'It burrows through dry fields chasing warm sand.'},
+  bouldash:{name:'Bouldash',type:'rock',color:'#78716c',color2:'#e7e5e4',shape:'rock',rarity:'uncommon',hp:72,atk:70,def:80,spd:44,moves:['Pebble Toss','Crystal Slam','Earth Shake','Tackle'],catch:70,desc:'Once it starts rolling downhill, fences move aside.'},
+  zephyrel:{name:'Zephyrel',type:'flying',color:'#bae6fd',color2:'#ffffff',shape:'bird',hp:52,atk:56,def:46,spd:82,moves:['Gust','Quick Jab','Sky Dive','Spark'],catch:120,desc:'It races valley winds and always wins on Tuesdays.'},
+  umbraven:{name:'Umbraven',type:'ghost',color:'#312e81',color2:'#c7d2fe',shape:'bird',hp:54,atk:66,def:48,spd:76,moves:['Shadow Nip','Gust','Moon Pulse','Sky Dive'],catch:85,desc:'Its shadow arrives a second before it does.'},
+  glacierm:{name:'Glacierm',type:'ice',color:'#e0f2fe',color2:'#ffffff',shape:'rock',rarity:'rare',hp:76,atk:72,def:84,spd:36,moves:['Frost Breath','Aurora Beam','Crystal Slam','Earth Shake'],catch:45,desc:'An ancient ice guardian that sleeps through summers.'},
+  magmollusk:{name:'Magmollusk',type:'fire',color:'#991b1b',color2:'#fca5a5',shape:'rock',rarity:'uncommon',hp:68,atk:72,def:70,spd:38,moves:['Ember','Flame Rush','Pebble Toss','Crystal Slam'],catch:65,desc:'Its shell glows hotter the happier it gets.'},
+  lunamoth:{name:'Lunamoth',type:'flying',color:'#ddd6fe',color2:'#f5f3ff',shape:'bird',rarity:'rare',hp:58,atk:70,def:54,spd:80,moves:['Gust','Moon Pulse','Sky Dive','Shadow Nip'],catch:50,desc:'Moonlight dust falls from its wings at dusk.'},
+  thornback:{name:'Thornback',type:'grass',color:'#166534',color2:'#bbf7d0',shape:'rock',rarity:'rare',hp:84,atk:76,def:88,spd:34,moves:['Vine Snap','Bloom Burst','Earth Shake','Crystal Slam'],catch:45,desc:'A walking thicket that shelters smaller creatures.'},
+  emberjay:{name:'Emberjay',type:'fire',color:'#fb923c',color2:'#ffedd5',shape:'bird',rarity:'uncommon',hp:52,atk:64,def:46,spd:84,moves:['Ember','Gust','Flame Rush','Sky Dive'],catch:85,desc:'It carries warm seeds to cold mountaintops.'},
+  tidepup:{name:'Tidepup',type:'water',color:'#60a5fa',color2:'#dbeafe',shape:'fox',hp:56,atk:56,def:52,spd:66,moves:['Bubble Jet','Quick Jab','Wave Crash','Frost Breath'],catch:130,desc:'It surfs puddles and barks at waves.'},
+  ferrolet:{name:'Ferrolet',type:'electric',color:'#94a3b8',color2:'#fde68a',shape:'rock',rarity:'uncommon',hp:64,atk:66,def:76,spd:48,moves:['Spark','Pebble Toss','Volt Fang','Crystal Slam'],catch:70,desc:'Compasses spin happily when it walks by.'},
+  petalune:{name:'Petalune',type:'grass',color:'#f9a8d4',color2:'#fdf2f8',shape:'bird',rarity:'uncommon',hp:54,atk:60,def:50,spd:78,moves:['Vine Snap','Gust','Bloom Burst','Moon Pulse'],catch:85,desc:'Its petals open only under a violet sky.'},
+  solmane:{name:'Solmane',type:'fire',color:'#f59e0b',color2:'#fef3c7',shape:'fox',rarity:'legendary',hp:105,atk:108,def:82,spd:92,moves:['Solar Flare','Flame Rush','Quick Jab','Earth Shake'],catch:6,desc:'LEGENDARY. The sun lion whose mane is a living sunrise. It appears rarely in the meadow.'},
+  lunastag:{name:'Lunastag',type:'ghost',color:'#4338ca',color2:'#e0e7ff',shape:'fox',rarity:'legendary',hp:100,atk:102,def:88,spd:96,moves:['Lunar Eclipse','Moon Pulse','Shadow Nip','Aurora Beam'],catch:6,desc:'LEGENDARY. The moon stag that walks the crystal cave under a silent sky.'},
+  terralith:{name:'Terralith',type:'rock',color:'#44403c',color2:'#d6d3d1',shape:'rock',rarity:'legendary',hp:125,atk:110,def:115,spd:42,moves:['Continental Slam','Crystal Slam','Earth Shake','Pebble Toss'],catch:5,desc:'LEGENDARY. A mountain that decided to walk. The south fields tremble when it wakes.'},
+  tempestrix:{name:'Tempestrix',type:'electric',color:'#eab308',color2:'#fef9c3',shape:'bird',rarity:'legendary',hp:98,atk:106,def:78,spd:112,moves:['Tempest Bolt','Volt Fang','Sky Dive','Wave Crash'],catch:6,desc:'LEGENDARY. The storm bird that circles the lake inside its own thundercloud.'},
+  prismira:{name:'Prismira',type:'ghost',color:'#c084fc',color2:'#fae8ff',shape:'fox',rarity:'mythical',hp:110,atk:112,def:92,spd:104,moves:['Prism Beam','Moon Pulse','Aurora Beam','Shadow Nip'],catch:3,desc:'MYTHICAL. A crystal fox said to grant one wish to whoever befriends it at the shrine.'},
+  chronowisp:{name:'Chronowisp',type:'ghost',color:'#67e8f9',color2:'#ecfeff',shape:'ghost',rarity:'mythical',hp:104,atk:108,def:90,spd:116,moves:['Time Ripple','Prism Beam','Moon Pulse','Spark'],catch:3,desc:'MYTHICAL. A time sprite that giggles at yesterday and tomorrow at once.'}
 };
+const RARITY = {crystail:'rare',shadimp:'uncommon',frostkit:'uncommon'};
+function rarityOf(id){return SPECIES[id].rarity||RARITY[id]||'common'}
+function rarityLabel(id){const r=rarityOf(id);return r==='legendary'?'★ LEGENDARY':r==='mythical'?'✦ MYTHICAL':r==='rare'?'★ Rare':r==='uncommon'?'Uncommon':'Common'}
 const EVOLVE = {cindercub:'pyrolynx',brookfin:'tidalune',sproutle:'bloomhorn'};
 const TYPE_CHART = {
   fire:{grass:2,ice:2,water:.5,fire:.5,rock:.5}, water:{fire:2,rock:2,grass:.5,water:.5},
   grass:{water:2,rock:2,fire:.5,grass:.5,flying:.5}, electric:{water:2,flying:2,grass:.5,electric:.5,rock:0},
   rock:{fire:2,flying:2,ice:2,grass:.5}, flying:{grass:2,electric:.5,rock:.5},
-  ghost:{ghost:2,normal:0}, ice:{grass:2,flying:2,fire:.5,water:.5,ice:.5}, normal:{rock:.5,ghost:0}
+  ghost:{ghost:2,normal:0}, ice:{grass:2,flying:2,fire:.5,water:.5,ice:.5}, normal:{rock:.5,ghost:0},
+  ground:{fire:2,electric:2,rock:2,grass:.5,flying:0}
 };
 const TRAINERS = [
   {id:'mia',name:'Student Mia',x:760,y:520,color:'#ec4899',species:'voltrix',level:7,reward:180,line:'My Voltrix has been practicing all morning!'},
@@ -181,8 +214,10 @@ function maxHp(c){return Math.floor(SPECIES[c.species].hp + c.level*3.2)}
 function stat(c,key){return Math.floor(SPECIES[c.species][key] + c.level*1.7)}
 
 let state = load() || {
-  started:false,x:1180,y:760,team:[],box:[],coins:500,orbs:8,potions:3,badges:0,defeated:{},active:0
+  started:false,x:1180,y:760,team:[],box:[],coins:500,orbs:8,potions:3,badges:0,defeated:{},active:0,dex:{},mythical:{}
 };
+state.dex=state.dex||{};state.mythical=state.mythical||{};
+function markDex(id,caught){const d=state.dex[id]=state.dex[id]||{};d.seen=true;if(caught)d.caught=true}
 let wilds=[];
 let battle=null;
 let keys={};
@@ -199,7 +234,7 @@ function objective(){
   else if(state.team.length<3) text=`Catch ${3-state.team.length} more creature${state.team.length===2?'':'s'} in the meadow, lake, or forest.`;
   else if(!state.defeated.mia) text='Battle Student Mia west of the academy.';
   else if(!state.badges) text='Train up, then challenge Academy Leader Vera at the north arena.';
-  else text='You earned the Violet Badge. Keep exploring and complete your team!';
+  else text='You earned the Violet Badge. Hunt the 4 legendaries in the wild and visit the Mythic Shrine in the crystal cave (northeast)!';
   $('objectiveText').textContent=text;
 }
 
@@ -221,7 +256,7 @@ function showStarters(){
     return `<div class="starter" data-starter="${id}">${creatureSVG(id,130)}<h3>${s.name}</h3><span class="type">${s.type}</span><p class="muted">${s.desc}</p></div>`;
   }).join('');
   document.querySelectorAll('[data-starter]').forEach(el=>el.onclick=()=>{
-    state.started=true;state.team=[makeCreature(el.dataset.starter,5)];state.active=0;
+    state.started=true;state.team=[makeCreature(el.dataset.starter,5)];state.active=0;markDex(el.dataset.starter,true);
     $('starterModal').classList.remove('open');save();objective();spawnWilds();
     toast(`You chose ${SPECIES[el.dataset.starter].name}! Walk into a wild creature to battle.`);
   });
@@ -246,16 +281,22 @@ function blocked(x,y){
 }
 function spawnWilds(){
   const zones=[
-    {species:['sproutle','voltrix','galeep'],x:[180,900],y:[180,760],lvl:[3,7]},
-    {species:['brookfin','frostkit','galeep'],x:[180,900],y:[820,1450],lvl:[5,9]},
-    {species:['cindercub','pebblit','voltrix'],x:[1450,2250],y:[760,1450],lvl:[6,11]},
-    {species:['shadimp','crystail','pebblit'],x:[1600,2280],y:[140,700],lvl:[9,14]}
+    {common:['sproutle','voltrix','galeep','mossprite','thistlehog'],uncommon:['petalune','emberjay'],rare:['lunamoth'],legendary:'solmane',x:[180,900],y:[180,760],lvl:[3,7]},
+    {common:['brookfin','puddlet','tidepup','galeep'],uncommon:['coralisk','frostkit','galvaneel'],rare:['glacierm'],legendary:'tempestrix',x:[180,900],y:[820,1450],lvl:[5,9]},
+    {common:['cindercub','pebblit','dunepup','smokitten'],uncommon:['bouldash','magmollusk','ferrolet'],rare:['thornback'],legendary:'terralith',x:[1450,2250],y:[760,1450],lvl:[6,11]},
+    {common:['shadimp','pebblit','umbraven','zephyrel'],uncommon:['crystail','lunamoth','ferrolet'],rare:['glacierm'],legendary:'lunastag',x:[1600,2280],y:[140,700],lvl:[9,14]}
   ];
   wilds=[];
-  for(const z of zones)for(let i=0;i<7;i++){
+  for(const z of zones)for(let i=0;i<9;i++){
     let x,y,tries=0;
     do{x=rand(z.x[0],z.x[1]);y=rand(z.y[0],z.y[1]);tries++}while(blocked(x,y)&&tries<30);
-    wilds.push({x,y,vx:rand(-18,18),vy:rand(-18,18),species:choice(z.species),level:Math.floor(rand(z.lvl[0],z.lvl[1]+1)),phase:rand(0,6.28),zone:z});
+    const roll=Math.random();
+    let species,level;
+    if(roll<0.025&&z.legendary){species=z.legendary;level=Math.floor(rand(18,23))}
+    else if(roll<0.10){species=choice(z.rare);level=Math.floor(rand(z.lvl[0]+3,z.lvl[1]+5))}
+    else if(roll<0.38){species=choice(z.uncommon);level=Math.floor(rand(z.lvl[0]+1,z.lvl[1]+3))}
+    else{species=choice(z.common);level=Math.floor(rand(z.lvl[0],z.lvl[1]+1))}
+    wilds.push({x,y,vx:rand(-18,18),vy:rand(-18,18),species,level,phase:rand(0,6.28),zone:z});
   }
 }
 
@@ -312,6 +353,12 @@ function draw(){
     ctx.fillStyle=t.hue>.82?'#7c3aed':(t.hue>.55?'#15803d':'#16a34a');
     ctx.beginPath();ctx.arc(t.x,t.y-18,t.r,0,7);ctx.arc(t.x-t.r*.55,t.y+2,t.r*.68,0,7);ctx.arc(t.x+t.r*.55,t.y+2,t.r*.68,0,7);ctx.fill();
   }
+  // mythic shrine
+  ctx.fillStyle='#ede9fe';ctx.beginPath();ctx.ellipse(2050,300,95,52,0,0,7);ctx.fill();
+  ctx.strokeStyle='#a855f7';ctx.lineWidth=6;ctx.beginPath();ctx.ellipse(2050,300,78,40,0,0,7);ctx.stroke();
+  for(const dx of[-52,52]){ctx.fillStyle='#c084fc';ctx.beginPath();ctx.moveTo(2050+dx,205);ctx.lineTo(2050+dx+20,300);ctx.lineTo(2050+dx-20,300);ctx.closePath();ctx.fill()}
+  ctx.fillStyle='#e9d5ff';ctx.beginPath();ctx.moveTo(2050,185);ctx.lineTo(2082,285);ctx.lineTo(2018,285);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#6d28d9';ctx.font='900 19px system-ui';ctx.textAlign='center';ctx.fillText('✦ MYTHIC SHRINE ✦',2050,168);
   // trainers
   for(const tr of TRAINERS){
     ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(tr.x,tr.y+28,22,7,0,0,7);ctx.fill();
@@ -320,8 +367,11 @@ function draw(){
     ctx.fillStyle='#fff';ctx.font='900 15px system-ui';ctx.fillText(state.defeated[tr.id]?'✓ '+tr.name:tr.name,tr.x,tr.y-48);
   }
   // wilds
-  for(const w of wilds){drawCreatureMap(w,w.x,w.y+Math.sin(performance.now()/280+w.phase)*3,.9);
-    ctx.fillStyle='rgba(23,16,43,.78)';const label=`${SPECIES[w.species].name} Lv.${w.level}`;ctx.font='800 13px system-ui';const tw=ctx.measureText(label).width+14;ctx.beginPath();ctx.roundRect(w.x-tw/2,w.y-58,tw,22,11);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(label,w.x,w.y-43);
+  for(const w of wilds){const rar=rarityOf(w.species);
+    if(rar==='legendary'||rar==='mythical'||rar==='rare'){ctx.strokeStyle=rar==='rare'?'rgba(167,139,250,.9)':'rgba(250,204,21,.95)';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(w.x,w.y+24,40+Math.sin(performance.now()/220+w.phase)*5,14,0,0,7);ctx.stroke();
+      ctx.fillStyle='#fde68a';for(let k=0;k<4;k++){const a=performance.now()/500+w.phase+k*1.57;ctx.beginPath();ctx.arc(w.x+Math.cos(a)*38,w.y-8+Math.sin(a)*24,3.2,0,7);ctx.fill()}}
+    drawCreatureMap(w,w.x,w.y+Math.sin(performance.now()/280+w.phase)*3,(rar==='legendary'||rar==='mythical')?1.3:.9);
+    ctx.fillStyle=rar==='legendary'||rar==='mythical'?'rgba(120,53,15,.92)':'rgba(23,16,43,.78)';const label=`${rar==='legendary'?'★ LEGENDARY ':rar==='mythical'?'✦ MYTHICAL ':rar==='rare'?'★ ':''}${SPECIES[w.species].name} Lv.${w.level}`;ctx.font='800 13px system-ui';const tw=ctx.measureText(label).width+14;ctx.beginPath();ctx.roundRect(w.x-tw/2,w.y-58,tw,22,11);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(label,w.x,w.y-43);
   }
   // player
   ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(state.x,state.y+30,23,8,0,0,7);ctx.fill();
@@ -359,7 +409,7 @@ function fighterHTML(c,label){
 }
 function renderBattle(log){
   if(!battle)return;
-  $('enemyCard').innerHTML=fighterHTML(battle.enemy,battle.trainer?battle.trainer.name:'Wild');
+  $('enemyCard').innerHTML=fighterHTML(battle.enemy,battle.trainer?battle.trainer.name:rarityLabel(battle.enemy.species));
   $('playerCard').innerHTML=fighterHTML(battle.player,'Your partner');
   if(log!==undefined)$('battleLog').textContent=log;
   const moves=SPECIES[battle.player.species].moves;
@@ -375,10 +425,11 @@ function renderBattle(log){
 function startBattle(enemy,opts={}){
   const player=activeCreature();
   if(!player){toast('Your whole team fainted. Head to the Heal Center!');return}
-  state.active=state.team.indexOf(player);
+  state.active=state.team.indexOf(player);markDex(enemy.species,false);
   battle={enemy,player,wild:opts.wild||null,trainer:opts.trainer||null,canCatch:!!opts.canCatch,busy:false};
   $('battle').classList.add('open');
-  renderBattle(opts.trainer?`${opts.trainer.name}: “${opts.trainer.line}”`:`A wild ${SPECIES[enemy.species].name} appeared!`);
+  const rar=rarityOf(enemy.species);
+  renderBattle(opts.trainer?`${opts.trainer.name}: “${opts.trainer.line}”`:rar==='legendary'?`★ A LEGENDARY ${SPECIES[enemy.species].name} appeared! Weaken it carefully — it is very hard to catch!`:rar==='mythical'?`✦ A MYTHICAL ${SPECIES[enemy.species].name} appeared at the shrine!`:rar==='rare'?`★ A rare ${SPECIES[enemy.species].name} appeared!`:`A wild ${SPECIES[enemy.species].name} appeared!`);
 }
 function endBattle(msg){
   const wasWild=battle&&battle.wild;
@@ -456,7 +507,7 @@ $('catchBtn').onclick=async()=>{
   const e=battle.enemy;const hpFactor=1-(e.hp/e.maxHp)*.72;
   const chance=clamp((SPECIES[e.species].catch/255)*hpFactor*1.55,.06,.94);
   if(Math.random()<chance){
-    const caught={...e};let where='your team';
+    const caught={...e};markDex(e.species,true);if(rarityOf(e.species)==='mythical')state.mythical[e.species]=true;let where='your team';
     if(state.team.length<6)state.team.push(caught);else{state.box.push(caught);where='your storage box'}
     await gainXP(10+e.level*4);
     endBattle(`Gotcha! ${SPECIES[e.species].name} joined ${where}.`);
@@ -491,6 +542,14 @@ $('teamBtn').onclick=()=>{
   document.querySelectorAll('[data-lead]').forEach(b=>b.onclick=()=>{state.active=+b.dataset.lead;save();closePanel();toast(`${SPECIES[state.team[state.active].species].name} is now leading.`)});
   const reset=$('resetBtn');if(reset)reset.onclick=()=>{if(confirm('Reset Violet Vale and start over?')){localStorage.removeItem('violet-vale-save-v1');location.reload()}};
 };
+$('dexBtn').onclick=()=>{
+  const ids=Object.keys(SPECIES);
+  const seen=ids.filter(id=>state.dex[id]&&state.dex[id].seen).length;
+  const caught=ids.filter(id=>state.dex[id]&&state.dex[id].caught).length;
+  const cards=ids.map(id=>{const sp=SPECIES[id];const d=state.dex[id]||{};
+    return `<div class="member"><div style="${d.seen?'':'filter:brightness(0);opacity:.35'}">${creatureSVG(id,84)}</div><b>${d.seen?sp.name:'???'}</b><br><span class="type">${rarityLabel(id)}</span> <span class="type">${sp.type}</span><br><small>${d.caught?'✓ Caught':d.seen?'Seen':'Not seen yet'}</small>${d.seen?`<br><small class="muted">${sp.desc}</small>`:''}</div>`}).join('');
+  openPanel('Creature Dex',`<p class="muted">Seen <b>${seen}/${ids.length}</b> · Caught <b>${caught}/${ids.length}</b>. Legendaries roam rarely in each zone (gold ring). Mythicals wait at the ✦ Mythic Shrine in the northeast crystal cave — stand by it and tap Talk / Battle.</p><div class="teamGrid">${cards}</div>`);
+};
 $('shopBtn').onclick=()=>{
   openPanel('Bag / Vale Shop',`<p class="muted">Coins: <b>${state.coins}</b> · Violet Orbs: <b>${state.orbs}</b> · Potions: <b>${state.potions}</b></p>
   <div class="row"><button id="buyOrb">Buy Violet Orb — 80 coins</button><button id="buyPotion">Buy Potion — 60 coins</button></div>
@@ -505,6 +564,11 @@ function buy(key,price,label){
 $('healBtn').onclick=()=>{state.team.forEach(c=>c.hp=c.maxHp);save();toast('Your whole team is fully healed!')};
 $('interactBtn').onclick=()=>{
   if(battle)return;
+  if(Math.hypot(state.x-2050,state.y-320)<150){
+    const mythic=!state.mythical.prismira?'prismira':!state.mythical.chronowisp?'chronowisp':choice(['prismira','chronowisp']);
+    toast('The shrine crystals sing… a mythical creature appears!');
+    startBattle(makeCreature(mythic,24),{canCatch:true});return;
+  }
   const tr=TRAINERS.find(t=>dist(state,t)<95);
   if(tr){startBattle(makeCreature(tr.species,tr.level),{trainer:tr,canCatch:false});return}
   if(Math.hypot(state.x-925,state.y-900)<150){$('healBtn').click();return}

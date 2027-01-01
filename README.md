@@ -2,7 +2,7 @@
 
 A static browser game for GitHub Pages, in the same spirit as the Battleship / soccer / VerySmart games: plain HTML, CSS, and JavaScript, no server and no build step.
 
-Explore a violet-crystal valley, meet original wild creatures roaming in the open, battle with type matchups, catch a team of six, level up and evolve partners, heal at the Heal Center, buy Violet Orbs and Potions, defeat trainers, and challenge Academy Leader Vera for the Violet Badge.
+Explore a violet-crystal valley and meet 36 original wild creatures roaming in the open across four zones — common, uncommon, and rare species, plus 4 legendaries (Solmane, Lunastag, Terralith, Tempestrix) that appear rarely with a gold ring, and 2 mythicals (Prismira, Chronowisp) waiting at the Mythic Shrine in the northeast crystal cave. Battle with type matchups, catch a team of six, track seen/caught in the Creature Dex, level up and evolve partners, heal at the Heal Center, buy Violet Orbs and Potions, defeat trainers, and challenge Academy Leader Vera for the Violet Badge.
 
 ## Play
 
