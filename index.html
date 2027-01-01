@@ -86,7 +86,7 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">VIOLET VALE<small>BUILD V35 · monster adventure</small></div>
+  <div class="card" id="title">VIOLET VALE<small>BUILD V36 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="card" id="trainPill" title="Your training level: creatures above it will disobey">🎓 Training Lv.<b id="trainCount">10</b></div>
@@ -176,18 +176,23 @@
     <div class="fighter" id="playerCard"></div>
   </div>
   <div id="battleLog"></div>
-  <div class="moves" id="moves"></div>
+  <div class="moves" id="battleMenu" style="grid-template-columns:repeat(3,1fr)">
+    <button id="battleBtn" style="font-size:22px">⚔️ Battle<small>choose one of 4 moves</small></button>
+    <button id="catchMenuBtn" style="font-size:22px">🎯 Catch<small>choose a ball to throw</small></button>
+    <button id="runBtn" style="font-size:22px">🏃 Run<small>70% chance to escape</small></button>
+  </div>
+  <div class="moves" id="moves" style="display:none"></div>
+  <div class="moves" id="catchMenu" style="display:none;grid-template-columns:repeat(2,1fr)"></div>
   <div class="battleBtns">
-    <button id="catchBtn">Throw Violet Orb</button><button id="orbTypeBtn" class="secondary">Orb: Violet</button>
+    <button id="backBtn" class="secondary" style="display:none">⬅ Back</button>
     <button id="potionBtn" class="secondary">Use Potion</button>
     <button id="switchBtn" class="secondary">Switch</button>
-    <button id="runBtn" class="secondary">Run</button>
   </div>
 </section>
 
 <script>
 'use strict';
-const BUILD = 'V35';
+const BUILD = 'V36';
 const WORLD = {w:28800,h:19200}; // huge map: each section is about 10,000 steps across
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -1634,7 +1639,7 @@ function update(dt){
     if(keys.left)dx-=1;if(keys.right)dx+=1;if(keys.up)dy-=1;if(keys.down)dy+=1;
     if(dx||dy)yaw=Math.atan2(dy,dx);
   }
-  const speed=((keys.sprint||sprintTouch)?760:440)*(state.riding?(state.story.battleMode?3.4:state.story.powers.sprint?2.7:1.9):1);
+  const speed=((keys.sprint||sprintTouch)?190:105) /* way slower walk (user request) */*(state.riding?(state.story.battleMode?3.4:state.story.powers.sprint?2.7:1.9):1);
   moving=!!(dx||dy);if(dx)facing=dx>0?1:-1;if(dy)facingY=dy>0?1:-1;if(moving)walkPhase+=dt*11;
   if(dx||dy){const len=Math.hypot(dx,dy);const nx=state.x+dx/len*speed*dt,ny=state.y+dy/len*speed*dt;
     if(!blocked(nx,state.y))state.x=nx;if(!blocked(state.x,ny))state.y=ny;}
@@ -1661,28 +1666,39 @@ function fighterHTML(c,label){
 }
 function catchChance(type,e){
   if(type==='masterBall')return 1; // Master Ball: 100% catch
-  const hpFactor=1-(e.hp/e.maxHp)*.72;
-  const mult=type==='greatOrb'?1.5:type==='ultraOrb'?2:1;
-  return clamp((SPECIES[e.species].catch/255)*hpFactor*1.55*mult,.06,.97);
+  const hpFactor=1-(e.hp/e.maxHp)*.72; // less HP left = easier to catch
+  const levelFactor=clamp(1-(e.level-5)*.008,.5,1.1); // higher level = harder to catch
+  const mult=type==='greatOrb'?1.5:type==='ultraOrb'?2:1; // better ball = easier
+  return clamp((SPECIES[e.species].catch/255)*hpFactor*levelFactor*2.7*mult,.12,.99); // higher catch chances (user request)
+}
+let battleMenuState='main';
+function showBattleMenu(which){
+  $('battleMenu').style.display=which==='main'?'grid':'none';
+  $('moves').style.display=which==='moves'?'grid':'none';
+  $('catchMenu').style.display=which==='catch'?'grid':'none';
+  $('backBtn').style.display=(which==='moves'||which==='catch')?'':'none';
 }
 function renderBattle(log){
   if(!battle)return;
   $('enemyCard').innerHTML=fighterHTML(battle.enemy,battle.trainer?battle.trainer.name:rarityLabel(battle.enemy.species));
   $('playerCard').innerHTML=fighterHTML(battle.player,'Your partner');
-  if(log!==undefined)$('battleLog').textContent=log;
+  if(log!==undefined){$('battleLog').textContent=log;if(log.startsWith('What will'))battleMenuState='main'}
   const moves=SPECIES[battle.player.species].moves;
   $('moves').innerHTML=moves.map(m=>`<button data-move="${m}" ${battle.busy?'disabled':''}>${m}<small>${MOVES[m].type} · power ${MOVES[m].power}</small></button>`).join('');
   document.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>playerMove(b.dataset.move));
-  const orbCount=orbType==='violet'?state.orbs:(state.items[orbType]||0);
-  const orbName=orbType==='violet'?'🟣 Violet Ball':ITEMS[orbType].name;
-  $('catchBtn').textContent=`🎯 Catch! Throw ${orbName} (${orbCount}) · ${Math.round(catchChance(orbType,battle.enemy)*100)}%`;
-  $('catchBtn').disabled=battle.busy||!battle.canCatch||orbCount<=0;
-  $('orbTypeBtn').textContent=`Ball: ${orbType==='violet'?'🟣 Violet':orbType==='greatOrb'?'🔵 Great':orbType==='ultraOrb'?'🟡 Ultra':'🟣 Master'} (tap to change)`;
-  $('orbTypeBtn').disabled=battle.busy||!battle.canCatch;
+  showBattleMenu(battle.busy?'none':battleMenuState);
+  $('battleBtn').disabled=battle.busy;
+  $('catchMenuBtn').disabled=battle.busy||!battle.canCatch;
+  $('catchMenuBtn').innerHTML=battle.canCatch?'🎯 Catch<small>choose a ball to throw</small>':'🎯 Catch<small>cannot catch this one</small>';
+  const balls=[['violet','🟣 Violet Ball',state.orbs],['greatOrb','🔵 Great Ball',state.items.greatOrb||0],['ultraOrb','🟡 Ultra Ball',state.items.ultraOrb||0],['masterBall','🟣 Master Ball',state.items.masterBall||0]];
+  $('catchMenu').innerHTML=balls.map(([k,name,n])=>`<button data-ball="${k}" ${battle.busy||n<=0?'disabled':''} style="font-size:18px">${name} (${n})<small>${Math.round(catchChance(k,battle.enemy)*100)}% catch chance</small></button>`).join('')
+    +`<div class="muted" style="grid-column:1/-1">Chance depends on the ball, the creature's level (Lv.${battle.enemy.level}) and HP left (${Math.ceil(battle.enemy.hp)}/${battle.enemy.maxHp}). Weaken it first!</div>`;
+  document.querySelectorAll('[data-ball]').forEach(b=>b.onclick=()=>throwBall(b.dataset.ball));
   $('potionBtn').textContent=(state.items.superPotion>0&&battle.player.hp<battle.player.maxHp-45)?`Use Super Potion (${state.items.superPotion})`:`Use Potion (${state.potions})`;
   $('potionBtn').disabled=battle.busy||(state.potions<=0&&!(state.items.superPotion>0))||battle.player.hp>=battle.player.maxHp;
   $('switchBtn').disabled=battle.busy||state.team.filter(c=>c.hp>0).length<2;
-  $('runBtn').disabled=battle.busy||!!battle.trainer;
+  $('runBtn').disabled=battle.busy;
+  $('runBtn').innerHTML=battle.trainer?'🏃 Run<small>cannot run from a trainer!</small>':'🏃 Run<small>70% chance to escape</small>';
 }
 function setBattleScene(opts={}){
   const x=state.x,y=state.y;
@@ -1704,7 +1720,7 @@ function startBattle(enemy,opts={}){
   state.active=state.team.indexOf(player);markDex(enemy.species,false);
   state.riding=false;updateRideBtn();
   battle={enemy,player,wild:opts.wild||null,trainer:opts.trainer||null,trainerQueue:opts.trainerQueue||[],canCatch:!!opts.canCatch,busy:false,titan:opts.titan||null,finalRide:!!opts.finalRide,raid:opts.raid||null,starBase:opts.starBase||null,penny:!!opts.penny,psygen:!!opts.psygen};
-  $('battle').classList.add('open');setBattleScene(opts);
+  battleMenuState='main';$('battle').classList.add('open');setBattleScene(opts);
   const rar=rarityOf(enemy.species);
   renderBattle(opts.trainer?`${opts.trainer.name}: “${opts.trainer.line}”`:rar==='legendary'?`★ A LEGENDARY ${SPECIES[enemy.species].name} appeared! Weaken it carefully — it is very hard to catch!`:rar==='mythical'?`✦ A MYTHICAL ${SPECIES[enemy.species].name} appeared at the shrine!`:enemy.shiny?`✨ A SHINY ${SPECIES[enemy.species].name} appeared! (${state.shinyCharm?'1 in 300 with your Shiny Charm':'1 in 400'}!) Catch it!`:rar==='rare'?`★ A rare ${SPECIES[enemy.species].name} appeared!`:`A wild ${SPECIES[enemy.species].name} appeared!`);
 }
@@ -1854,8 +1870,11 @@ async function playerMove(moveName){
   }
   if(battle){battle.busy=false;renderBattle('What will your partner do?')}
 }
-$('orbTypeBtn').onclick=()=>{const order=['violet','greatOrb','ultraOrb'];if((state.items.masterBall||0)>0)order.push('masterBall');orbType=order[(order.indexOf(orbType)+1)%order.length];if(battle)renderBattle()};
-$('catchBtn').onclick=async()=>{
+$('battleBtn').onclick=()=>{battleMenuState='moves';if(battle)renderBattle()};
+$('catchMenuBtn').onclick=()=>{battleMenuState='catch';if(battle)renderBattle()};
+$('backBtn').onclick=()=>{battleMenuState='main';if(battle)renderBattle()};
+async function throwBall(type){
+  orbType=type;battleMenuState='main';
   const orbCount=orbType==='violet'?state.orbs:(state.items[orbType]||0);
   if(!battle||battle.busy||orbCount<=0)return;battle.busy=true;
   if(orbType==='violet')state.orbs--;else state.items[orbType]--;
@@ -1870,7 +1889,7 @@ $('catchBtn').onclick=async()=>{
     renderBattle(`${SPECIES[e.species].name} broke free!`);await wait(800);await enemyTurn();
     if(battle){battle.busy=false;renderBattle('What will your partner do?')}
   }
-};
+}
 $('potionBtn').onclick=async()=>{
   const useSuper=state.items.superPotion>0&&battle.player.hp<battle.player.maxHp-45;
   if(!battle||battle.busy||(!useSuper&&state.potions<=0))return;battle.busy=true;
@@ -1879,7 +1898,14 @@ $('potionBtn').onclick=async()=>{
   renderBattle(`${SPECIES[battle.player.species].name} recovered ${healAmt} HP.`);await wait(750);await enemyTurn();
   if(battle){battle.busy=false;renderBattle('What will your partner do?')}
 };
-$('runBtn').onclick=()=>{if(battle&&!battle.busy)endBattle('Got away safely.')};
+$('runBtn').onclick=async()=>{
+  if(!battle||battle.busy)return;
+  if(battle.trainer){renderBattle(`You cannot run from a trainer battle!`);return}
+  battle.busy=true;battleMenuState='main';
+  if(Math.random()<0.70){endBattle('🏃 Got away safely! (70% escape worked)');return}
+  renderBattle(`🏃 You tried to run… but couldn't escape! (70% chance failed)`);await wait(900);await enemyTurn();
+  if(battle){battle.busy=false;renderBattle('What will your partner do?')}
+};
 $('switchBtn').onclick=()=>{
   if(!battle||battle.busy)return;
   openPanel('Switch partner',`<div class="teamGrid">${state.team.map((c,i)=>`<div class="member">${creatureSVG(c.species,86)}<br><b>${SPECIES[c.species].name}</b> Lv.${c.level}<br>HP ${Math.ceil(c.hp)}/${c.maxHp}<br><button data-switch="${i}" ${c.hp<=0||c===battle.player?'disabled':''}>Send out</button></div>`).join('')}</div>`);
