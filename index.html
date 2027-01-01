@@ -71,7 +71,7 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">VIOLET VALE<small>BUILD V6 · monster adventure</small></div>
+  <div class="card" id="title">VIOLET VALE<small>BUILD V7 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="btns">
@@ -118,7 +118,7 @@
   <div id="battleLog"></div>
   <div class="moves" id="moves"></div>
   <div class="battleBtns">
-    <button id="catchBtn">Throw Violet Orb</button>
+    <button id="catchBtn">Throw Violet Orb</button><button id="orbTypeBtn" class="secondary">Orb: Violet</button>
     <button id="potionBtn" class="secondary">Use Potion</button>
     <button id="switchBtn" class="secondary">Switch</button>
     <button id="runBtn" class="secondary">Run</button>
@@ -127,7 +127,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V6';
+const BUILD = 'V7';
 const WORLD = {w:2400,h:1600};
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -180,12 +180,38 @@ const SPECIES = {
   terralith:{name:'Terralith',type:'rock',color:'#44403c',color2:'#d6d3d1',shape:'rock',rarity:'legendary',hp:125,atk:110,def:115,spd:42,moves:['Continental Slam','Crystal Slam','Earth Shake','Pebble Toss'],catch:5,desc:'LEGENDARY. A mountain that decided to walk. The south fields tremble when it wakes.'},
   tempestrix:{name:'Tempestrix',type:'electric',color:'#eab308',color2:'#fef9c3',shape:'bird',rarity:'legendary',hp:98,atk:106,def:78,spd:112,moves:['Tempest Bolt','Volt Fang','Sky Dive','Wave Crash'],catch:6,desc:'LEGENDARY. The storm bird that circles the lake inside its own thundercloud.'},
   prismira:{name:'Prismira',type:'ghost',color:'#c084fc',color2:'#fae8ff',shape:'fox',rarity:'mythical',hp:110,atk:112,def:92,spd:104,moves:['Prism Beam','Moon Pulse','Aurora Beam','Shadow Nip'],catch:3,desc:'MYTHICAL. A crystal fox said to grant one wish to whoever befriends it at the shrine.'},
-  chronowisp:{name:'Chronowisp',type:'ghost',color:'#67e8f9',color2:'#ecfeff',shape:'ghost',rarity:'mythical',hp:104,atk:108,def:90,spd:116,moves:['Time Ripple','Prism Beam','Moon Pulse','Spark'],catch:3,desc:'MYTHICAL. A time sprite that giggles at yesterday and tomorrow at once.'}
+  chronowisp:{name:'Chronowisp',type:'ghost',color:'#67e8f9',color2:'#ecfeff',shape:'ghost',rarity:'mythical',hp:104,atk:108,def:90,spd:116,moves:['Time Ripple','Prism Beam','Moon Pulse','Spark'],catch:3,desc:'MYTHICAL. A time sprite that giggles at yesterday and tomorrow at once.'}  ,
+  verdantler:{name:'Verdantler',type:'grass',color:'#15803d',color2:'#fde68a',shape:'fox',rarity:'rare',hp:84,atk:88,def:76,spd:74,moves:['Bloom Burst','Vine Snap','Earth Shake','Moon Pulse'],catch:30,desc:'Evolves from Mossprite with a Grass Stone. Antlers bloom in spring.'},
+  ashlynx:{name:'Ashlynx',type:'fire',color:'#44403c',color2:'#fb923c',shape:'fox',rarity:'rare',hp:78,atk:94,def:66,spd:98,moves:['Flame Rush','Shadow Nip','Solar Flare','Quick Jab'],catch:30,desc:'Evolves from Smokitten with a Fire Stone. It leaves ember pawprints.'},
+  tidalsaur:{name:'Tidalsaur',type:'water',color:'#0369a1',color2:'#bae6fd',shape:'fish',rarity:'rare',hp:92,atk:88,def:82,spd:66,moves:['Wave Crash','Bubble Jet','Aurora Beam','Earth Shake'],catch:30,desc:'Evolves from Puddlet with a Water Stone. A gentle lake giant.'},
+  galvaneer:{name:'Galvaneer',type:'electric',color:'#ca8a04',color2:'#fef9c3',shape:'fox',rarity:'rare',hp:80,atk:96,def:68,spd:104,moves:['Tempest Bolt','Volt Fang','Quick Jab','Sky Dive'],catch:30,desc:'Evolves from Voltrix with a Thunder Stone. Its antlers crackle before storms.'},
+  glacifox:{name:'Glacifox',type:'ice',color:'#7dd3fc',color2:'#ffffff',shape:'fox',rarity:'rare',hp:82,atk:90,def:74,spd:92,moves:['Aurora Beam','Frost Breath','Moon Pulse','Quick Jab'],catch:30,desc:'Evolves from Frostkit with an Ice Stone. Nine tails of living snow.'},
+  umbraith:{name:'Umbraith',type:'ghost',color:'#1e1b4b',color2:'#c4b5fd',shape:'ghost',rarity:'rare',hp:84,atk:98,def:72,spd:94,moves:['Lunar Eclipse','Moon Pulse','Shadow Nip','Prism Beam'],catch:28,desc:'Evolves from Shadimp with a Moon Stone. It whispers from moonlit shadows.'},
+  terrhound:{name:'Terrhound',type:'ground',color:'#92400e',color2:'#fde68a',shape:'fox',rarity:'rare',hp:90,atk:92,def:84,spd:70,moves:['Earth Shake','Mud Slap','Crystal Slam','Flame Rush'],catch:30,desc:'Evolves from Dunepup with an Earth Stone. Earthquakes follow its bark.'},
+  stratowl:{name:'Stratowl',type:'flying',color:'#6366f1',color2:'#e0e7ff',shape:'bird',rarity:'rare',hp:80,atk:90,def:70,spd:106,moves:['Sky Dive','Gust','Moon Pulse','Tempest Bolt'],catch:30,desc:'Evolves from Galeep with a Sky Stone. It sleeps above the clouds.'}
 };
 const RARITY = {crystail:'rare',shadimp:'uncommon',frostkit:'uncommon'};
 function rarityOf(id){return SPECIES[id].rarity||RARITY[id]||'common'}
 function rarityLabel(id){const r=rarityOf(id);return r==='legendary'?'★ LEGENDARY':r==='mythical'?'✦ MYTHICAL':r==='rare'?'★ Rare':r==='uncommon'?'Uncommon':'Common'}
-const HABITAT = {cindercub:'Desert',pyrolynx:'Desert',brookfin:'Lake & Wetlands',tidalune:'Lake & Wetlands',sproutle:'Grasslands',bloomhorn:'Grasslands',voltrix:'Plains',pebblit:'Desert / Icy Mountains',galeep:'Grasslands',shadimp:'Crystal Forest',frostkit:'Icy Mountains',crystail:'Crystal Forest',mossprite:'Grasslands',thistlehog:'Grasslands / Plains',puddlet:'Lake & Wetlands',coralisk:'Lake & Wetlands',galvaneel:'Lake & Wetlands',smokitten:'Desert',dunepup:'Desert / Plains',bouldash:'Desert',zephyrel:'Icy Mountains',umbraven:'Crystal Forest / Icy Mountains',glacierm:'Icy Mountains',magmollusk:'Desert',lunamoth:'Grasslands / Crystal Forest',thornback:'Plains',emberjay:'Grasslands / Plains',tidepup:'Lake & Wetlands',ferrolet:'Desert / Crystal Forest',petalune:'Grasslands',solmane:'Grasslands (legendary)',lunastag:'Icy Mountains (legendary)',terralith:'Desert (legendary)',tempestrix:'Lake & Wetlands (legendary)',prismira:'Mythic Shrine',chronowisp:'Mythic Shrine'};
+const HABITAT = {cindercub:'Desert',pyrolynx:'Desert',brookfin:'Lake & Wetlands',tidalune:'Lake & Wetlands',sproutle:'Grasslands',bloomhorn:'Grasslands',voltrix:'Plains',pebblit:'Desert / Icy Mountains',galeep:'Grasslands',shadimp:'Crystal Forest',frostkit:'Icy Mountains',crystail:'Crystal Forest',mossprite:'Grasslands',thistlehog:'Grasslands / Plains',puddlet:'Lake & Wetlands',coralisk:'Lake & Wetlands',galvaneel:'Lake & Wetlands',smokitten:'Desert',dunepup:'Desert / Plains',bouldash:'Desert',zephyrel:'Icy Mountains',umbraven:'Crystal Forest / Icy Mountains',glacierm:'Icy Mountains',magmollusk:'Desert',lunamoth:'Grasslands / Crystal Forest',thornback:'Plains',emberjay:'Grasslands / Plains',tidepup:'Lake & Wetlands',ferrolet:'Desert / Crystal Forest',petalune:'Grasslands',solmane:'Grasslands (legendary)',lunastag:'Icy Mountains (legendary)',terralith:'Desert (legendary)',tempestrix:'Lake & Wetlands (legendary)',prismira:'Mythic Shrine',chronowisp:'Mythic Shrine',verdantler:'Grass Stone evolution',ashlynx:'Fire Stone evolution',tidalsaur:'Water Stone evolution',galvaneer:'Thunder Stone evolution',glacifox:'Ice Stone evolution',umbraith:'Moon Stone evolution',terrhound:'Earth Stone evolution',stratowl:'Sky Stone evolution'};
+const ITEMS={
+  fireStone:{name:'🔥 Fire Stone',price:700,desc:'Evolves Cindercub / Smokitten'},
+  grassStone:{name:'🌿 Grass Stone',price:700,desc:'Evolves Sproutle / Mossprite'},
+  waterStone:{name:'💧 Water Stone',price:700,desc:'Evolves Brookfin / Puddlet'},
+  thunderStone:{name:'⚡ Thunder Stone',price:750,desc:'Evolves Voltrix'},
+  iceStone:{name:'❄️ Ice Stone',price:750,desc:'Evolves Frostkit'},
+  moonStone:{name:'🌙 Moon Stone',price:800,desc:'Evolves Shadimp'},
+  earthStone:{name:'🪨 Earth Stone',price:700,desc:'Evolves Dunepup'},
+  skyStone:{name:'🪶 Sky Stone',price:750,desc:'Evolves Galeep'},
+  greatOrb:{name:'Great Orb',price:150,desc:'1.6x catch rate'},
+  ultraOrb:{name:'Ultra Orb',price:300,desc:'2.2x catch rate'},
+  superPotion:{name:'Super Potion',price:120,desc:'Restores 100 HP in battle'},
+  revive:{name:'Revive',price:250,desc:'Revive a fainted partner (Bag)'},
+  rareCandy:{name:'Rare Candy',price:500,desc:'+1 level for a partner (Bag)'},
+  repel:{name:'Repel',price:100,desc:'Wild creatures avoid you for 90 seconds'},
+  escapeRope:{name:'Escape Rope',price:150,desc:'Teleport to the Academy (Bag)'}
+};
+const STONE_EVOLVE={fireStone:{cindercub:'pyrolynx',smokitten:'ashlynx'},grassStone:{sproutle:'bloomhorn',mossprite:'verdantler'},waterStone:{brookfin:'tidalune',puddlet:'tidalsaur'},thunderStone:{voltrix:'galvaneer'},iceStone:{frostkit:'glacifox'},moonStone:{shadimp:'umbraith'},earthStone:{dunepup:'terrhound'},skyStone:{galeep:'stratowl'}};
 const EVOLVE = {cindercub:'pyrolynx',brookfin:'tidalune',sproutle:'bloomhorn'};
 const TYPE_CHART = {
   fire:{grass:2,ice:2,water:.5,fire:.5,rock:.5}, water:{fire:2,rock:2,grass:.5,water:.5},
@@ -214,6 +240,8 @@ const TOWNS=[
   {name:'Crystal Town',x:1980,y:760,gym:'Crystal Gym'},
   {name:'Frostpeak Town',x:1750,y:470,gym:'Frost Gym'}
 ];
+const STORES=[{name:'Vale Shop',x:1455,y:900},...TOWNS.map(t=>({name:t.name+' Store',x:t.x+15,y:t.y+235}))];
+function nearestStore(){let best=STORES[0],bd=1e9;for(const h of STORES){const d=Math.hypot(state.x-h.x,state.y-h.y);if(d<bd){bd=d;best=h}}return{...best,dist:bd}}
 const HEAL_CENTERS=[{name:'Academy Heal Center',x:925,y:900},...TOWNS.map(t=>({name:t.name+' Heal Center',x:t.x-95,y:t.y+105}))];
 function nearestHeal(){let best=HEAL_CENTERS[0],bd=1e9;for(const h of HEAL_CENTERS){const d=Math.hypot(state.x-h.x,state.y-h.y);if(d<bd){bd=d;best=h}}return{...best,dist:bd}}
 const canvas = document.getElementById('game');
@@ -237,13 +265,13 @@ function maxHp(c){return Math.floor(SPECIES[c.species].hp + c.level*3.2)}
 function stat(c,key){return Math.floor(SPECIES[c.species][key] + c.level*1.7)}
 
 let state = load() || {
-  started:false,x:1180,y:760,team:[],box:[],coins:500,orbs:8,potions:3,badges:0,defeated:{},active:0,dex:{},mythical:{}
+  started:false,x:1180,y:760,team:[],box:[],coins:500,orbs:8,potions:3,badges:0,defeated:{},active:0,dex:{},mythical:{},items:{},repelUntil:0
 };
-state.dex=state.dex||{};state.mythical=state.mythical||{};
+state.dex=state.dex||{};state.mythical=state.mythical||{};state.items=state.items||{};state.repelUntil=state.repelUntil||0;
 (state.team||[]).concat(state.box||[]).forEach(c=>{if(c&&SPECIES[c.species])markDex(c.species,true)});
 function markDex(id,caught){const d=state.dex[id]=state.dex[id]||{};d.seen=true;if(caught)d.caught=true}
 let wilds=[];
-let battle=null;
+let battle=null;let orbType='violet';
 let keys={};
 let sprintTouch=false;
 let last=performance.now();
@@ -304,7 +332,7 @@ const buildings=[
     {x:t.x-190,y:t.y-40,w:190,h:110,name:'Heal Center',roof:'#db2777'},
     {x:t.x+30,y:t.y-40,w:190,h:110,name:t.gym,roof:'#6d28d9'},
     {x:t.x-150,y:t.y+130,w:120,h:80,name:'',roof:'#b45309'},
-    {x:t.x+60,y:t.y+130,w:120,h:80,name:'',roof:'#0f766e'}
+    {x:t.x-80,y:t.y+190,w:190,h:100,name:'Store',roof:'#2563eb'}
   ])
 ];
 function blocked(x,y){
@@ -506,7 +534,8 @@ function draw(){
   if(W>720){ctx.fillStyle='rgba(23,16,43,.72)';ctx.beginPath();ctx.roundRect(mx,my,mw,mh,14);ctx.fill();ctx.fillStyle='#77b255';ctx.fillRect(mx+8,my+8,mw-16,mh-16);
     ctx.fillStyle='#dbeafe';ctx.fillRect(mx+mw*.62,my+8,mw*.38-8,mh*.42);
     ctx.fillStyle='#ecd29a';ctx.fillRect(mx+mw*.60,my+mh*.55,mw*.40-8,mh*.45-8);
-    ctx.fillStyle='#8b7bb8';ctx.fillRect(mx+mw*.62,my+mh*.40,mw*.38-8,mh*.16);ctx.fillStyle='#38bdf8';ctx.beginPath();ctx.ellipse(mx+32,my+68,24,14,0,0,7);ctx.fill();ctx.fillStyle='#ec4899';for(const t of TOWNS){ctx.beginPath();ctx.arc(mx+8+t.x/WORLD.w*(mw-16),my+8+t.y/WORLD.h*(mh-16),3.4,0,7);ctx.fill()}
+    ctx.fillStyle='#8b7bb8';ctx.fillRect(mx+mw*.62,my+mh*.40,mw*.38-8,mh*.16);ctx.fillStyle='#38bdf8';ctx.beginPath();ctx.ellipse(mx+32,my+68,24,14,0,0,7);ctx.fill();ctx.fillStyle='#facc15';for(const st of STORES){ctx.beginPath();ctx.arc(mx+8+st.x/WORLD.w*(mw-16),my+8+st.y/WORLD.h*(mh-16),3,0,7);ctx.fill()}
+    ctx.fillStyle='#ec4899';for(const t of TOWNS){ctx.beginPath();ctx.arc(mx+8+t.x/WORLD.w*(mw-16),my+8+t.y/WORLD.h*(mh-16),3.4,0,7);ctx.fill()}
     ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(mx+8+state.x/WORLD.w*(mw-16),my+8+state.y/WORLD.h*(mh-16),5,0,7);ctx.fill()}
 }
 function update(dt){
@@ -521,7 +550,7 @@ function update(dt){
     if(Math.random()<dt*.25){w.vx=rand(-24,24);w.vy=rand(-24,24)}
     const nx=w.x+w.vx*dt,ny=w.y+w.vy*dt;
     if(!blocked(nx,ny)&&nx>w.zone.x[0]&&nx<w.zone.x[1]&&ny>w.zone.y[0]&&ny<w.zone.y[1]){w.x=nx;w.y=ny}else{w.vx*=-1;w.vy*=-1}
-    if(dist(state,w)<48)startBattle(makeCreature(w.species,w.level),{wild:w,canCatch:true});
+    if(dist(state,w)<48&&Date.now()>state.repelUntil)startBattle(makeCreature(w.species,w.level),{wild:w,canCatch:true});
   }
   $('healBtn').disabled = nearestHeal().dist>170;
 }
@@ -540,10 +569,14 @@ function renderBattle(log){
   const moves=SPECIES[battle.player.species].moves;
   $('moves').innerHTML=moves.map(m=>`<button data-move="${m}" ${battle.busy?'disabled':''}>${m}<small>${MOVES[m].type} · power ${MOVES[m].power}</small></button>`).join('');
   document.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>playerMove(b.dataset.move));
-  $('catchBtn').textContent=`Throw Violet Orb (${state.orbs})`;
-  $('catchBtn').disabled=battle.busy||!battle.canCatch||state.orbs<=0;
-  $('potionBtn').textContent=`Use Potion (${state.potions})`;
-  $('potionBtn').disabled=battle.busy||state.potions<=0||battle.player.hp>=battle.player.maxHp;
+  const orbCount=orbType==='violet'?state.orbs:(state.items[orbType]||0);
+  const orbName=orbType==='violet'?'Violet Orb':ITEMS[orbType].name;
+  $('catchBtn').textContent=`Throw ${orbName} (${orbCount})`;
+  $('catchBtn').disabled=battle.busy||!battle.canCatch||orbCount<=0;
+  $('orbTypeBtn').textContent=`Orb: ${orbType==='violet'?'Violet':orbType==='greatOrb'?'Great':'Ultra'}`;
+  $('orbTypeBtn').disabled=battle.busy||!battle.canCatch;
+  $('potionBtn').textContent=(state.items.superPotion>0&&battle.player.hp<battle.player.maxHp-45)?`Use Super Potion (${state.items.superPotion})`:`Use Potion (${state.potions})`;
+  $('potionBtn').disabled=battle.busy||(state.potions<=0&&!(state.items.superPotion>0))||battle.player.hp>=battle.player.maxHp;
   $('switchBtn').disabled=battle.busy||state.team.filter(c=>c.hp>0).length<2;
   $('runBtn').disabled=battle.busy||!!battle.trainer;
 }
@@ -637,10 +670,14 @@ async function playerMove(moveName){
   }
   if(battle){battle.busy=false;renderBattle('What will your partner do?')}
 }
+$('orbTypeBtn').onclick=()=>{orbType=orbType==='violet'?'greatOrb':orbType==='greatOrb'?'ultraOrb':'violet';if(battle)renderBattle()};
 $('catchBtn').onclick=async()=>{
-  if(!battle||battle.busy||state.orbs<=0)return;battle.busy=true;state.orbs--;renderBattle('You threw a Violet Orb…');await wait(900);
+  const orbCount=orbType==='violet'?state.orbs:(state.items[orbType]||0);
+  if(!battle||battle.busy||orbCount<=0)return;battle.busy=true;
+  if(orbType==='violet')state.orbs--;else state.items[orbType]--;
+  renderBattle(`You threw a ${orbType==='violet'?'Violet Orb':ITEMS[orbType].name}…`);await wait(900);
   const e=battle.enemy;const hpFactor=1-(e.hp/e.maxHp)*.72;
-  const chance=clamp((SPECIES[e.species].catch/255)*hpFactor*1.55,.06,.94);
+  const orbMult=orbType==='greatOrb'?1.6:orbType==='ultraOrb'?2.2:1;const chance=clamp((SPECIES[e.species].catch/255)*hpFactor*1.55*orbMult,.06,.97);
   if(Math.random()<chance){
     const caught={...e};markDex(e.species,true);if(rarityOf(e.species)==='mythical')state.mythical[e.species]=true;let where='your team';
     if(state.team.length<6)state.team.push(caught);else{state.box.push(caught);where='your storage box'}
@@ -652,9 +689,11 @@ $('catchBtn').onclick=async()=>{
   }
 };
 $('potionBtn').onclick=async()=>{
-  if(!battle||battle.busy||state.potions<=0)return;battle.busy=true;state.potions--;
-  battle.player.hp=clamp(battle.player.hp+45,0,battle.player.maxHp);
-  renderBattle(`${SPECIES[battle.player.species].name} recovered 45 HP.`);await wait(750);await enemyTurn();
+  const useSuper=state.items.superPotion>0&&battle.player.hp<battle.player.maxHp-45;
+  if(!battle||battle.busy||(!useSuper&&state.potions<=0))return;battle.busy=true;
+  const healAmt=useSuper?100:45;if(useSuper)state.items.superPotion--;else state.potions--;
+  battle.player.hp=clamp(battle.player.hp+healAmt,0,battle.player.maxHp);
+  renderBattle(`${SPECIES[battle.player.species].name} recovered ${healAmt} HP.`);await wait(750);await enemyTurn();
   if(battle){battle.busy=false;renderBattle('What will your partner do?')}
 };
 $('runBtn').onclick=()=>{if(battle&&!battle.busy)endBattle('Got away safely.')};
@@ -686,12 +725,42 @@ $('dexBtn').onclick=()=>{
   openPanel('Creature Dex',`<p class="muted">Seen <b>${seen}/${ids.length}</b> · Caught <b>${caught}/${ids.length}</b>. Legendaries roam rarely in each zone (gold ring). Mythicals wait at the ✦ Mythic Shrine in the northeast crystal cave — stand by it and tap Talk / Battle.</p><div class="teamGrid">${cards}</div>`);
 };
 $('shopBtn').onclick=()=>{
-  openPanel('Bag / Vale Shop',`<p class="muted">Coins: <b>${state.coins}</b> · Violet Orbs: <b>${state.orbs}</b> · Potions: <b>${state.potions}</b></p>
-  <div class="row"><button id="buyOrb">Buy Violet Orb — 80 coins</button><button id="buyPotion">Buy Potion — 60 coins</button></div>
-  <p class="muted">Tip: weaken a wild creature before throwing an orb. The Heal Center is the pink-roof building west of the academy.</p>`);
-  $('buyOrb').onclick=()=>buy('orbs',80,'Violet Orb');
-  $('buyPotion').onclick=()=>buy('potions',60,'Potion');
+  const store=nearestStore();const atStore=store.dist<210;
+  const inv=Object.keys(ITEMS).filter(k=>(state.items[k]||0)>0);
+  const buyRows=Object.entries(ITEMS).map(([k,it])=>`<div class="row"><span style="flex:1"><b>${it.name}</b> — ${it.price} coins<br><small class="muted">${it.desc} · owned: ${state.items[k]||0}</small></span><button data-buy="${k}" ${atStore&&state.coins>=it.price?'':'disabled'}>Buy</button></div>`).join('');
+  const useRows=inv.map(k=>`<div class="row"><span style="flex:1"><b>${ITEMS[k].name}</b> × ${state.items[k]}<br><small class="muted">${ITEMS[k].desc}</small></span><button data-use="${k}" class="secondary">Use</button></div>`).join('');
+  openPanel(atStore?store.name:'Bag',`<p class="muted">🪙 Coins: <b>${state.coins}</b> · Violet Orbs: <b>${state.orbs}</b> · Potions: <b>${state.potions}</b></p>
+  ${atStore?`<h3>Buy items</h3><div class="row"><button id="buyOrb">Violet Orb — 80 coins</button><button id="buyPotion">Potion — 60 coins</button></div>${buyRows}`:`<p class="muted">Stores are in every town (blue roof, gold dot on minimap). Nearest: <b>${store.name}</b>. You can still use items from your bag anywhere.</p>`}
+  <h3>Your bag</h3>${useRows||'<p class="muted">No special items yet. Buy evolution stones and more at a town store!</p>'}`);
+  const bo=$('buyOrb');if(bo)bo.onclick=()=>buy('orbs',80,'Violet Orb');
+  const bp=$('buyPotion');if(bp)bp.onclick=()=>buy('potions',60,'Potion');
+  document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>buyItem(b.dataset.buy));
+  document.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>useItem(b.dataset.use));
 };
+function buyItem(key){
+  const it=ITEMS[key];if(state.coins<it.price){toast('Not enough coins. Defeat trainers to earn more!');return}
+  state.coins-=it.price;state.items[key]=(state.items[key]||0)+1;save();toast(`Bought 1 ${it.name}!`);$('shopBtn').click();
+}
+function useItem(key){
+  if(!(state.items[key]>0))return;
+  if(key==='repel'){state.items[key]--;state.repelUntil=Date.now()+90000;save();closePanel();toast('Repel active: wild creatures avoid you for 90 seconds.');return}
+  if(key==='escapeRope'){state.items[key]--;state.x=1180;state.y=900;cam.x=null;save();closePanel();toast('You escaped back to the Academy!');return}
+  if(key==='greatOrb'||key==='ultraOrb'){orbType=key;closePanel();toast(`${ITEMS[key].name} selected for your next catch.`);return}
+  if(key==='superPotion'){toast('Super Potions are used in battle with the potion button.');return}
+  // target-a-partner items: stones, revive, rare candy
+  const eligible=state.team.map((c,i)=>({c,i})).filter(({c})=>
+    STONE_EVOLVE[key]?!!STONE_EVOLVE[key][c.species]:
+    key==='revive'?c.hp<=0:
+    key==='rareCandy'?true:false);
+  if(!eligible.length){toast(key==='revive'?'No fainted partner needs a Revive.':STONE_EVOLVE[key]?`No partner can evolve with a ${ITEMS[key].name}. (${ITEMS[key].desc})`:'No partner can use that.');return}
+  openPanel(`Use ${ITEMS[key].name}`,`<p class="muted">Choose a partner:</p><div class="teamGrid">${eligible.map(({c,i})=>`<div class="member">${creatureSVG(c.species,84)}<br><b>${SPECIES[c.species].name}</b> Lv.${c.level}<br>HP ${Math.ceil(c.hp)}/${c.maxHp}<br><button data-target="${i}">Use here</button></div>`).join('')}</div>`);
+  document.querySelectorAll('[data-target]').forEach(b=>b.onclick=()=>{
+    const c=state.team[+b.dataset.target];state.items[key]--;
+    if(STONE_EVOLVE[key]){const from=SPECIES[c.species].name;c.species=STONE_EVOLVE[key][c.species];c.maxHp=maxHp(c);c.hp=c.maxHp;markDex(c.species,true);save();closePanel();toast(`✨ ${from} evolved into ${SPECIES[c.species].name}!`)}
+    else if(key==='revive'){c.hp=Math.floor(c.maxHp/2);save();closePanel();toast(`${SPECIES[c.species].name} revived with ${c.hp} HP!`)}
+    else if(key==='rareCandy'){c.level++;const oldMax=c.maxHp;c.maxHp=maxHp(c);c.hp+=c.maxHp-oldMax;save();closePanel();toast(`🍬 ${SPECIES[c.species].name} grew to Lv.${c.level}!`)}
+  });
+}
 function buy(key,price,label){
   if(state.coins<price){toast('Not enough coins. Win battles to earn more.');return}
   state.coins-=price;state[key]++;save();closePanel();toast(`Bought 1 ${label}.`);if(battle)renderBattle();
