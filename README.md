@@ -4,6 +4,8 @@ A static browser game for GitHub Pages, in the same spirit as the Battleship / s
 
 Explore a violet-crystal valley of six labeled habitats — Grasslands, Lake & Wetlands, Desert (dunes and cacti), Icy Mountains (snow peaks), Plains, and Crystal Forest — and meet 36 original wild creatures roaming in the open, each in its own habitat — common, uncommon, and rare species, plus 4 legendaries (Solmane, Lunastag, Terralith, Tempestrix) that appear rarely with a gold ring, and 2 mythicals (Prismira, Chronowisp) waiting at the Mythic Shrine in the northeast crystal cave. Battle with type matchups, catch a team of six, track seen/caught in the Creature Dex, level up and evolve partners, heal at the Heal Center, buy Violet Orbs and Potions, visit six towns (Meadowbrook, Lakeside, Savanna, Dunehaven, Crystal Town, Frostpeak), each with a Heal Center and a gym leader with a 3-creature team and a badge to earn, defeat trainers for coins (180–700 for a first win, 40% on rematches; rare/legendary/mythical wins pay bonuses), watch your coin counter in the HUD, and challenge Academy Leader Vera for the Violet Badge.
 
+Visuals: smooth follow camera, sunlight and drifting cloud shadows, animated lake water, biome weather particles (snow, sand, sparkles, leaves), shaded trees/buildings/creatures, an animated trainer, and battle backdrops with attack lunges.
+
 ## Play
 
 Open `index.html` in a browser, or serve the folder with any static host (for example GitHub Pages from the `main` branch root).
