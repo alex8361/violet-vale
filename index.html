@@ -66,7 +66,7 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">VIOLET VALE<small>BUILD V4 · monster adventure</small></div>
+  <div class="card" id="title">VIOLET VALE<small>BUILD V5 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="btns">
@@ -122,7 +122,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V4';
+const BUILD = 'V5';
 const WORLD = {w:2400,h:1600};
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -193,8 +193,24 @@ const TRAINERS = [
   {id:'mia',name:'Student Mia',x:760,y:520,color:'#ec4899',species:'voltrix',level:7,reward:180,line:'My Voltrix has been practicing all morning!'},
   {id:'leo',name:'Ranger Leo',x:1510,y:980,color:'#0ea5e9',species:'pebblit',level:10,reward:260,line:'The lake path is safer if your team is strong.'},
   {id:'sage',name:'Crystal Sage',x:1990,y:430,color:'#8b5cf6',species:'shadimp',level:13,reward:380,line:'The crystals hum when a brave trainer approaches.'},
-  {id:'leader',name:'Academy Leader Vera',x:1180,y:250,color:'#6d28d9',species:'crystail',level:16,reward:700,badge:true,line:'Show me the bond you built across Violet Vale!'}
+  {id:'leader',name:'Academy Leader Vera',x:1180,y:250,color:'#6d28d9',species:'ferrolet',level:26,reward:1200,badge:true,badgeName:'Violet Badge',team:[['ferrolet',26],['lunamoth',27],['crystail',28]],line:'Six badges brought you here. Show me the bond you built across Violet Vale!'},
+  {id:'gym-meadow',name:'Gym Leader Fern',x:520,y:470,color:'#16a34a',species:'mossprite',level:9,reward:320,badge:true,badgeName:'Leaf Badge',team:[['mossprite',9],['thistlehog',10],['bloomhorn',12]],line:'Meadowbrook Gym! My grass team grows stronger every sunny day.'},
+  {id:'gym-lake',name:'Gym Leader Marina',x:520,y:1410,color:'#0284c7',species:'puddlet',level:12,reward:420,badge:true,badgeName:'Wave Badge',team:[['puddlet',12],['coralisk',13],['tidalune',15]],line:'Lakeside Gym! Ride the wave or get washed away.'},
+  {id:'gym-plains',name:'Gym Leader Dusty',x:1280,y:1370,color:'#ca8a04',species:'voltrix',level:15,reward:520,badge:true,badgeName:'Storm Badge',team:[['voltrix',15],['dunepup',16],['thornback',18]],line:'Savanna Gym! Out here, speed and grit win badges.'},
+  {id:'gym-desert',name:'Gym Leader Sahara',x:2080,y:1310,color:'#ea580c',species:'smokitten',level:18,reward:650,badge:true,badgeName:'Sun Badge',team:[['smokitten',18],['magmollusk',19],['pyrolynx',21]],line:'Dunehaven Gym! The desert sun makes my fire team blaze.'},
+  {id:'gym-crystal',name:'Gym Leader Opal',x:2080,y:850,color:'#9333ea',species:'shadimp',level:21,reward:780,badge:true,badgeName:'Prism Badge',team:[['shadimp',21],['umbraven',22],['crystail',24]],line:'Crystal Gym! Can your team shine brighter than my crystals?'},
+  {id:'gym-frost',name:'Gym Leader Ingrid',x:1850,y:560,color:'#38bdf8',species:'frostkit',level:24,reward:920,badge:true,badgeName:'Frost Badge',team:[['frostkit',24],['zephyrel',25],['glacierm',27]],line:'Frostpeak Gym! Only the warmest bonds survive my blizzard.'}
 ];
+const TOWNS=[
+  {name:'Meadowbrook Town',x:420,y:360,gym:'Meadow Gym'},
+  {name:'Lakeside Town',x:420,y:1320,gym:'Lake Gym'},
+  {name:'Savanna Town',x:1180,y:1280,gym:'Savanna Gym'},
+  {name:'Dunehaven',x:1980,y:1220,gym:'Desert Gym'},
+  {name:'Crystal Town',x:1980,y:760,gym:'Crystal Gym'},
+  {name:'Frostpeak Town',x:1750,y:470,gym:'Frost Gym'}
+];
+const HEAL_CENTERS=[{name:'Academy Heal Center',x:925,y:900},...TOWNS.map(t=>({name:t.name+' Heal Center',x:t.x-95,y:t.y+105}))];
+function nearestHeal(){let best=HEAL_CENTERS[0],bd=1e9;for(const h of HEAL_CENTERS){const d=Math.hypot(state.x-h.x,state.y-h.y);if(d<bd){bd=d;best=h}}return{...best,dist:bd}}
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 let W=0,H=0,DPR=1;
@@ -236,9 +252,10 @@ function objective(){
   let text='Explore the valley. Walk into a wild creature to battle and catch it.';
   if(!state.started) text='Choose your first partner.';
   else if(state.team.length<3) text=`Catch ${3-state.team.length} more creature${state.team.length===2?'':'s'} in the meadow, lake, or forest.`;
-  else if(!state.defeated.mia) text='Battle Student Mia west of the academy.';
-  else if(!state.badges) text='Train up, then challenge Academy Leader Vera at the north arena.';
-  else text='You earned the Violet Badge. Hunt the 4 legendaries in the wild and visit the Mythic Shrine in the crystal cave (northeast)!';
+  else if(!state.defeated.mia) text='Battle Student Mia west of the academy, then visit Meadowbrook Town (northwest) for your first gym badge.';
+  else if((state.badges||0)<6) text=`Earn gym badges in every town (${state.badges||0}/6): Meadowbrook, Lakeside, Savanna, Dunehaven, Crystal, Frostpeak. Heal free at each town Heal Center.`;
+  else if(!state.defeated.leader) text='Six badges! Challenge Academy Leader Vera at the north arena (Lv.26-28 team).';
+  else text='Champion! Hunt the 4 legendaries in their habitats and the 2 mythicals at the Mythic Shrine in the northeast.';
   $('objectiveText').textContent=text;
 }
 
@@ -276,7 +293,13 @@ const cacti=[];for(let i=0;i<42;i++){cacti.push({x:1500+seeded(i+4100)*820,y:920
 const buildings=[
   {x:1010,y:520,w:340,h:150,name:'Violet Academy',roof:'#6d28d9'},
   {x:830,y:760,w:190,h:110,name:'Heal Center',roof:'#db2777'},
-  {x:1360,y:760,w:190,h:110,name:'Vale Shop',roof:'#2563eb'}
+  {x:1360,y:760,w:190,h:110,name:'Vale Shop',roof:'#2563eb'},
+  ...TOWNS.flatMap(t=>[
+    {x:t.x-190,y:t.y-40,w:190,h:110,name:'Heal Center',roof:'#db2777'},
+    {x:t.x+30,y:t.y-40,w:190,h:110,name:t.gym,roof:'#6d28d9'},
+    {x:t.x-150,y:t.y+130,w:120,h:80,name:'',roof:'#b45309'},
+    {x:t.x+60,y:t.y+130,w:120,h:80,name:'',roof:'#0f766e'}
+  ])
 ];
 function blocked(x,y){
   if(x<35||y<35||x>WORLD.w-35||y>WORLD.h-35)return true;
@@ -408,6 +431,9 @@ function draw(){
   for(const dx of[-52,52]){ctx.fillStyle='#c084fc';ctx.beginPath();ctx.moveTo(2050+dx,205);ctx.lineTo(2050+dx+20,300);ctx.lineTo(2050+dx-20,300);ctx.closePath();ctx.fill()}
   ctx.fillStyle='#e9d5ff';ctx.beginPath();ctx.moveTo(2050,185);ctx.lineTo(2082,285);ctx.lineTo(2018,285);ctx.closePath();ctx.fill();
   ctx.fillStyle='#6d28d9';ctx.font='900 19px system-ui';ctx.textAlign='center';ctx.fillText('✦ MYTHIC SHRINE ✦',2050,168);
+  // town signs
+  ctx.font='900 24px system-ui';ctx.textAlign='center';
+  for(const t of TOWNS){ctx.fillStyle='rgba(255,255,255,.65)';const w=ctx.measureText(t.name).width+30;ctx.beginPath();ctx.roundRect(t.x-w/2,t.y-118,w,40,20);ctx.fill();ctx.fillStyle='#31235c';ctx.fillText(t.name,t.x,t.y-90)}
   // trainers
   for(const tr of TRAINERS){
     ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(tr.x,tr.y+28,22,7,0,0,7);ctx.fill();
@@ -435,7 +461,8 @@ function draw(){
   if(W>720){ctx.fillStyle='rgba(23,16,43,.72)';ctx.beginPath();ctx.roundRect(mx,my,mw,mh,14);ctx.fill();ctx.fillStyle='#77b255';ctx.fillRect(mx+8,my+8,mw-16,mh-16);
     ctx.fillStyle='#dbeafe';ctx.fillRect(mx+mw*.62,my+8,mw*.38-8,mh*.42);
     ctx.fillStyle='#ecd29a';ctx.fillRect(mx+mw*.60,my+mh*.55,mw*.40-8,mh*.45-8);
-    ctx.fillStyle='#8b7bb8';ctx.fillRect(mx+mw*.62,my+mh*.40,mw*.38-8,mh*.16);ctx.fillStyle='#38bdf8';ctx.beginPath();ctx.ellipse(mx+32,my+68,24,14,0,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(mx+8+state.x/WORLD.w*(mw-16),my+8+state.y/WORLD.h*(mh-16),5,0,7);ctx.fill()}
+    ctx.fillStyle='#8b7bb8';ctx.fillRect(mx+mw*.62,my+mh*.40,mw*.38-8,mh*.16);ctx.fillStyle='#38bdf8';ctx.beginPath();ctx.ellipse(mx+32,my+68,24,14,0,0,7);ctx.fill();ctx.fillStyle='#ec4899';for(const t of TOWNS){ctx.beginPath();ctx.arc(mx+8+t.x/WORLD.w*(mw-16),my+8+t.y/WORLD.h*(mh-16),3.4,0,7);ctx.fill()}
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(mx+8+state.x/WORLD.w*(mw-16),my+8+state.y/WORLD.h*(mh-16),5,0,7);ctx.fill()}
 }
 function update(dt){
   if(!state.started||battle||document.querySelector('.modal.open'))return;
@@ -450,7 +477,7 @@ function update(dt){
     if(!blocked(nx,ny)&&nx>w.zone.x[0]&&nx<w.zone.x[1]&&ny>w.zone.y[0]&&ny<w.zone.y[1]){w.x=nx;w.y=ny}else{w.vx*=-1;w.vy*=-1}
     if(dist(state,w)<48)startBattle(makeCreature(w.species,w.level),{wild:w,canCatch:true});
   }
-  $('healBtn').disabled = Math.hypot(state.x-925,state.y-900)>150;
+  $('healBtn').disabled = nearestHeal().dist>170;
 }
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);draw();requestAnimationFrame(loop)}
 
@@ -478,7 +505,7 @@ function startBattle(enemy,opts={}){
   const player=activeCreature();
   if(!player){toast('Your whole team fainted. Head to the Heal Center!');return}
   state.active=state.team.indexOf(player);markDex(enemy.species,false);
-  battle={enemy,player,wild:opts.wild||null,trainer:opts.trainer||null,canCatch:!!opts.canCatch,busy:false};
+  battle={enemy,player,wild:opts.wild||null,trainer:opts.trainer||null,trainerQueue:opts.trainerQueue||[],canCatch:!!opts.canCatch,busy:false};
   $('battle').classList.add('open');
   const rar=rarityOf(enemy.species);
   renderBattle(opts.trainer?`${opts.trainer.name}: “${opts.trainer.line}”`:rar==='legendary'?`★ A LEGENDARY ${SPECIES[enemy.species].name} appeared! Weaken it carefully — it is very hard to catch!`:rar==='mythical'?`✦ A MYTHICAL ${SPECIES[enemy.species].name} appeared at the shrine!`:rar==='rare'?`★ A rare ${SPECIES[enemy.species].name} appeared!`:`A wild ${SPECIES[enemy.species].name} appeared!`);
@@ -516,8 +543,8 @@ async function handlePlayerFaint(){
   if(next){state.active=state.team.indexOf(next);battle.player=next;renderBattle(`Go, ${SPECIES[next.species].name}!`);await wait(650)}
   else{
     const lost=Math.min(100,state.coins);state.coins-=lost;
-    state.x=925;state.y=930;state.team.forEach(c=>c.hp=c.maxHp);
-    endBattle(`Your team fainted and hurried to the Heal Center. Lost ${lost} coins, but everyone is healed.`);
+    const hc=nearestHeal();state.x=hc.x;state.y=hc.y+40;state.team.forEach(c=>c.hp=c.maxHp);
+    endBattle(`Your team fainted and hurried to ${hc.name}. Lost ${lost} coins, but everyone is healed.`);
   }
 }
 async function gainXP(amount){
@@ -532,10 +559,16 @@ async function winBattle(){
   const enemy=battle.enemy;
   renderBattle(`${SPECIES[enemy.species].name} fainted!`);await wait(800);
   await gainXP(18+enemy.level*7);
+  if(battle.trainer&&battle.trainerQueue&&battle.trainerQueue.length){
+    const next=battle.trainerQueue.shift();
+    battle.enemy=makeCreature(next[0],next[1]);markDex(next[0],false);battle.busy=false;
+    renderBattle(`${battle.trainer.name} sent out ${SPECIES[next[0]].name} Lv.${next[1]}! (${battle.trainerQueue.length+1} left)`);
+    return;
+  }
   if(battle.trainer){
     const tr=battle.trainer;const first=!state.defeated[tr.id];
-    if(first){state.defeated[tr.id]=true;state.coins+=tr.reward;if(tr.badge)state.badges=1;
-      endBattle(tr.badge?`🪙 +${tr.reward} coins! You defeated Vera and earned the Violet Badge!`:`🪙 +${tr.reward} coins! You defeated ${tr.name}!`);}
+    if(first){state.defeated[tr.id]=true;state.coins+=tr.reward;if(tr.badge)state.badges=(state.badges||0)+1;
+      endBattle(tr.badge?`🪙 +${tr.reward} coins! You defeated ${tr.name} and earned the ${tr.badgeName||'Badge'}! (${state.badges} badge${state.badges===1?'':'s'})`:`🪙 +${tr.reward} coins! You defeated ${tr.name}!`);}
     else{const rematch=Math.floor(tr.reward*0.4);state.coins+=rematch;endBattle(`🪙 +${rematch} coins! You defeated ${tr.name} again.`)}
   }else{
     const rarBonus=rarityOf(enemy.species)==='legendary'?500:rarityOf(enemy.species)==='mythical'?800:rarityOf(enemy.species)==='rare'?80:0;const coins=12+enemy.level*3+rarBonus;state.coins+=coins;endBattle(`🪙 +${coins} coins! Victory over the wild ${SPECIES[enemy.species].name}!`);
@@ -613,7 +646,7 @@ function buy(key,price,label){
   if(state.coins<price){toast('Not enough coins. Win battles to earn more.');return}
   state.coins-=price;state[key]++;save();closePanel();toast(`Bought 1 ${label}.`);if(battle)renderBattle();
 }
-$('healBtn').onclick=()=>{state.team.forEach(c=>c.hp=c.maxHp);save();toast('Your whole team is fully healed!')};
+$('healBtn').onclick=()=>{state.team.forEach(c=>c.hp=c.maxHp);save();toast(`Your whole team is fully healed at ${nearestHeal().name}!`)};
 $('interactBtn').onclick=()=>{
   if(battle)return;
   if(Math.hypot(state.x-2050,state.y-320)<150){
@@ -622,8 +655,8 @@ $('interactBtn').onclick=()=>{
     startBattle(makeCreature(mythic,24),{canCatch:true});return;
   }
   const tr=TRAINERS.find(t=>dist(state,t)<95);
-  if(tr){startBattle(makeCreature(tr.species,tr.level),{trainer:tr,canCatch:false});return}
-  if(Math.hypot(state.x-925,state.y-900)<150){$('healBtn').click();return}
+  if(tr){const team=tr.team||[[tr.species,tr.level]];startBattle(makeCreature(team[0][0],team[0][1]),{trainer:tr,trainerQueue:team.slice(1),canCatch:false});return}
+  if(nearestHeal().dist<170){$('healBtn').click();return}
   toast('Walk into a wild creature to battle, or stand near a trainer and tap Talk / Battle.');
 };
 
