@@ -46,6 +46,8 @@ Battles cover the whole screen, sky-and-grass battlefield with big creatures.
 
 Bump a trainer and they ask if you want to battle; bump a wild creature and battle starts at once. Catch with Violet/Great/Ultra Balls (chance shown on the button); the 100% Master Ball is very rare, given only when you finish the game.
 
+Battle scene: your creature big front-left, enemy across an arena circle, background matches where you met it (desert, snow, lake, crystal, town, Area Zero).
+
 ## Play
 
 Open `index.html` in a browser, or serve the folder with any static host (for example GitHub Pages from the `main` branch root).

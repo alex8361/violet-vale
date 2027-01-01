@@ -35,8 +35,18 @@
   .type{display:inline-block;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.16);font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.06em}
   #battle{position:fixed;inset:0;z-index:15;display:none;background:linear-gradient(180deg,#38bdf8 0%,#7dd3fc 34%,#bae6fd 52%,#86efac 53%,#4ade80 78%,#22c55e 100%);padding:14px;box-sizing:border-box;border-radius:0;border:none}
   #battle.open{display:flex;flex-direction:column}
-  .battleGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1;min-height:0}
-  .fighter{background:linear-gradient(180deg,#7dd3fc 0%,#bae6fd 42%,#86efac 43%,#4ade80 100%);border-radius:18px;padding:12px;text-align:center;position:relative;overflow:hidden;color:#172554;box-shadow:inset 0 -28px 42px rgba(21,101,52,.35),inset 0 18px 30px rgba(255,255,255,.35)}
+  .battleGrid{position:relative;flex:1;min-height:0;overflow:hidden;border-radius:18px}
+  #battleBg{position:absolute;inset:0;overflow:hidden}
+  #battleBg .scenery{position:absolute;left:0;right:0;top:16%;text-align:center;font-size:min(11vw,92px);letter-spacing:2vw;opacity:.95;text-shadow:0 10px 18px rgba(0,0,0,.25)}
+  #battleBg .crowd{position:absolute;left:0;right:0;top:34%;text-align:center;font-size:min(5vw,40px);letter-spacing:3vw}
+  #battleBg .arena{position:absolute;left:50%;bottom:4%;width:min(92%,980px);aspect-ratio:2.6/1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse at center,#31537f 0 17%,#e8e2d4 18% 34%,#c94f4f 35% 58%,#2f6f6a 59% 100%);border:6px solid #facc15;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+  #battleBg .place{position:absolute;left:14px;top:10px;background:rgba(10,6,24,.72);color:#fff;font-weight:900;padding:7px 12px;border-radius:999px;z-index:3}
+  .fighter{background:transparent;padding:6px;text-align:center;position:absolute;color:#172554;z-index:2;display:flex;flex-direction:column;align-items:center}
+  #enemyCard{right:1%;top:2%;width:44%}
+  #playerCard{left:0;bottom:0;width:50%}
+  .fighter .info{background:rgba(10,6,24,.78);color:#fff;border-radius:14px;padding:8px 14px;min-width:min(320px,86%);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+  #enemyCard .info{align-self:flex-end;text-align:left}
+  #playerCard .info{align-self:flex-start;text-align:left;order:2}
   .fighter::after{content:'';position:absolute;left:18%;right:18%;bottom:74px;height:34px;background:radial-gradient(ellipse,rgba(0,0,0,.32),transparent 68%);border-radius:50%}
   .fighter .art svg{filter:drop-shadow(0 14px 10px rgba(0,0,0,.35));animation:bob 1.6s ease-in-out infinite;position:relative;z-index:1}
   @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
@@ -44,7 +54,9 @@
   .fighter.shakehead .art svg{animation:shakehead .55s ease-in-out 2}
   @keyframes shakehead{0%,100%{transform:rotate(0)}20%{transform:rotate(-9deg) translateX(-7px)}45%{transform:rotate(9deg) translateX(7px)}70%{transform:rotate(-7deg) translateX(-5px)}}
   @keyframes hitflash{0%{filter:brightness(2.2)}100%{filter:brightness(1)}}
-  .fighter .art{height:min(42vh,380px);display:flex;align-items:center;justify-content:center}
+  .fighter .art{display:flex;align-items:flex-end;justify-content:center}
+  #playerCard .art{height:min(46vh,430px)}
+  #enemyCard .art{height:min(27vh,260px)}
   .fighter .art svg{height:100%;width:auto;max-width:92%}
   .hpbar{height:12px;background:rgba(0,0,0,.45);border-radius:999px;overflow:hidden;margin:8px 0 4px}
   .hpfill{height:100%;background:linear-gradient(90deg,#22c55e,#a3e635);border-radius:999px;transition:width .45s}
@@ -62,7 +74,7 @@
     #objective{display:none}
     .starters,.teamGrid{grid-template-columns:1fr}
     .battleGrid{grid-template-columns:1fr 1fr;gap:8px}
-    .fighter .art{height:min(30vh,240px)}
+    #playerCard .art{height:min(34vh,300px)} #enemyCard .art{height:min(22vh,200px)}
     .moves{grid-template-columns:1fr 1fr}
     #dpad{grid-template-columns:46px 46px 46px;grid-template-rows:46px 46px 46px}
     #battle{inset:0;padding:8px}
@@ -74,7 +86,7 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">VIOLET VALE<small>BUILD V34 · monster adventure</small></div>
+  <div class="card" id="title">VIOLET VALE<small>BUILD V35 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="card" id="trainPill" title="Your training level: creatures above it will disobey">🎓 Training Lv.<b id="trainCount">10</b></div>
@@ -159,6 +171,7 @@
 
 <section id="battle" class="card" aria-live="polite">
   <div class="battleGrid">
+    <div id="battleBg"></div>
     <div class="fighter" id="enemyCard"></div>
     <div class="fighter" id="playerCard"></div>
   </div>
@@ -174,7 +187,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V34';
+const BUILD = 'V35';
 const WORLD = {w:28800,h:19200}; // huge map: each section is about 10,000 steps across
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -1644,7 +1657,7 @@ function canFight(c){return c.hp>0&&(state.story.battleMode||!state.ride||c.spec
 function activeCreature(){return state.team[state.active]&&canFight(state.team[state.active])?state.team[state.active]:state.team.find(canFight)}
 function fighterHTML(c,label){
   const s=SPECIES[c.species];const pct=clamp(c.hp/c.maxHp*100,0,100);
-  return `<div class="type">${label} · ${s.type}</div><div class="art" style="${c.shiny?'filter:hue-rotate(140deg) saturate(1.5)':''}">${creatureSVG(c.species,168)}</div><b>${c.shiny?'✨ Shiny ':''}${s.name}</b> Lv.${c.level}<div class="hpbar"><div class="hpfill ${pct<30?'low':''}" style="width:${pct}%"></div></div><small>HP ${Math.ceil(c.hp)} / ${c.maxHp}</small>`;
+  return `<div class="info"><div class="type">${label} · ${s.type}</div><br><b style="font-size:20px">${c.shiny?'✨ Shiny ':''}${s.name}</b> Lv.${c.level}<div class="hpbar"><div class="hpfill ${pct<30?'low':''}" style="width:${pct}%;${pct<55&&pct>=30?'background:linear-gradient(90deg,#f59e0b,#facc15)':''}"></div></div><small>HP ${Math.ceil(c.hp)} / ${c.maxHp}</small></div><div class="art" style="${c.shiny?'filter:hue-rotate(140deg) saturate(1.5)':''}">${creatureSVG(c.species,168)}</div>`;
 }
 function catchChance(type,e){
   if(type==='masterBall')return 1; // Master Ball: 100% catch
@@ -1671,13 +1684,27 @@ function renderBattle(log){
   $('switchBtn').disabled=battle.busy||state.team.filter(c=>c.hp>0).length<2;
   $('runBtn').disabled=battle.busy||!!battle.trainer;
 }
+function setBattleScene(opts={}){
+  const x=state.x,y=state.y;
+  let place='🌿 Grasslands',sky='#7dd3fc',ground='#4ade80',scenery='🌳 🌲 🌳 🌲 🌳';
+  if(Math.hypot(x-14400,y-6900)<1800){place='🕳️ Area Zero';sky='#312e81';ground='#4c1d95';scenery='🔮 ✨ 🔮 ✨ 🔮'}
+  else if(x>18000&&y<8400){place='🏔️ Icy Mountains';sky='#bae6fd';ground='#e0f2fe';scenery='🏔️ 🌲 ❄️ 🌲 🏔️'}
+  else if(x>17280&&y>10320){place='🏜️ Desert';sky='#fde68a';ground='#ecd29a';scenery='🌵 🏜️ 🌵 ☀️ 🌵'}
+  else if(x>18000&&y>=7200&&y<11280){place='🔮 Crystal Forest';sky='#c4b5fd';ground='#8b7bb8';scenery='🔮 🌲 🔮 🌲 🔮'}
+  else if(x<12240&&y>9960){place='💧 Lake & Wetlands';sky='#7dd3fc';ground='#5da85f';scenery='🌳 🌊 🌳 🌊 🌳'}
+  else if(x>=9840&&x<18960&&y>11760){place='🌾 Plains';sky='#93c5fd';ground='#b7c25e';scenery='🌾 🌳 🌾 🌳 🌾'}
+  const nearTown=TOWNS.find(t=>Math.hypot(x-t.x,y-t.y)<1500);
+  if(nearTown){place='🏘️ '+nearTown.name;scenery='🏠 🌳 🏥 🌳 🏠'}
+  $('battle').style.background=`linear-gradient(180deg,${sky} 0%,#e0f2fe 38%,${ground} 39%,${ground} 100%)`;
+  $('battleBg').innerHTML=`<div class="place">📍 ${place}</div><div class="scenery">${scenery}</div>${opts.trainer?'<div class="crowd">🧑 🙌 🧑 🙌 🧑</div>':''}<div class="arena"></div>`;
+}
 function startBattle(enemy,opts={}){
   const player=activeCreature();
   if(!player){toast('Your whole team fainted. Head to the Heal Center!');return}
   state.active=state.team.indexOf(player);markDex(enemy.species,false);
   state.riding=false;updateRideBtn();
   battle={enemy,player,wild:opts.wild||null,trainer:opts.trainer||null,trainerQueue:opts.trainerQueue||[],canCatch:!!opts.canCatch,busy:false,titan:opts.titan||null,finalRide:!!opts.finalRide,raid:opts.raid||null,starBase:opts.starBase||null,penny:!!opts.penny,psygen:!!opts.psygen};
-  $('battle').classList.add('open');
+  $('battle').classList.add('open');setBattleScene(opts);
   const rar=rarityOf(enemy.species);
   renderBattle(opts.trainer?`${opts.trainer.name}: “${opts.trainer.line}”`:rar==='legendary'?`★ A LEGENDARY ${SPECIES[enemy.species].name} appeared! Weaken it carefully — it is very hard to catch!`:rar==='mythical'?`✦ A MYTHICAL ${SPECIES[enemy.species].name} appeared at the shrine!`:enemy.shiny?`✨ A SHINY ${SPECIES[enemy.species].name} appeared! (${state.shinyCharm?'1 in 300 with your Shiny Charm':'1 in 400'}!) Catch it!`:rar==='rare'?`★ A rare ${SPECIES[enemy.species].name} appeared!`:`A wild ${SPECIES[enemy.species].name} appeared!`);
 }
