@@ -73,7 +73,7 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">VIOLET VALE<small>BUILD V24 · monster adventure</small></div>
+  <div class="card" id="title">VIOLET VALE<small>BUILD V25 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="card" id="trainPill" title="Your training level: creatures above it will disobey">🎓 Training Lv.<b id="trainCount">10</b></div>
@@ -160,7 +160,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V24';
+const BUILD = 'V25';
 const WORLD = {w:4800,h:3200};
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -379,7 +379,10 @@ Object.assign(SPECIES,{
  terradon:{name:'Terradon',type:'ground',color:'#dc2626',color2:'#78716c',shape:'dragon',rarity:'legendary',hp:140,atk:140,def:128,spd:76,moves:['Earth Shake','Solar Flare','Crystal Slam','Mud Slap'],catch:5,desc:'AREA ZERO ONLY. A red armored titan with white spikes that raises the land.'},
  eternadrake:{name:'Eternadrake',type:'ghost',color:'#1e1b4b',color2:'#ef4444',shape:'dragon',rarity:'legendary',hp:132,atk:144,def:96,spd:124,moves:['Shadow Nip','Prism Beam','Moon Pulse','Sky Dive'],catch:4,desc:'AREA ZERO ONLY. A skeletal red-and-black dragon of endless night.'}
 });
-Object.assign(HABITAT,{psygen:'Area Zero (final boss)',chronodrake:'Area Zero only',crystalstag:'Area Zero only',ironserpent:'Area Zero only',voidmoth:'Area Zero only',originova:'Area Zero only',abyssorca:'Area Zero only',terradon:'Area Zero only',eternadrake:'Area Zero only'});
+Object.assign(HABITAT,{psygen:'Area Zero (final boss)',chronodrake:'Area Zero only',crystalstag:'Area Zero only',ironserpent:'Area Zero only',voidmoth:'Area Zero only',originova:'Area Zero only',abyssorca:'Area Zero only',terradon:'Area Zero only',eternadrake:'Area Zero only',ozonova:'Area Zero only'});
+Object.assign(SPECIES,{
+ ozonova:{name:'Ozonova',type:'flying',color:'#16a34a',color2:'#facc15',shape:'serpent',rarity:'legendary',hp:128,atk:142,def:100,spd:136,moves:['Sky Dive','Gust','Prism Beam','Quick Jab'],catch:4,desc:'AREA ZERO ONLY. A green sky serpent with yellow rings that circles above the crater, calming storms.'}
+});
 
 // ---- Valley expansion: generated species bring the Dex to exactly 400 ----
 const GEN_TYPES=[
@@ -1013,7 +1016,7 @@ function spawnWilds(){
   }
   maybeOutbreak(zones);
   if(state.story&&state.story.areaZero){
-    const pool=['chronodrake','crystalstag','ironserpent','voidmoth','originova','abyssorca','terradon','eternadrake'];
+    const pool=['chronodrake','crystalstag','ironserpent','voidmoth','originova','abyssorca','terradon','eternadrake','ozonova'];
     for(let i=0;i<14;i++){
       const a=rand(0,6.28),r=rand(120,560);
       wilds.push({x:2400+Math.cos(a)*r,y:1150+Math.sin(a)*r*.7,vx:rand(-12,12),vy:rand(-12,12),species:choice(pool),level:Math.floor(rand(45,61)),phase:rand(0,6.28),zone:{name:'Area Zero'},shiny:Math.random()<1/226});
