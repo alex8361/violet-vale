@@ -86,7 +86,7 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">VIOLET VALE<small>BUILD V38 · monster adventure</small></div>
+  <div class="card" id="title">VIOLET VALE<small>BUILD V39 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="card" id="trainPill" title="Your training level: creatures above it will disobey">🎓 Training Lv.<b id="trainCount">10</b></div>
@@ -193,7 +193,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V38';
+const BUILD = 'V39';
 const WORLD = {w:28800,h:19200}; // huge map: each section is about 10,000 steps across
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -211,6 +211,77 @@ const MOVES = {
   'Prism Beam':{type:'ghost',power:100,acc:90}, 'Time Ripple':{type:'ghost',power:90,acc:95},
   'Petal Kiss':{type:'fairy',power:55,acc:100}, 'Ribbon Beam':{type:'fairy',power:78,acc:92}
 };
+// Move discs inspired by the user's TM screenshots (original names, same type/power/accuracy ideas)
+Object.assign(MOVES,{
+  'Takedown Rush':{type:'normal',power:90,acc:85},'Charm Wink':{type:'fairy',power:30,acc:100},
+  'Crocodile Tears':{type:'ghost',power:30,acc:100},'Swift Steps':{type:'fairy',power:30,acc:100},
+  'Mud Slap':{type:'ground',power:20,acc:100},'Scary Glare':{type:'normal',power:30,acc:100},
+  'Guard Bubble':{type:'normal',power:25,acc:100},'Flame Fang':{type:'fire',power:65,acc:95},
+  'Thunder Fang':{type:'electric',power:65,acc:95},'Frost Fang':{type:'ice',power:65,acc:95},
+  'Water Pulse':{type:'water',power:60,acc:100},'Low Sweep Kick':{type:'normal',power:65,acc:100},
+  'Acid Spray':{type:'grass',power:40,acc:100},'Sky Acrobatics':{type:'flying',power:55,acc:100},
+  'Psybeam':{type:'fairy',power:65,acc:100},'Confuse Ray':{type:'ghost',power:35,acc:100},
+  'Sneaky Thief':{type:'ghost',power:60,acc:100},'Disarming Voice':{type:'fairy',power:40,acc:100},
+  'Trailblaze':{type:'grass',power:50,acc:100},'Chilling Water':{type:'water',power:50,acc:100},
+  'Charge Beam':{type:'electric',power:50,acc:90},'Fire Spin':{type:'fire',power:35,acc:85},
+  'Facade Strike':{type:'normal',power:70,acc:100},'Venom Tail':{type:'grass',power:50,acc:100},
+  'Aerial Ace':{type:'flying',power:60,acc:100},'Bulldoze':{type:'ground',power:60,acc:100},
+  'Hex Curse':{type:'ghost',power:65,acc:100},'Metal Claw':{type:'rock',power:50,acc:95},
+  'Swift Stars':{type:'normal',power:60,acc:100},'Magical Leaf':{type:'grass',power:60,acc:100},
+  'Icy Wind':{type:'ice',power:55,acc:95},'Mud Shot':{type:'ground',power:55,acc:95},
+  'Rock Tomb':{type:'rock',power:60,acc:95},'Draining Kiss':{type:'fairy',power:50,acc:100},
+  'Flame Charge':{type:'fire',power:50,acc:100},'Air Cutter':{type:'flying',power:60,acc:95},
+  'Night Shade':{type:'ghost',power:55,acc:100},'Dragon Tail':{type:'flying',power:60,acc:90},
+  'Venoshock':{type:'grass',power:65,acc:100},'Avalanche':{type:'ice',power:60,acc:100},
+  'Volt Switch':{type:'electric',power:70,acc:100},'Sunny Day':{type:'fire',power:35,acc:100},
+  'Rain Dance':{type:'water',power:35,acc:100},'Sandstorm':{type:'rock',power:35,acc:100},
+  'Snowscape':{type:'ice',power:35,acc:100},'Smart Strike':{type:'rock',power:70,acc:100},
+  'Psyshock':{type:'fairy',power:80,acc:100},'Tunnel Dig':{type:'ground',power:80,acc:100},
+  'Bullet Seeds':{type:'grass',power:25,acc:100},'False Swipe':{type:'normal',power:40,acc:100},
+  'Brick Break':{type:'normal',power:75,acc:100},'Zen Headbutt':{type:'fairy',power:80,acc:90},
+  'Boomerang Turn':{type:'grass',power:70,acc:100},'Shadow Claw':{type:'ghost',power:70,acc:100},
+  'Foul Play':{type:'ghost',power:95,acc:100},'Psychic Fangs':{type:'fairy',power:85,acc:100},
+  'Bulk Up':{type:'normal',power:35,acc:100},'Air Slash':{type:'flying',power:75,acc:95},
+  'Body Slam':{type:'normal',power:85,acc:100},'Fire Punch':{type:'fire',power:75,acc:100},
+  'Thunder Punch':{type:'electric',power:75,acc:100},'Ice Punch':{type:'ice',power:75,acc:100},
+  'Sleep Talk':{type:'normal',power:35,acc:100},'Seed Bomb':{type:'grass',power:80,acc:100},
+  'Electro Ball':{type:'electric',power:65,acc:100},'Drain Punch':{type:'normal',power:75,acc:100},
+  'Reflect Wall':{type:'fairy',power:35,acc:100},'Light Screen':{type:'fairy',power:35,acc:100},
+  'Rock Blast':{type:'rock',power:25,acc:90},'Waterfall Crash':{type:'water',power:80,acc:100},
+  'Ground Spikes':{type:'ground',power:35,acc:100},'Toxic Spikes':{type:'grass',power:35,acc:100},
+  'Flash Cannon':{type:'rock',power:80,acc:100},'Dark Pulse':{type:'ghost',power:80,acc:100},
+  'Leech Life':{type:'grass',power:80,acc:100},'Eerie Impulse':{type:'electric',power:35,acc:100},
+  'Sky Dive':{type:'flying',power:90,acc:95},'Iron Headbutt':{type:'rock',power:80,acc:100},
+  'Dragon Dance':{type:'flying',power:35,acc:100},'Power Gem':{type:'rock',power:80,acc:100},
+  'Gunk Shot':{type:'grass',power:120,acc:80},'Decoy Doll':{type:'normal',power:35,acc:100},
+  'Iron Defense':{type:'rock',power:35,acc:100},'X-Scissor':{type:'grass',power:80,acc:100},
+  'Drill Run':{type:'ground',power:80,acc:95},'Will-o-Wisp':{type:'fire',power:35,acc:85},
+  'Crunch Bite':{type:'ghost',power:80,acc:100},'Liquidation':{type:'water',power:85,acc:100},
+  'Giga Drain':{type:'grass',power:75,acc:100},'Aura Sphere':{type:'fairy',power:80,acc:100},
+  'Tailwind Gust':{type:'flying',power:35,acc:100},
+  'Shadow Ball':{type:'ghost',power:80,acc:100},'Dragon Pulse':{type:'flying',power:85,acc:100},
+  'Stealth Rocks':{type:'rock',power:35,acc:100},'Hyper Voice':{type:'normal',power:90,acc:100},
+  'Heat Wave':{type:'fire',power:95,acc:90},'Energy Ball':{type:'grass',power:90,acc:100},
+  'Mind Blast':{type:'fairy',power:90,acc:100},'Heavy Slam':{type:'rock',power:80,acc:100},
+  'Encore Clap':{type:'normal',power:35,acc:100},'Surf Wave':{type:'water',power:90,acc:100},
+  'Ice Spinner':{type:'ice',power:80,acc:100},'Flamethrower':{type:'fire',power:90,acc:100},
+  'Thunderbolt':{type:'electric',power:90,acc:100},'Play Rough':{type:'fairy',power:90,acc:90},
+  'Calm Mind':{type:'fairy',power:35,acc:100},'Pollen Puff':{type:'grass',power:90,acc:100},
+  'Earth Power':{type:'ground',power:90,acc:100},'Ice Beam':{type:'ice',power:90,acc:100},
+  'Electric Terrain':{type:'electric',power:35,acc:100},'Grassy Terrain':{type:'grass',power:35,acc:100},
+  'Misty Terrain':{type:'fairy',power:35,acc:100},'Fire Blast':{type:'fire',power:110,acc:85},
+  'Hydro Pump':{type:'water',power:110,acc:80},'Blizzard':{type:'ice',power:110,acc:70},
+  'Fire Pledge':{type:'fire',power:80,acc:100},'Water Pledge':{type:'water',power:80,acc:100},
+  'Grass Pledge':{type:'grass',power:80,acc:100},'Wild Charge':{type:'electric',power:90,acc:100},
+  'Sludge Bomb':{type:'grass',power:90,acc:100},'Earthquake':{type:'ground',power:100,acc:100},
+  'Stone Edge':{type:'rock',power:100,acc:80},'Phantom Force':{type:'ghost',power:90,acc:100},
+  'Giga Impact':{type:'normal',power:150,acc:90},'Blast Burn':{type:'fire',power:150,acc:90},
+  'Hydro Cannon':{type:'water',power:150,acc:90},'Frenzy Plant':{type:'grass',power:150,acc:90},
+  'Dragon Outrage':{type:'flying',power:120,acc:100},'Overheat':{type:'fire',power:130,acc:90},
+  'Focus Blast':{type:'fairy',power:120,acc:70},'Leaf Storm':{type:'grass',power:130,acc:90},
+  'Hurricane':{type:'flying',power:110,acc:70},'Trick Room':{type:'fairy',power:35,acc:100},
+  'Bug Buzz':{type:'grass',power:90,acc:100},'Hyper Beam':{type:'normal',power:150,acc:90}
+});
 const SPECIES = {
   cindercub:{name:'Cindercub',type:'fire',color:'#f97316',color2:'#fde68a',shape:'fox',hp:52,atk:58,def:45,spd:62,moves:['Tackle','Ember','Quick Jab','Flame Rush'],catch:45,desc:'A warm cub whose tail sparks when it is excited.'},
   pyrolynx:{name:'Pyrolynx',type:'fire',color:'#dc2626',color2:'#fb923c',shape:'fox',hp:72,atk:82,def:60,spd:88,moves:['Quick Jab','Ember','Flame Rush','Shadow Nip'],catch:20,desc:'It races through crystal grass leaving a ribbon of embers.'},
@@ -1279,12 +1350,14 @@ function collectObjects(){
   for(const t of TOWNS)objs.push({kind:'town',x:t.x,y:t.y-150,name:t.name});
   for(const tr of TRAINERS)objs.push({kind:'trainer',x:tr.x,y:tr.y,tr});
   for(const w of wilds)objs.push({kind:'wild',x:w.x,y:w.y,w});
+  for(const d of GROUND_DISCS)if(!(state.collectedDiscs||[]).includes(d.id))objs.push({kind:'disc',x:d.x,y:d.y,d});
   objs.push({kind:'shrine',x:24600,y:3840});
   objs.push({kind:'aven',x:15120,y:9960});objs.push({kind:'nemo',x:13320,y:9960});objs.push({kind:'penny',x:14220,y:9960});for(const h of HEAL_CENTERS)objs.push({kind:'nurse',x:h.x+70,y:h.y+40});for(const b of STAR_BASES)if(!state.story.star[b.id])objs.push({kind:'starbase',x:b.x,y:b.y,base:b});objs.push({kind:'areazero',x:14400,y:6900});
   for(const t of TITANS)if(!state.story.herbas[t.id])objs.push({kind:'titan',x:t.x,y:t.y,species:t.species,name:t.name});
   return objs;
 }
 function drawObjectSide(o,sx,gy,sc){
+  if(o.kind==='disc'){const bob=Math.sin(performance.now()/300+o.d.id)*5*sc;ctx.font=`${Math.max(16,30*sc)}px system-ui`;ctx.textAlign='center';ctx.fillText('💿',sx,gy-14*sc+bob);ctx.font=`900 ${Math.max(11,14*sc)}px system-ui`;ctx.fillStyle='#fef08a';ctx.fillText('✨ move disc',sx,gy-44*sc+bob);return}
   if(o.kind==='nemo'){ctx.font=`900 ${Math.max(13,17*sc)}px system-ui`;ctx.textAlign='center';ctx.fillText('⚔️ Nemo',sx,gy-92*sc);drawHumanSide(sx,gy,sc*.95,-1);return}
   if(o.kind==='areazero'){ctx.font=`900 ${Math.max(14,20*sc)}px system-ui`;ctx.textAlign='center';ctx.fillText(state.story.areaZero?'🕳️ AREA ZERO':'🔒 Area Zero',sx,gy-150*sc);ctx.fillStyle='#312e81';ctx.beginPath();ctx.ellipse(sx,gy-40*sc,90*sc,52*sc,0,0,6.29);ctx.fill();ctx.fillStyle='#c084fc';ctx.beginPath();ctx.ellipse(sx,gy-52*sc,58*sc,34*sc,0,0,6.29);ctx.fill();ctx.fillStyle='#f8fafc';ctx.font=`900 ${Math.max(16,24*sc)}px system-ui`;ctx.fillText('◎',sx,gy-42*sc);return}
   if(o.kind==='nurse'){ctx.font=`900 ${Math.max(12,15*sc)}px system-ui`;ctx.textAlign='center';ctx.fillText('👩‍⚕️ Nurse Joy',sx,gy-92*sc);drawHumanSide(sx,gy,sc*.95,-1);return}
@@ -1676,6 +1749,8 @@ function update(dt){
   if(declinedTrainer&&(!bumped||dist(state,TRAINERS.find(t=>t.id===declinedTrainer)||state)>260))declinedTrainer=null;
   const nh=nearestHeal();$('healBtn').disabled = nh.dist>170;
   if(nh.dist<260&&!state.visitedCenters.includes(nh.name)){state.visitedCenters.push(nh.name);save();toast(`🏥 You reached the ${nh.name}! Press 🗺 Map anytime to fly back here.`,6000)}
+  state.collectedDiscs=state.collectedDiscs||[];
+  for(const d of GROUND_DISCS){if(!state.collectedDiscs.includes(d.id)&&Math.hypot(state.x-d.x,state.y-d.y)<70){state.collectedDiscs.push(d.id);state.discs=state.discs||[];if(!state.discs.includes(d.move))state.discs.push(d.move);save();toast(`💿 You picked up a move disc from the ground: ${d.move} (${MOVES[d.move].type} · power ${MOVES[d.move].power})! Teach it free at a Heal Center.`,6000);break}}
 }
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);draw();requestAnimationFrame(loop)}
 
@@ -1864,9 +1939,9 @@ async function winBattle(){
   }
   if(battle.trainer){
     const tr=battle.trainer;const first=!state.defeated[tr.id];
-    if(first){state.defeated[tr.id]=true;state.coins+=tr.reward;if(tr.badge)state.badges=(state.badges||0)+1;
-      endBattle(tr.badge?`🪙 +${tr.reward} coins! You defeated ${tr.name} and earned the ${tr.badgeName||'Badge'}! (${state.badges} badge${state.badges===1?'':'s'}) 🎓 Training level up! Now Lv.${trainingLevel()} — creatures up to Lv.${trainingLevel()} will obey you. ⚔️ Nemo: “${state.badges>=6?'SIX BADGES! Vera is next!':'Amazing battle! Next gym, let’s go!'}”`:tr.id==='nemo'?`🪙 +${tr.reward} coins! ⚔️ Nemo: “You beat me! Amazing! Now go battle ${nextGym()?nextGym()[2]+' in '+nextGym()[1]:'Academy Leader Vera'}!”`:`🪙 +${tr.reward} coins! You defeated ${tr.name}!`);}
-    else{const rematch=Math.floor(tr.reward*0.4);state.coins+=rematch;endBattle(tr.id==='nemo'?`🪙 +${rematch} coins! ⚔️ Nemo: “What a battle!! ${nextGym()?'Next gym: '+nextGym()[2]+' in '+nextGym()[1]+' — let’s gooo!':'You beat every gym. Champion energy!'}”`:`🪙 +${rematch} coins! You defeated ${tr.name} again.`)}
+    if(first){state.defeated[tr.id]=true;state.coins+=tr.reward;if(tr.badge)state.badges=(state.badges||0)+1;const discMsg=grantDisc(tr.name);
+      endBattle((tr.badge?`🪙 +${tr.reward} coins! You defeated ${tr.name} and earned the ${tr.badgeName||'Badge'}! (${state.badges} badge${state.badges===1?'':'s'}) 🎓 Training level up! Now Lv.${trainingLevel()} — creatures up to Lv.${trainingLevel()} will obey you. ⚔️ Nemo: “${state.badges>=6?'SIX BADGES! Vera is next!':'Amazing battle! Next gym, let’s go!'}”`:tr.id==='nemo'?`🪙 +${tr.reward} coins! ⚔️ Nemo: “You beat me! Amazing! Now go battle ${nextGym()?nextGym()[2]+' in '+nextGym()[1]:'Academy Leader Vera'}!”`:`🪙 +${tr.reward} coins! You defeated ${tr.name}!`)+discMsg);}
+    else{const rematch=Math.floor(tr.reward*0.4);state.coins+=rematch;const discMsg2=Math.random()<.3?grantDisc(tr.name):'';endBattle((tr.id==='nemo'?`🪙 +${rematch} coins! ⚔️ Nemo: “What a battle!! ${nextGym()?'Next gym: '+nextGym()[2]+' in '+nextGym()[1]+' — let’s gooo!':'You beat every gym. Champion energy!'}”`:`🪙 +${rematch} coins! You defeated ${tr.name} again.`)+discMsg2)}
   }else{
     const rarBonus=rarityOf(enemy.species)==='legendary'?500:rarityOf(enemy.species)==='mythical'?800:rarityOf(enemy.species)==='rare'?80:0;const coins=12+enemy.level*3+rarBonus;state.coins+=coins;endBattle(`🪙 +${coins} coins! Victory over the wild ${SPECIES[enemy.species].name}!`);
   }
@@ -1977,34 +2052,49 @@ function toggleMenu(force){menuOpen=force!==undefined?force:!menuOpen;$('menuSli
   $('menuCharm').innerHTML=state.shinyCharm?'✨🏅 Shiny Charm: shinies 1 in 300!':`✨ Shiny Charm progress: ${dexCaughtCount()}/400 caught`;}
 function creatureMoves(c){return c.moves||SPECIES[c.species].moves}
 function movePrice(m){return MOVES[m].power*12}
+const TRAINER_ONLY_MOVES=['Gunk Shot','Foul Play','Sky Dive','Takedown Rush','Liquidation','Body Slam','Psychic Fangs','Seed Bomb','Waterfall Crash','Dark Pulse','Flash Cannon','Aura Sphere','Psyshock','Zen Headbutt','Tunnel Dig','Leech Life','Power Gem','Iron Headbutt','X-Scissor','Drill Run','Crunch Bite','Fire Blast','Hydro Pump','Blizzard','Earthquake','Stone Edge','Heat Wave','Hyper Voice','Energy Ball','Mind Blast','Surf Wave','Flamethrower','Thunderbolt','Play Rough','Earth Power','Ice Beam','Wild Charge','Sludge Bomb','Phantom Force','Dragon Pulse','Shadow Ball','Pollen Puff','Giga Impact','Blast Burn','Hydro Cannon','Frenzy Plant','Dragon Outrage','Overheat','Focus Blast','Leaf Storm','Hurricane','Bug Buzz','Hyper Beam'];
+function grantDisc(from){
+  state.discs=state.discs||[];
+  const pool=TRAINER_ONLY_MOVES.filter(m=>!state.discs.includes(m));
+  const m=pool.length?pool[Math.floor(Math.random()*pool.length)]:TRAINER_ONLY_MOVES[Math.floor(Math.random()*TRAINER_ONLY_MOVES.length)];
+  if(!state.discs.includes(m))state.discs.push(m);
+  return ` 💿 ${from} gave you a move disc: ${m} (${MOVES[m].type} · power ${MOVES[m].power})! Teach it free at a Heal Center 💿 Buy Moves.`;
+}
+// move discs lying on the ground around the world
+const GROUND_DISCS=[];{let seed=7;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
+  for(let i=0;i<60;i++)GROUND_DISCS.push({id:i,x:600+rnd()*27600,y:600+rnd()*18000,move:TRAINER_ONLY_MOVES[i%TRAINER_ONLY_MOVES.length]});}
 let moveShopTarget=0,pendingMove=null;
 function openMoveShop(){
   const nh=nearestHeal();
-  if(nh.dist>260){toast(`💿 Moves are sold at a Heal Center! Nearest: ${nh.center.name} — walk there first, then press 💿 Buy Moves.`);return}
+  if(nh.dist>260){toast(`💿 Moves are sold at a Heal Center! Nearest: ${nh.name} — walk there first, then press 💿 Buy Moves.`);return}
   if(!state.team.length){toast('Pick a starter first!');return}
   const c=state.team[moveShopTarget]||state.team[0];moveShopTarget=state.team.indexOf(c);
   const known=creatureMoves(c);
   const teamRow=state.team.map((t,i)=>`<button data-mt="${i}" class="${i===moveShopTarget?'':'secondary'}">${SPECIES[t.species].name} Lv.${t.level}</button>`).join(' ');
-  let body=`<p>🏥 <b>${nh.center.name}</b> — Nurse Joy sells move discs! You have 🪙 <b>${state.coins}</b> coins.<br>Teach a new move to:</p><div class="row">${teamRow}</div>
+  let body=`<p>🏥 <b>${nh.name}</b> — Nurse Joy sells move discs! You have 🪙 <b>${state.coins}</b> coins.<br>Teach a new move to:</p><div class="row">${teamRow}</div>
   <p><b>${SPECIES[c.species].name}</b> knows: ${known.map(m=>`${m} (${MOVES[m].type} · ${MOVES[m].power})`).join(' · ')}</p>`;
   if(pendingMove){
-    body+=`<p>Teach <b>${pendingMove}</b> (${MOVES[pendingMove].type} · power ${MOVES[pendingMove].power}) for 🪙 ${movePrice(pendingMove)} — which move should ${SPECIES[c.species].name} forget?</p><div class="row">`
+    body+=`<p>Teach <b>${pendingMove}</b> (${MOVES[pendingMove].type} · power ${MOVES[pendingMove].power}) for ${(state.discs||[]).includes(pendingMove)?'FREE (your disc)':'🪙 '+movePrice(pendingMove)} — which move should ${SPECIES[c.species].name} forget?</p><div class="row">`
       +known.map((m,i)=>`<button data-slot="${i}">Forget ${m}</button>`).join(' ')
       +`<button id="cancelMove" class="secondary">Cancel</button></div>`;
   }else{
-    const buyable=Object.keys(MOVES).filter(m=>!known.includes(m)).sort((a,b)=>MOVES[a].power-MOVES[b].power);
+    const buyable=Object.keys(MOVES).filter(m=>!known.includes(m)&&!TRAINER_ONLY_MOVES.includes(m)).sort((a,b)=>MOVES[a].power-MOVES[b].power);
+    const owned=(state.discs||[]).filter(m=>!known.includes(m));
+    if(owned.length)body+='<p><b>💿 Your discs from trainers / the ground — teach free:</b></p><div class="teamGrid">'+owned.map(m=>`<div class="member"><b>${m}</b><br><small>${MOVES[m].type} · power ${MOVES[m].power} · acc ${MOVES[m].acc}</small><br><button data-disc-move="${m}">Teach FREE</button></div>`).join('')+'</div>';
+    body+='<p class="muted">Some strong discs are not sold here — beat trainers or find them shining on the ground!</p>';
     body+='<div class="teamGrid">'+buyable.map(m=>`<div class="member"><b>${m}</b><br><small>${MOVES[m].type} · power ${MOVES[m].power} · acc ${MOVES[m].acc}</small><br><button data-buy-move="${m}" ${state.coins<movePrice(m)?'disabled':''}>Buy 🪙 ${movePrice(m)}</button></div>`).join('')+'</div>';
   }
   openPanel('💿 Buy Moves at the Heal Center',body);
   document.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{moveShopTarget=+b.dataset.mt;pendingMove=null;openMoveShop()});
   document.querySelectorAll('[data-buy-move]').forEach(b=>b.onclick=()=>{pendingMove=b.dataset.buyMove;openMoveShop()});
+  document.querySelectorAll('[data-disc-move]').forEach(b=>b.onclick=()=>{pendingMove=b.dataset.discMove;openMoveShop()});
   document.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>{
-    const price=movePrice(pendingMove);
+    const price=(state.discs||[]).includes(pendingMove)?0:movePrice(pendingMove);
     if(state.coins<price){toast('Not enough coins!');return}
     state.coins-=price;
     if(!c.moves)c.moves=[...SPECIES[c.species].moves];
     const forgot=c.moves[+b.dataset.slot];c.moves[+b.dataset.slot]=pendingMove;
-    toast(`💿 ${SPECIES[c.species].name} forgot ${forgot} and learned ${pendingMove}! (-${price} coins)`);
+    toast(`💿 ${SPECIES[c.species].name} forgot ${forgot} and learned ${pendingMove}!${price?' (-'+price+' coins)':' (free disc!)'}`);
     pendingMove=null;save();updateCoins();openMoveShop();
   });
   const cm=$('cancelMove');if(cm)cm.onclick=()=>{pendingMove=null;openMoveShop()};
