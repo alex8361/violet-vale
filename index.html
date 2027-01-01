@@ -73,7 +73,7 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">VIOLET VALE<small>BUILD V26 · monster adventure</small></div>
+  <div class="card" id="title">VIOLET VALE<small>BUILD V27 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="card" id="trainPill" title="Your training level: creatures above it will disobey">🎓 Training Lv.<b id="trainCount">10</b></div>
@@ -160,7 +160,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V26';
+const BUILD = 'V27';
 const WORLD = {w:4800,h:3200};
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -1040,7 +1040,7 @@ function maybeOutbreak(zones){
 }
 
 function drawCreatureMap(w,x,y,scale=1){
-  const raw=SPECIES[c.species||c];
+  const raw=SPECIES[w.species||w];if(!raw)return;
   const fam={cat:'fox',mouse:'fox',rabbit:'fox',dragon:'fox',duck:'bird',butterfly:'bird',bee:'bird',grin:'ghost',spider:'rock',puff:'fox',round:'fox',serpent:'fish',balloon:'ghost',knight:'ghost',blob:'ghost',orb:'rock',giraffe:'fox',mushroom:'fox'};
   const s=fam[raw.shape]?{...raw,shape:fam[raw.shape]}:raw;
   ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
