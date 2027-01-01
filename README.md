@@ -42,6 +42,8 @@ Creatures are drawn with bold outlines, cel shading, pattern markings and big co
 
 Your character is small, the same size as trainers in the wild. Press 🗺 Map to see the whole map and fly to any Heal Center you have reached.
 
+Battles cover the whole screen, sky-and-grass battlefield with big creatures.
+
 ## Play
 
 Open `index.html` in a browser, or serve the folder with any static host (for example GitHub Pages from the `main` branch root).
