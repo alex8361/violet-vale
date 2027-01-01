@@ -30,6 +30,8 @@ Penny, a shy girl with Morphkit and all its evolutions, asks you to raid nine Te
 
 Every Heal Center has a Nurse Joy: give her your orbs and she heals the creatures inside on her healing machine.
 
+Complete every story (Aven, Nemo and Penny) to unlock Area Zero at the center of the map, where legendaries live that you can only get there. Learn the truth about Professor Turo, then defeat the shiny Psygen at the crater core — it is auto-caught, and you complete the game.
+
 ## Play
 
 Open `index.html` in a browser, or serve the folder with any static host (for example GitHub Pages from the `main` branch root).

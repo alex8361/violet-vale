@@ -73,7 +73,7 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">VIOLET VALE<small>BUILD V22 · monster adventure</small></div>
+  <div class="card" id="title">VIOLET VALE<small>BUILD V23 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="card" id="trainPill" title="Your training level: creatures above it will disobey">🎓 Training Lv.<b id="trainCount">10</b></div>
@@ -160,7 +160,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V22';
+const BUILD = 'V23';
 const WORLD = {w:4800,h:3200};
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -366,6 +366,15 @@ Object.assign(SPECIES,{
 });
 Object.assign(HABITAT,{ironhydra:'Crystal Forest (rare)',thornzilla:'Plains (rare)',mossnail:'Grasslands (legendary)',snowleopard:'Icy Mountains (legendary)',vesseldeer:'Desert (legendary)',flamefish:'Desert (legendary)',valiantblade:'Crystal Forest (rare)'});
 
+Object.assign(SPECIES,{
+ psygen:{name:'Psygen',type:'ghost',color:'#f8fafc',color2:'#4ade80',shape:'cat',rarity:'mythical',hp:130,atk:140,def:100,spd:130,moves:['Prism Beam','Moon Pulse','Shadow Nip','Quick Jab'],catch:3,desc:'AREA ZERO. A white-and-green psychic cat with a long green tail, created by science in the crater. Its shiny form glows emerald.'},
+ chronodrake:{name:'Chronodrake',type:'ghost',color:'#312e81',color2:'#facc15',shape:'dragon',rarity:'legendary',hp:120,atk:128,def:96,spd:110,moves:['Moon Pulse','Prism Beam','Sky Dive','Shadow Nip'],catch:6,desc:'AREA ZERO ONLY. A dragon from the far past and future at once.'},
+ crystalstag:{name:'Crystalstag',type:'ice',color:'#e0f2fe',color2:'#c084fc',shape:'fox',rarity:'legendary',hp:116,atk:118,def:104,spd:118,moves:['Aurora Beam','Frost Breath','Moon Pulse','Quick Jab'],catch:6,desc:'AREA ZERO ONLY. Crystal antlers sing in the crater wind.'},
+ ironserpent:{name:'Ironserpent',type:'electric',color:'#334155',color2:'#facc15',shape:'serpent',rarity:'legendary',hp:124,atk:126,def:110,spd:92,moves:['Volt Fang','Crystal Slam','Earth Shake','Spark'],catch:6,desc:'AREA ZERO ONLY. A metal serpent built by a forgotten machine.'},
+ voidmoth:{name:'Voidmoth',type:'fairy',color:'#1e1b4b',color2:'#f9a8d4',shape:'butterfly',rarity:'legendary',hp:108,atk:130,def:88,spd:126,moves:['Ribbon Beam','Moon Pulse','Petal Kiss','Prism Beam'],catch:6,desc:'AREA ZERO ONLY. Its wings hold tiny stars.'}
+});
+Object.assign(HABITAT,{psygen:'Area Zero (final boss)',chronodrake:'Area Zero only',crystalstag:'Area Zero only',ironserpent:'Area Zero only',voidmoth:'Area Zero only'});
+
 // ---- Valley expansion: generated species bring the Dex to exactly 400 ----
 const GEN_TYPES=[
  {type:'grass',habitat:'Grasslands',colors:['#22c55e','#16a34a','#65a30d','#059669'],lite:'#bbf7d0',moves:['Vine Snap','Bloom Burst','Quick Jab','Earth Shake'],pre:['Fern','Moss','Briar','Clover','Petal','Thorn','Willow','Sprout','Meadow','Juniper','Alder','Sorrel'],suf:['kit','pup','sprite','horn','tail','wing','bloom','shade','hopper','mane','let','fang']},
@@ -493,7 +502,7 @@ let state = load() || {
   started:false,x:2360,y:1520,team:[],box:[],coins:500,orbs:8,potions:3,badges:0,defeated:{},active:0,dex:{},mythical:{},items:{},repelUntil:0
 };
 if(state.x<=2400&&state.y<=1600&&state.started){state.x*=2;state.y*=2}
-state.dex=state.dex||{};state.ride=state.ride||null;state.riding=!!state.riding;state.story=state.story||{seenIntro:false,herbas:{},powers:{},battleMode:false,finalDone:false};state.story.companion=state.story.companion||null;state.story.star=state.story.star||{};state.story.pennyDone=!!state.story.pennyDone;state.mythical=state.mythical||{};state.items=state.items||{};state.repelUntil=state.repelUntil||0;
+state.dex=state.dex||{};state.ride=state.ride||null;state.riding=!!state.riding;state.story=state.story||{seenIntro:false,herbas:{},powers:{},battleMode:false,finalDone:false};state.story.companion=state.story.companion||null;state.story.star=state.story.star||{};state.story.pennyDone=!!state.story.pennyDone;state.story.areaZero=!!state.story.areaZero;state.story.gameComplete=!!state.story.gameComplete;state.mythical=state.mythical||{};state.items=state.items||{};state.repelUntil=state.repelUntil||0;
 (state.team||[]).concat(state.box||[]).forEach(c=>{if(c&&SPECIES[c.species])markDex(c.species,true)});
 function markDex(id,caught,shiny){const d=state.dex[id]=state.dex[id]||{};d.seen=true;if(caught)d.caught=true;if(shiny)d.shiny=true}
 let wilds=[];
@@ -511,13 +520,14 @@ function load(){try{return JSON.parse(localStorage.getItem('violet-vale-save-v1'
 function toast(msg,ms=3200){const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display='none',ms)}
 function objective(){
   let text='Explore the valley. Walk into a wild creature to battle and catch it.';
-  if(state.started&&state.ride&&(!state.story.finalDone||nextGym()||starCount()<9||!state.story.pennyDone)){
+  if(state.started&&state.ride){checkAreaZero();
     const n=herbaCount();const g=nextGym();
     const titanPart=state.story.finalDone?'🏆 Battle Mode unlocked':n<5?`🧑‍🍳 Aven: ${TITANS.find(t=>!state.story.herbas[t.id]).name} ◆ (${n}/5 Herba)`:`🐲 Finale: battle ${SPECIES[oppositeRide()].name} at the Mythic Shrine`;
     const gymPart=g?`⚔️ Nemo: ${g[2]} in ${g[1]} (${state.badges||0}/6 badges)`:'⚔️ Nemo: all gyms beaten!';
     const sb=nextStarBase();
     const starPart=state.story.pennyDone?'🎒 Penny: Team Star saved!':starCount()>=9?'🎒 Penny: talk to Penny by the academy… she has a secret':`🎒 Penny: raid ${sb.name} ★ (${starCount()}/9 bases)`;
-    const parts={'aven':[titanPart,gymPart,starPart],'nemo':[gymPart,titanPart,starPart],'penny':[starPart,titanPart,gymPart]}[state.story.companion]||[titanPart,gymPart,starPart];
+    const zeroPart=state.story.gameComplete?'🏆 GAME COMPLETE! Shiny Psygen is yours!':state.story.areaZero?'🕳️ AREA ZERO: defeat the ✨ shiny Psygen at the crater core ◎':'🔒 Area Zero unlocks when every story is complete';
+    const parts={'aven':[titanPart,gymPart,starPart,zeroPart],'nemo':[gymPart,titanPart,starPart,zeroPart],'penny':[starPart,titanPart,gymPart,zeroPart]}[state.story.companion]||[titanPart,gymPart,starPart,zeroPart];
     text='📖 '+parts.join(' · ');
     $('objectiveText').textContent=text;return;
   }
@@ -884,6 +894,15 @@ function pennyMessage(){
   const b=nextStarBase();
   return `Penny (whispering): “Um… Team Star has nine bases. You have raided ${n}/9. Next is the ${b.name} ★ on your minimap. Defeat 20 of their creatures in 5 minutes, then the boss will fight you. I-I’ll be cheering… quietly.”`;
 }
+function allStoriesDone(){return !!(state.story.finalDone&&state.defeated.leader&&state.story.pennyDone)}
+function checkAreaZero(){
+  if(state.story.areaZero||!allStoriesDone())return;
+  state.story.areaZero=true;save();spawnWilds();
+  setTimeout(()=>showStory([
+    {art:'📱💔',title:'The truth about Professor Turo',text:'Your floating phone plays one last message. Aven goes very quiet. “Professor Turo… was my dad. He died in the earthquake in the crater, long ago. The calls were his recordings, left behind to guide us.” Bramblefang leans against Aven. Nemo and Penny hold his hands.'},
+    {art:'🕳️✨',title:'AREA ZERO UNLOCKED!',text:'“Dad studied the crater at the center of the map: Area Zero. Legendary creatures live there that you can find nowhere else. And something shiny and powerful waits at the very bottom…” The Area Zero gate ◎ is marked at the center of your minimap. Go with your friends, and finish the adventure!'}
+  ],()=>objective()),800);
+}
 function startRaid(base){
   const lv=10+starCount()*3;
   toast(`⭐ RAID! ${base.name}: defeat 20 creatures in 5 minutes!`,4200);
@@ -916,7 +935,7 @@ $('storyBtn').onclick=()=>{
   openPanel('📖 Story — The Herba Mystica Quest',`
     <p>One day before the academy, a mysterious dragon fell from the sky, lost all its powers, ate your mom’s sandwich, and became your friend. Principal Cleve started the great adventure, and Professor Turo called your floating phone: travel with Aven, defeat the five Titan bosses in their caverns, and collect the Herba Mystica.</p>
     <p><b>Ride partner:</b> ${rideName()}<br><b>Herba Mystica:</b> ${n}/5<br><b>Powers back:</b> ${powers}<br><b>Battle Mode:</b> ${state.story.battleMode?'✅ unlocked — your ride partner can fight (dismount first!) and grants 🪽 FLYING: jump off anywhere, never land, soar over everything':'🔒 locked — beat all 5 Titans, then battle the opposite dragon at the Mythic Shrine (also grants flying!)'}</p>
-    <p><b>🎓 Your training level: Lv.${trainingLevel()}/100</b> — starts at 10, +10 for every gym leader you beat (and Vera, healing Bramblefang, and Battle Mode take you to 100). A creature above your training level shakes its head and refuses to attack! Max creature level is 100.<br><b>🐕 Bramblefang (Aven’s sick partner):</b> ${herbaCount()>=5?'✅ fully recovered after all 5 Herba Mystica sandwiches!':herbaCount()+'/5 sandwiches — getting better with every one'}<br><b>🧑‍🍳 Aven’s story:</b> ${herbaCount()}/5 Herba Mystica · <b>⚔️ Nemo’s story:</b> ${state.badges||0}/6 gym badges · <b>🎒 Penny’s story:</b> ${starCount()}/9 Team Star bases raided${state.story.pennyDone?' — Penny defeated, Team Star saved!':''}<br><b>Adventuring first with:</b> ${state.story.companion==='nemo'?'Nemo':state.story.companion==='penny'?'Penny':'Aven'} (you can play all three stories anytime)</p><p class="muted">${turoMessage()}</p><p class="muted">${nemoMessage()}</p><p class="muted">${pennyMessage()}</p><button id="switchCompanion">Switch who I adventure with first</button>
+    <p><b>🎓 Your training level: Lv.${trainingLevel()}/100</b> — starts at 10, +10 for every gym leader you beat (and Vera, healing Bramblefang, and Battle Mode take you to 100). A creature above your training level shakes its head and refuses to attack! Max creature level is 100.<br><b>🐕 Bramblefang (Aven’s sick partner):</b> ${herbaCount()>=5?'✅ fully recovered after all 5 Herba Mystica sandwiches!':herbaCount()+'/5 sandwiches — getting better with every one'}<br><b>🧑‍🍳 Aven’s story:</b> ${herbaCount()}/5 Herba Mystica · <b>⚔️ Nemo’s story:</b> ${state.badges||0}/6 gym badges · <b>🎒 Penny’s story:</b> ${starCount()}/9 Team Star bases raided${state.story.pennyDone?' — Penny defeated, Team Star saved!':''}<br><b>Adventuring first with:</b> ${state.story.companion==='nemo'?'Nemo':state.story.companion==='penny'?'Penny':'Aven'} (you can play all three stories anytime)</p><p class="muted">${turoMessage()}</p><p class="muted">${nemoMessage()}</p><p class="muted">${pennyMessage()}</p><p><b>🕳️ Area Zero:</b> ${state.story.gameComplete?'🏆 completed — shiny Psygen auto-caught!':state.story.areaZero?'unlocked at the center of the map ◎ — legendaries only found there, and the shiny Psygen waits at the core':'🔒 locked — complete every story (Aven, Nemo and Penny) to unlock the crater at the center of the map'}</p><button id="switchCompanion">Switch who I adventure with first</button>
     <button id="replayIntro">▶ Replay the intro story</button>`);
   $('switchCompanion').onclick=()=>{closePanel();showCompanionChoice()};
   $('replayIntro').onclick=()=>{closePanel();showStory(introPages().concat(academyPages()))};
@@ -987,6 +1006,13 @@ function spawnWilds(){
     wilds.push({x,y,vx:rand(-18,18),vy:rand(-18,18),species,level,phase:rand(0,6.28),zone:z,shiny:Math.random()<1/226});
   }
   maybeOutbreak(zones);
+  if(state.story&&state.story.areaZero){
+    const pool=['chronodrake','crystalstag','ironserpent','voidmoth'];
+    for(let i=0;i<10;i++){
+      const a=rand(0,6.28),r=rand(120,520);
+      wilds.push({x:2400+Math.cos(a)*r,y:1150+Math.sin(a)*r*.7,vx:rand(-12,12),vy:rand(-12,12),species:choice(pool),level:Math.floor(rand(45,61)),phase:rand(0,6.28),zone:{name:'Area Zero'},shiny:Math.random()<1/226});
+    }
+  }
 }
 let outbreak=null;
 function maybeOutbreak(zones){
@@ -1164,12 +1190,13 @@ function collectObjects(){
   for(const tr of TRAINERS)objs.push({kind:'trainer',x:tr.x,y:tr.y,tr});
   for(const w of wilds)objs.push({kind:'wild',x:w.x,y:w.y,w});
   objs.push({kind:'shrine',x:4100,y:640});
-  objs.push({kind:'aven',x:2520,y:1660});objs.push({kind:'nemo',x:2220,y:1660});objs.push({kind:'penny',x:2370,y:1660});for(const h of HEAL_CENTERS)objs.push({kind:'nurse',x:h.x+70,y:h.y+40});for(const b of STAR_BASES)if(!state.story.star[b.id])objs.push({kind:'starbase',x:b.x,y:b.y,base:b});
+  objs.push({kind:'aven',x:2520,y:1660});objs.push({kind:'nemo',x:2220,y:1660});objs.push({kind:'penny',x:2370,y:1660});for(const h of HEAL_CENTERS)objs.push({kind:'nurse',x:h.x+70,y:h.y+40});for(const b of STAR_BASES)if(!state.story.star[b.id])objs.push({kind:'starbase',x:b.x,y:b.y,base:b});objs.push({kind:'areazero',x:2400,y:1150});
   for(const t of TITANS)if(!state.story.herbas[t.id])objs.push({kind:'titan',x:t.x,y:t.y,species:t.species,name:t.name});
   return objs;
 }
 function drawObjectSide(o,sx,gy,sc){
   if(o.kind==='nemo'){ctx.font=`900 ${Math.max(13,17*sc)}px system-ui`;ctx.textAlign='center';ctx.fillText('⚔️ Nemo',sx,gy-92*sc);drawHumanSide(sx,gy,sc*.95,-1);return}
+  if(o.kind==='areazero'){ctx.font=`900 ${Math.max(14,20*sc)}px system-ui`;ctx.textAlign='center';ctx.fillText(state.story.areaZero?'🕳️ AREA ZERO':'🔒 Area Zero',sx,gy-150*sc);ctx.fillStyle='#312e81';ctx.beginPath();ctx.ellipse(sx,gy-40*sc,90*sc,52*sc,0,0,6.29);ctx.fill();ctx.fillStyle='#c084fc';ctx.beginPath();ctx.ellipse(sx,gy-52*sc,58*sc,34*sc,0,0,6.29);ctx.fill();ctx.fillStyle='#f8fafc';ctx.font=`900 ${Math.max(16,24*sc)}px system-ui`;ctx.fillText('◎',sx,gy-42*sc);return}
   if(o.kind==='nurse'){ctx.font=`900 ${Math.max(12,15*sc)}px system-ui`;ctx.textAlign='center';ctx.fillText('👩‍⚕️ Nurse Joy',sx,gy-92*sc);drawHumanSide(sx,gy,sc*.95,-1);return}
   if(o.kind==='penny'){ctx.font=`900 ${Math.max(13,17*sc)}px system-ui`;ctx.textAlign='center';ctx.fillText('🎒 Penny',sx,gy-92*sc);drawHumanSide(sx,gy,sc*.95,1);return}
   if(o.kind==='starbase'){ctx.font=`900 ${Math.max(14,20*sc)}px system-ui`;ctx.textAlign='center';ctx.fillText('⭐',sx,gy-120*sc);ctx.font=`800 ${Math.max(11,14*sc)}px system-ui`;ctx.fillText(o.base.name,sx,gy-92*sc);ctx.fillStyle='#7c2d12';ctx.fillRect(sx-46*sc,gy-84*sc,92*sc,84*sc);ctx.fillStyle='#f59e0b';ctx.beginPath();ctx.moveTo(sx-56*sc,gy-84*sc);ctx.lineTo(sx,gy-122*sc);ctx.lineTo(sx+56*sc,gy-84*sc);ctx.closePath();ctx.fill();return}
@@ -1288,7 +1315,7 @@ function drawSide(){
   // titan ◆ markers on minimap (top-right box approx 150px)
   ctx.save();ctx.fillStyle='#ef4444';ctx.font='900 13px system-ui';ctx.textAlign='center';
   for(const t of TITANS){if(state.story.herbas[t.id])continue;const mx=(W-168-14)+(t.x/WORLD.w)*168,my=(H-112-14)+(t.y/WORLD.h)*112;ctx.fillText('◆',mx,my)}
-  ctx.fillStyle='#fbbf24';for(const b of STAR_BASES){if(state.story.star[b.id])continue;const mx=(W-168-14)+(b.x/WORLD.w)*168,my=(H-112-14)+(b.y/WORLD.h)*112;ctx.fillText('★',mx,my)}
+  ctx.fillStyle='#e9d5ff';ctx.fillText('◎',(W-168-14)+(2400/WORLD.w)*168,(H-112-14)+(1150/WORLD.h)*112);ctx.fillStyle='#fbbf24';for(const b of STAR_BASES){if(state.story.star[b.id])continue;const mx=(W-168-14)+(b.x/WORLD.w)*168,my=(H-112-14)+(b.y/WORLD.h)*112;ctx.fillText('★',mx,my)}
   ctx.restore();
 }
 function draw3D(){
@@ -1587,7 +1614,7 @@ function startBattle(enemy,opts={}){
   if(!player){toast('Your whole team fainted. Head to the Heal Center!');return}
   state.active=state.team.indexOf(player);markDex(enemy.species,false);
   state.riding=false;updateRideBtn();
-  battle={enemy,player,wild:opts.wild||null,trainer:opts.trainer||null,trainerQueue:opts.trainerQueue||[],canCatch:!!opts.canCatch,busy:false,titan:opts.titan||null,finalRide:!!opts.finalRide,raid:opts.raid||null,starBase:opts.starBase||null,penny:!!opts.penny};
+  battle={enemy,player,wild:opts.wild||null,trainer:opts.trainer||null,trainerQueue:opts.trainerQueue||[],canCatch:!!opts.canCatch,busy:false,titan:opts.titan||null,finalRide:!!opts.finalRide,raid:opts.raid||null,starBase:opts.starBase||null,penny:!!opts.penny,psygen:!!opts.psygen};
   $('battle').classList.add('open');
   const rar=rarityOf(enemy.species);
   renderBattle(opts.trainer?`${opts.trainer.name}: “${opts.trainer.line}”`:rar==='legendary'?`★ A LEGENDARY ${SPECIES[enemy.species].name} appeared! Weaken it carefully — it is very hard to catch!`:rar==='mythical'?`✦ A MYTHICAL ${SPECIES[enemy.species].name} appeared at the shrine!`:enemy.shiny?`✨ A SHINY ${SPECIES[enemy.species].name} appeared! (1 in 226!) Catch it!`:rar==='rare'?`★ A rare ${SPECIES[enemy.species].name} appeared!`:`A wild ${SPECIES[enemy.species].name} appeared!`);
@@ -1621,6 +1648,16 @@ function endBattle(msg){
     setTimeout(()=>showStory([
       {art:'🎒✨',title:'The secret boss',text:'Penny takes off her hood. “It was me. I am Team Star’s boss. I started Team Star to protect my friends… but it got out of control. That is why I asked you to raid every base.”'},
       {art:'🦊💜',title:'Friends again',text:'You defeated Penny and her Morphkit evolutions. She smiles a tiny shy smile. “T-thank you. Team Star will be a place for friends again — no more trouble. Morphkit and I… we are glad we met you.” +2000 coins!'}
+    ],()=>objective()),700);
+  }
+  if(battle&&battle.enemy.hp<=0&&battle.psygen&&!state.story.gameComplete){
+    state.story.gameComplete=true;state.coins+=5000;
+    const caught=makeCreature('psygen',70,true);markDex('psygen',true,true);
+    let where='your team';if(state.team.length<6)state.team.push(caught);else{state.box.push(caught);where='your storage box'}
+    save();updateCoins();
+    setTimeout(()=>showStory([
+      {art:'✨🐱💚',title:'AUTO-CAUGHT!',text:`The shiny Psygen bows its head. Your orb flies by itself — CLICK! The ✨ shiny Psygen (white fur, green tail, green eyes) joined ${where} at Lv.70!`},
+      {art:'🏆🎉',title:'GAME COMPLETE!',text:'Aven, Nemo and Penny cheer at the edge of Area Zero. Bramblefang barks happily. Your ride partner roars at the sky. Principal Cleve was right: you explored, battled, trained — and learned something wonderful. Thank you for playing Violet Vale! +5000 coins. You can keep exploring, catching and battling forever.'}
     ],()=>objective()),700);
   }
   battle=null;$('battle').classList.remove('open');
@@ -1847,6 +1884,18 @@ $('healBtn').onclick=()=>{
 };
 $('interactBtn').onclick=()=>{
   if(battle)return;
+  if(Math.hypot(state.x-2400,state.y-1150)<210){
+    checkAreaZero();
+    if(!state.story.areaZero){
+      toast(`🔒 Area Zero is sealed. Complete every story first: Aven ${state.story.finalDone?'✅':'⬜'} · Nemo/Vera ${state.defeated.leader?'✅':'⬜'} · Penny ${state.story.pennyDone?'✅':'⬜'}`,6400);return;
+    }
+    if(state.story.gameComplete){toast('🏆 Area Zero: shiny Psygen is yours. The crater legendaries still roam here!',5200);return}
+    showStory([{art:'🕳️✨🐱',title:'The crater core',text:'Deep in Area Zero, crystals hum. A white cat-like creature with a long green tail and green eyes floats above the core — a ✨ SHINY Psygen, Lv.70! Defeat it and it will be auto-caught. This is the final battle!'}],()=>{
+      const e=makeCreature('psygen',70,true);e.hp=Math.floor(e.maxHp*1.6);e.maxHp=e.hp;
+      startBattle(e,{canCatch:false,psygen:true});
+    });
+    return;
+  }
   const base=STAR_BASES.find(b=>!state.story.star[b.id]&&Math.hypot(state.x-b.x,state.y-b.y)<200);
   if(base){startRaid(base);return}
   if(Math.hypot(state.x-2370,state.y-1660)<120){
