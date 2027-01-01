@@ -32,6 +32,8 @@ Every Heal Center has a Nurse Joy: give her your orbs and she heals the creature
 
 Complete every story (Aven, Nemo and Penny) to unlock Area Zero at the center of the map, where legendaries live that you can only get there. Learn the truth about Professor Turo, then defeat the shiny Psygen at the crater core — it is auto-caught, and you complete the game.
 
+Area Zero legendaries include Originova, Abyssorca, Terradon and Eternadrake.
+
 ## Play
 
 Open `index.html` in a browser, or serve the folder with any static host (for example GitHub Pages from the `main` branch root).
