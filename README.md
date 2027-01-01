@@ -10,6 +10,8 @@ The Dex holds 400 species with search, and your trainer wears a violet academy u
 
 Views: Side view by default, with 3D Person (over-the-shoulder) and top-down Map views from the View button. The map is 4800x3200 with 84+ roaming creatures. Rare outbreaks gather a group of one species in a biome (gold star on the minimap); every wild creature has a 1-in-226 chance to be shiny with alternate colors and sparkles.
 
+31 hand-designed valley favorites roam the biomes — Leafmew, Embercroc, Quacklet, Voltil, Grinshade, Sylphine, Prismwing, Bubblebun and legendaries Pyrodrake, Voltisaur and Moonwing — alongside the generated species.
+
 ## Play
 
 Open `index.html` in a browser, or serve the folder with any static host (for example GitHub Pages from the `main` branch root).
