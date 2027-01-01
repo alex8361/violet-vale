@@ -73,7 +73,7 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">VIOLET VALE<small>BUILD V20 · monster adventure</small></div>
+  <div class="card" id="title">VIOLET VALE<small>BUILD V22 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="card" id="trainPill" title="Your training level: creatures above it will disobey">🎓 Training Lv.<b id="trainCount">10</b></div>
@@ -114,7 +114,7 @@
   <div class="sheet">
     <h1>Choose your ride partner</h1>
     <p class="muted">Two legendary dragons offer to carry you across the vale. Pick one — it joins your team and you can ride it anytime with the Ride button for a big speed boost.</p>
-    <div class="starters" id="rides" style="grid-template-columns:repeat(2,1fr)"></div>
+    <div class="starters" id="rides" style="grid-template-columns:repeat(3,1fr)"></div>
   </div>
 </div>
 <div class="modal" id="storyModal">
@@ -128,9 +128,10 @@
 <div class="modal" id="companionModal">
   <div class="sheet">
     <h1>Who will you adventure with first?</h1>
-    <p class="muted">Principal Cleve’s speech is over. Two friends are waiting — and don’t worry, you get to play <b>both</b> stories. This just picks who you go with first.</p>
+    <p class="muted">Principal Cleve’s speech is over. Three friends are waiting — and don’t worry, you get to play <b>all three</b> stories. This just picks who you go with first.</p>
     <div class="starters" style="grid-template-columns:repeat(2,1fr)">
       <div class="starter" data-companion="aven"><div style="font-size:64px">🧑‍🍳</div><h3>Go with Aven</h3><span class="type">Titan / Herba Mystica story</span><p class="muted">Aven loves cooking and exploring caverns. Defeat the five Titan bosses, collect the Herba Mystica, and give your ride partner its powers back.</p></div>
+      <div class="starter" data-companion="penny"><div style="font-size:64px">🎒</div><h3>Go with Penny</h3><span class="type">Team Star raid story</span><p class="muted">Penny is a shy girl who hides behind her backpack, with her Morphkit and all its evolutions. She whispers a secret mission: raid all nine Team Star bases!</p></div>
       <div class="starter" data-companion="nemo"><div style="font-size:64px">⚔️</div><h3>Go with Nemo</h3><span class="type">Gym battle story</span><p class="muted">Nemo LOVES battling! She’ll cheer you on to every town and city gym to battle the gym leaders and earn all six badges.</p></div>
     </div>
   </div>
@@ -159,7 +160,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V20';
+const BUILD = 'V22';
 const WORLD = {w:4800,h:3200};
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -492,7 +493,7 @@ let state = load() || {
   started:false,x:2360,y:1520,team:[],box:[],coins:500,orbs:8,potions:3,badges:0,defeated:{},active:0,dex:{},mythical:{},items:{},repelUntil:0
 };
 if(state.x<=2400&&state.y<=1600&&state.started){state.x*=2;state.y*=2}
-state.dex=state.dex||{};state.ride=state.ride||null;state.riding=!!state.riding;state.story=state.story||{seenIntro:false,herbas:{},powers:{},battleMode:false,finalDone:false};state.story.companion=state.story.companion||null;state.mythical=state.mythical||{};state.items=state.items||{};state.repelUntil=state.repelUntil||0;
+state.dex=state.dex||{};state.ride=state.ride||null;state.riding=!!state.riding;state.story=state.story||{seenIntro:false,herbas:{},powers:{},battleMode:false,finalDone:false};state.story.companion=state.story.companion||null;state.story.star=state.story.star||{};state.story.pennyDone=!!state.story.pennyDone;state.mythical=state.mythical||{};state.items=state.items||{};state.repelUntil=state.repelUntil||0;
 (state.team||[]).concat(state.box||[]).forEach(c=>{if(c&&SPECIES[c.species])markDex(c.species,true)});
 function markDex(id,caught,shiny){const d=state.dex[id]=state.dex[id]||{};d.seen=true;if(caught)d.caught=true;if(shiny)d.shiny=true}
 let wilds=[];
@@ -510,11 +511,14 @@ function load(){try{return JSON.parse(localStorage.getItem('violet-vale-save-v1'
 function toast(msg,ms=3200){const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display='none',ms)}
 function objective(){
   let text='Explore the valley. Walk into a wild creature to battle and catch it.';
-  if(state.started&&state.ride&&(!state.story.finalDone||nextGym())){
+  if(state.started&&state.ride&&(!state.story.finalDone||nextGym()||starCount()<9||!state.story.pennyDone)){
     const n=herbaCount();const g=nextGym();
     const titanPart=state.story.finalDone?'🏆 Battle Mode unlocked':n<5?`🧑‍🍳 Aven: ${TITANS.find(t=>!state.story.herbas[t.id]).name} ◆ (${n}/5 Herba)`:`🐲 Finale: battle ${SPECIES[oppositeRide()].name} at the Mythic Shrine`;
     const gymPart=g?`⚔️ Nemo: ${g[2]} in ${g[1]} (${state.badges||0}/6 badges)`:'⚔️ Nemo: all gyms beaten!';
-    text=state.story.companion==='nemo'?`📖 ${gymPart} · ${titanPart}`:`📖 ${titanPart} · ${gymPart}`;
+    const sb=nextStarBase();
+    const starPart=state.story.pennyDone?'🎒 Penny: Team Star saved!':starCount()>=9?'🎒 Penny: talk to Penny by the academy… she has a secret':`🎒 Penny: raid ${sb.name} ★ (${starCount()}/9 bases)`;
+    const parts={'aven':[titanPart,gymPart,starPart],'nemo':[gymPart,titanPart,starPart],'penny':[starPart,titanPart,gymPart]}[state.story.companion]||[titanPart,gymPart,starPart];
+    text='📖 '+parts.join(' · ');
     $('objectiveText').textContent=text;return;
   }
   if(!state.started) text='Choose your first partner.';
@@ -860,6 +864,31 @@ function academyPages(){
 
 const GYMS=[['gym-meadow','Meadowbrook Town','Gym Leader Fern','Leaf Badge'],['gym-lake','Lakeside Town','Gym Leader Marina','Wave Badge'],['gym-plains','Savanna Town','Gym Leader Dusty','Storm Badge'],['gym-desert','Dunehaven','Gym Leader Sahara','Sun Badge'],['gym-crystal','Crystal Town','Gym Leader Opal','Prism Badge'],['gym-frost','Frostpeak Town','Gym Leader Ingrid','Frost Badge']];
 function nextGym(){return GYMS.find(g=>!state.defeated[g[0]])}
+const STAR_BASES=[
+ {id:'star-fire',type:'fire',name:'🔥 Fire Star Base',boss:'Boss Ember',x:3600,y:2500,pool:['cindercub','smokitten','emberhound'],team:[['smokitten',0],['emberhound',2],['pyrolynx',4]]},
+ {id:'star-water',type:'water',name:'💧 Water Star Base',boss:'Boss Marina-2',x:700,y:2700,pool:['brookfin','puddlet','tidepup'],team:[['puddlet',0],['coralisk',2],['tidalune',4]]},
+ {id:'star-grass',type:'grass',name:'🌿 Grass Star Base',boss:'Boss Briar',x:900,y:500,pool:['sproutle','mossprite','thistlehog'],team:[['mossprite',0],['thistlehog',2],['bloomhorn',4]]},
+ {id:'star-electric',type:'electric',name:'⚡ Electric Star Base',boss:'Boss Volt',x:2400,y:2700,pool:['voltrix','voltil','galvaneel'],team:[['voltil',0],['voltrix',2],['raivolt',4]]},
+ {id:'star-ice',type:'ice',name:'❄️ Ice Star Base',boss:'Boss Frost',x:3300,y:500,pool:['frostkit','zephyrel','glacierm'],team:[['frostkit',0],['zephyrel',2],['glacierm',4]]},
+ {id:'star-ghost',type:'ghost',name:'👻 Ghost Star Base',boss:'Boss Shade',x:4300,y:1500,pool:['shadimp','umbraven','driftloon'],team:[['shadimp',0],['umbraven',2],['umbraith',4]]},
+ {id:'star-fairy',type:'fairy',name:'🧚 Fairy Star Base',boss:'Boss Twinkle',x:1500,y:900,pool:['petalune','lullipuff','prismwing'],team:[['lullipuff',0],['petalune',2],['bloomfae',4]]},
+ {id:'star-ground',type:'ground',name:'🪨 Ground Star Base',boss:'Boss Dune',x:4300,y:2900,pool:['dunepup','pebblit','bouldash'],team:[['dunepup',0],['bouldash',2],['terrhound',4]]},
+ {id:'star-flying',type:'flying',name:'🪶 Flying Star Base',boss:'Boss Gale',x:2400,y:600,pool:['galeep','zephyrel','corvlet'],team:[['galeep',0],['corvlet',2],['stratowl',4]]}
+];
+function starCount(){return STAR_BASES.filter(b=>state.story.star[b.id]).length}
+function nextStarBase(){return STAR_BASES.find(b=>!state.story.star[b.id])}
+function pennyMessage(){
+  const n=starCount();
+  if(state.story.pennyDone)return 'Penny: “T-thank you… Team Star is friends with everyone now. Morphkit and I are so happy.”';
+  if(n>=9)return 'Penny: “Y-you beat every boss… I have something to tell you. Come talk to me by the academy. Please.”';
+  const b=nextStarBase();
+  return `Penny (whispering): “Um… Team Star has nine bases. You have raided ${n}/9. Next is the ${b.name} ★ on your minimap. Defeat 20 of their creatures in 5 minutes, then the boss will fight you. I-I’ll be cheering… quietly.”`;
+}
+function startRaid(base){
+  const lv=10+starCount()*3;
+  toast(`⭐ RAID! ${base.name}: defeat 20 creatures in 5 minutes!`,4200);
+  startBattle(makeCreature(choice(base.pool),lv),{canCatch:false,raid:{base,left:20,deadline:Date.now()+5*60*1000,lv}});
+}
 function nemoMessage(){
   const g=nextGym();
   if(!g)return state.defeated.leader?'Nemo: “You beat every gym AND Academy Leader Vera. You are officially the strongest battler I know!”':'Nemo: “Six badges!! Now challenge Academy Leader Vera at the north arena. I’ll be screaming the loudest!”';
@@ -869,7 +898,7 @@ function showCompanionChoice(){
   document.querySelectorAll('[data-companion]').forEach(el=>el.onclick=()=>{
     state.story.companion=el.dataset.companion;save();
     $('companionModal').classList.remove('open');objective();
-    toast(state.story.companion==='aven'?'🧑‍🍳 Aven: “Let’s find those Titans! First cavern is marked ◆ northwest.”':'⚔️ Nemo: “YES! Gym time! First stop: Meadowbrook Town, northwest. Battle battle battle!”',5600);
+    toast(state.story.companion==='aven'?'🧑‍🍳 Aven: “Let’s find those Titans! First cavern is marked ◆ northwest.”':state.story.companion==='penny'?'🎒 Penny (whispering): “H-hi… I’m Penny. Um, Team Star is causing trouble. Could you raid their nine bases? They are marked ★. Defeat 20 creatures in 5 minutes at each base, then fight the boss…”':'⚔️ Nemo: “YES! Gym time! First stop: Meadowbrook Town, northwest. Battle battle battle!”',6400);
   });
   $('companionModal').classList.add('open');
 }
@@ -887,7 +916,7 @@ $('storyBtn').onclick=()=>{
   openPanel('📖 Story — The Herba Mystica Quest',`
     <p>One day before the academy, a mysterious dragon fell from the sky, lost all its powers, ate your mom’s sandwich, and became your friend. Principal Cleve started the great adventure, and Professor Turo called your floating phone: travel with Aven, defeat the five Titan bosses in their caverns, and collect the Herba Mystica.</p>
     <p><b>Ride partner:</b> ${rideName()}<br><b>Herba Mystica:</b> ${n}/5<br><b>Powers back:</b> ${powers}<br><b>Battle Mode:</b> ${state.story.battleMode?'✅ unlocked — your ride partner can fight (dismount first!) and grants 🪽 FLYING: jump off anywhere, never land, soar over everything':'🔒 locked — beat all 5 Titans, then battle the opposite dragon at the Mythic Shrine (also grants flying!)'}</p>
-    <p><b>🎓 Your training level: Lv.${trainingLevel()}/100</b> — starts at 10, +10 for every gym leader you beat (and Vera, healing Bramblefang, and Battle Mode take you to 100). A creature above your training level shakes its head and refuses to attack! Max creature level is 100.<br><b>🐕 Bramblefang (Aven’s sick partner):</b> ${herbaCount()>=5?'✅ fully recovered after all 5 Herba Mystica sandwiches!':herbaCount()+'/5 sandwiches — getting better with every one'}<br><b>🧑‍🍳 Aven’s story:</b> ${herbaCount()}/5 Herba Mystica · <b>⚔️ Nemo’s story:</b> ${state.badges||0}/6 gym badges<br><b>Adventuring first with:</b> ${state.story.companion==='nemo'?'Nemo':'Aven'} (you can play both stories anytime)</p><p class="muted">${turoMessage()}</p><p class="muted">${nemoMessage()}</p><button id="switchCompanion">Switch who I adventure with first</button>
+    <p><b>🎓 Your training level: Lv.${trainingLevel()}/100</b> — starts at 10, +10 for every gym leader you beat (and Vera, healing Bramblefang, and Battle Mode take you to 100). A creature above your training level shakes its head and refuses to attack! Max creature level is 100.<br><b>🐕 Bramblefang (Aven’s sick partner):</b> ${herbaCount()>=5?'✅ fully recovered after all 5 Herba Mystica sandwiches!':herbaCount()+'/5 sandwiches — getting better with every one'}<br><b>🧑‍🍳 Aven’s story:</b> ${herbaCount()}/5 Herba Mystica · <b>⚔️ Nemo’s story:</b> ${state.badges||0}/6 gym badges · <b>🎒 Penny’s story:</b> ${starCount()}/9 Team Star bases raided${state.story.pennyDone?' — Penny defeated, Team Star saved!':''}<br><b>Adventuring first with:</b> ${state.story.companion==='nemo'?'Nemo':state.story.companion==='penny'?'Penny':'Aven'} (you can play all three stories anytime)</p><p class="muted">${turoMessage()}</p><p class="muted">${nemoMessage()}</p><p class="muted">${pennyMessage()}</p><button id="switchCompanion">Switch who I adventure with first</button>
     <button id="replayIntro">▶ Replay the intro story</button>`);
   $('switchCompanion').onclick=()=>{closePanel();showCompanionChoice()};
   $('replayIntro').onclick=()=>{closePanel();showStory(introPages().concat(academyPages()))};
@@ -1135,12 +1164,15 @@ function collectObjects(){
   for(const tr of TRAINERS)objs.push({kind:'trainer',x:tr.x,y:tr.y,tr});
   for(const w of wilds)objs.push({kind:'wild',x:w.x,y:w.y,w});
   objs.push({kind:'shrine',x:4100,y:640});
-  objs.push({kind:'aven',x:2520,y:1660});objs.push({kind:'nemo',x:2220,y:1660});
+  objs.push({kind:'aven',x:2520,y:1660});objs.push({kind:'nemo',x:2220,y:1660});objs.push({kind:'penny',x:2370,y:1660});for(const h of HEAL_CENTERS)objs.push({kind:'nurse',x:h.x+70,y:h.y+40});for(const b of STAR_BASES)if(!state.story.star[b.id])objs.push({kind:'starbase',x:b.x,y:b.y,base:b});
   for(const t of TITANS)if(!state.story.herbas[t.id])objs.push({kind:'titan',x:t.x,y:t.y,species:t.species,name:t.name});
   return objs;
 }
 function drawObjectSide(o,sx,gy,sc){
   if(o.kind==='nemo'){ctx.font=`900 ${Math.max(13,17*sc)}px system-ui`;ctx.textAlign='center';ctx.fillText('⚔️ Nemo',sx,gy-92*sc);drawHumanSide(sx,gy,sc*.95,-1);return}
+  if(o.kind==='nurse'){ctx.font=`900 ${Math.max(12,15*sc)}px system-ui`;ctx.textAlign='center';ctx.fillText('👩‍⚕️ Nurse Joy',sx,gy-92*sc);drawHumanSide(sx,gy,sc*.95,-1);return}
+  if(o.kind==='penny'){ctx.font=`900 ${Math.max(13,17*sc)}px system-ui`;ctx.textAlign='center';ctx.fillText('🎒 Penny',sx,gy-92*sc);drawHumanSide(sx,gy,sc*.95,1);return}
+  if(o.kind==='starbase'){ctx.font=`900 ${Math.max(14,20*sc)}px system-ui`;ctx.textAlign='center';ctx.fillText('⭐',sx,gy-120*sc);ctx.font=`800 ${Math.max(11,14*sc)}px system-ui`;ctx.fillText(o.base.name,sx,gy-92*sc);ctx.fillStyle='#7c2d12';ctx.fillRect(sx-46*sc,gy-84*sc,92*sc,84*sc);ctx.fillStyle='#f59e0b';ctx.beginPath();ctx.moveTo(sx-56*sc,gy-84*sc);ctx.lineTo(sx,gy-122*sc);ctx.lineTo(sx+56*sc,gy-84*sc);ctx.closePath();ctx.fill();return}
   if(o.kind==='aven'){ctx.font=`900 ${Math.max(13,17*sc)}px system-ui`;ctx.textAlign='center';ctx.fillText('🧑 Aven',sx,gy-92*sc);drawHumanSide(sx,gy,sc*.95,1);return}
   if(o.kind==='titan'){drawCreatureMap({species:o.species,phase:0},sx,gy-70*sc,sc*2.6);ctx.font=`900 ${Math.max(13,16*sc)}px system-ui`;ctx.textAlign='center';ctx.fillStyle='#fecaca';ctx.fillText('◆ '+o.name,sx,gy-190*sc);return}
   if(o.kind==='tree'){
@@ -1256,6 +1288,7 @@ function drawSide(){
   // titan ◆ markers on minimap (top-right box approx 150px)
   ctx.save();ctx.fillStyle='#ef4444';ctx.font='900 13px system-ui';ctx.textAlign='center';
   for(const t of TITANS){if(state.story.herbas[t.id])continue;const mx=(W-168-14)+(t.x/WORLD.w)*168,my=(H-112-14)+(t.y/WORLD.h)*112;ctx.fillText('◆',mx,my)}
+  ctx.fillStyle='#fbbf24';for(const b of STAR_BASES){if(state.story.star[b.id])continue;const mx=(W-168-14)+(b.x/WORLD.w)*168,my=(H-112-14)+(b.y/WORLD.h)*112;ctx.fillText('★',mx,my)}
   ctx.restore();
 }
 function draw3D(){
@@ -1554,7 +1587,7 @@ function startBattle(enemy,opts={}){
   if(!player){toast('Your whole team fainted. Head to the Heal Center!');return}
   state.active=state.team.indexOf(player);markDex(enemy.species,false);
   state.riding=false;updateRideBtn();
-  battle={enemy,player,wild:opts.wild||null,trainer:opts.trainer||null,trainerQueue:opts.trainerQueue||[],canCatch:!!opts.canCatch,busy:false,titan:opts.titan||null,finalRide:!!opts.finalRide};
+  battle={enemy,player,wild:opts.wild||null,trainer:opts.trainer||null,trainerQueue:opts.trainerQueue||[],canCatch:!!opts.canCatch,busy:false,titan:opts.titan||null,finalRide:!!opts.finalRide,raid:opts.raid||null,starBase:opts.starBase||null,penny:!!opts.penny};
   $('battle').classList.add('open');
   const rar=rarityOf(enemy.species);
   renderBattle(opts.trainer?`${opts.trainer.name}: “${opts.trainer.line}”`:rar==='legendary'?`★ A LEGENDARY ${SPECIES[enemy.species].name} appeared! Weaken it carefully — it is very hard to catch!`:rar==='mythical'?`✦ A MYTHICAL ${SPECIES[enemy.species].name} appeared at the shrine!`:enemy.shiny?`✨ A SHINY ${SPECIES[enemy.species].name} appeared! (1 in 226!) Catch it!`:rar==='rare'?`★ A rare ${SPECIES[enemy.species].name} appeared!`:`A wild ${SPECIES[enemy.species].name} appeared!`);
@@ -1577,6 +1610,18 @@ function endBattle(msg){
     const ride=state.team.find(c=>c.species===state.ride);if(ride){ride.level+=3;ride.maxHp=maxHp(ride);ride.hp=ride.maxHp}
     save();updateCoins();
     setTimeout(()=>showStory([{art:'🏆🐲',title:'BATTLE MODE UNLOCKED!',text:`${rideName()} roars with all its powers back! BATTLE MODE unlocked: your ride partner can FIGHT in battles (you cannot ride it while it fights) — and it also grants FLYING! Jump off anywhere and it never lands: soar over mountains, lakes, towns and trees, faster than ever. Principal Cleve and Professor Turo are so proud. The whole vale is yours!`}],()=>objective()),700);
+  }
+  if(battle&&battle.enemy.hp<=0&&battle.starBase&&!state.story.star[battle.starBase.id]){
+    const b=battle.starBase;state.story.star[b.id]=true;save();
+    const n=starCount();
+    setTimeout(()=>showStory([{art:'⭐🎒',title:`${b.name} raided! (${n}/9)`,text:n>=9?'Your floating phone buzzes. Penny whispers: “Y-you really beat every boss… I have something to tell you. Come talk to me by the academy. Please.”':`Your floating phone buzzes. Penny whispers: “Y-you did it… ${n} of 9 bases. The next one is the ${nextStarBase().name} ★. Thank you…”`}],()=>objective()),700);
+  }
+  if(battle&&battle.enemy.hp<=0&&battle.penny&&!state.story.pennyDone){
+    state.story.pennyDone=true;state.coins+=2000;save();updateCoins();
+    setTimeout(()=>showStory([
+      {art:'🎒✨',title:'The secret boss',text:'Penny takes off her hood. “It was me. I am Team Star’s boss. I started Team Star to protect my friends… but it got out of control. That is why I asked you to raid every base.”'},
+      {art:'🦊💜',title:'Friends again',text:'You defeated Penny and her Morphkit evolutions. She smiles a tiny shy smile. “T-thank you. Team Star will be a place for friends again — no more trouble. Morphkit and I… we are glad we met you.” +2000 coins!'}
+    ],()=>objective()),700);
   }
   battle=null;$('battle').classList.remove('open');
   if(wasWild){wilds=wilds.filter(w=>w!==wasWild);setTimeout(spawnWilds,1200)}
@@ -1629,6 +1674,24 @@ async function winBattle(){
   const enemy=battle.enemy;
   renderBattle(`${SPECIES[enemy.species].name} fainted!`);await wait(800);
   await gainXP(18+enemy.level*7);
+  if(battle.raid){
+    const r=battle.raid;r.left--;
+    const secs=Math.max(0,Math.round((r.deadline-Date.now())/1000));
+    if(Date.now()>r.deadline){endBattle(`⏰ Time up! The raid on ${r.base.name} failed with ${r.left} creatures left. Heal up and raid again!`);return}
+    if(r.left>0){
+      battle.enemy=makeCreature(choice(r.base.pool),r.lv);markDex(battle.enemy.species,false);battle.busy=false;
+      renderBattle(`⭐ RAID ${r.base.name}: ${20-r.left}/20 defeated! ${r.left} left · ⏱ ${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')} left. Another one charges in!`);
+      return;
+    }
+    const bossLv=16+starCount()*3;
+    const team=r.base.team.map(([sp,off])=>[sp,bossLv+off]);
+    battle.raid=null;battle.starBase=r.base;
+    battle.trainer={id:r.base.id,name:r.base.boss,reward:700+starCount()*200,badge:false,line:`You beat all 20?! Nobody raids ${r.base.name} and wins!`};
+    battle.trainerQueue=team.slice(1);
+    battle.enemy=makeCreature(team[0][0],team[0][1]);markDex(team[0][0],false);battle.busy=false;
+    renderBattle(`⭐ 20/20 defeated with ${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')} to spare! ${r.base.boss} storms out: “Face me!”`);
+    return;
+  }
   if(battle.trainer&&battle.trainerQueue&&battle.trainerQueue.length){
     const next=battle.trainerQueue.shift();
     battle.enemy=makeCreature(next[0],next[1]);markDex(next[0],false);battle.busy=false;
@@ -1772,9 +1835,30 @@ function buy(key,price,label){
   if(state.coins<price){toast('Not enough coins. Win battles to earn more.');return}
   state.coins-=price;state[key]++;save();closePanel();toast(`Bought 1 ${label}.`);if(battle)renderBattle();
 }
-$('healBtn').onclick=()=>{state.team.forEach(c=>c.hp=c.maxHp);save();toast(`Your whole team is fully healed at ${nearestHeal().name}!`)};
+$('healBtn').onclick=()=>{
+  const h=nearestHeal();
+  if(h.dist>240){toast(`👩‍⚕️ Nurse Joy is at the ${h.name}, about ${Math.round(h.dist)} steps away. Go there and give her your orbs to heal your team!`,5200);return}
+  const names=state.team.map(c=>SPECIES[c.species].name).join(', ')||'your team';
+  showStory([
+    {art:'👩‍⚕️💗',title:'Nurse Joy',text:`“Welcome to the ${h.name}! I’m Nurse Joy. Let me take your orbs and heal the creatures inside.” You hand Nurse Joy ${state.team.length} orb${state.team.length===1?'':'s'}: ${names}.`},
+    {art:'🔮✨🎵',title:'Healing…',text:'Nurse Joy places your orbs on the healing machine. Ding… ding… ding-ding-ding! 🎵 The orbs glow soft pink as every creature inside rests and recovers.'},
+    {art:'💖',title:'All healed!',text:`“Thank you for waiting! Your creatures are fully healed. We hope to see you again!” — Nurse Joy hands your orbs back with a smile.`}
+  ],()=>{state.team.forEach(c=>c.hp=c.maxHp);save();toast('💖 Nurse Joy healed your whole team!')});
+};
 $('interactBtn').onclick=()=>{
   if(battle)return;
+  const base=STAR_BASES.find(b=>!state.story.star[b.id]&&Math.hypot(state.x-b.x,state.y-b.y)<200);
+  if(base){startRaid(base);return}
+  if(Math.hypot(state.x-2370,state.y-1660)<120){
+    if(starCount()>=9&&!state.story.pennyDone){
+      showStory([{art:'🎒😳',title:'Penny’s secret',text:'Penny hugs her backpack. “I… I have to tell you the truth. I am Team Star’s boss. I asked you to raid the bases because I could not stop them myself. But I have to battle you now — for Team Star!”'}],()=>{
+        const team=[['cindermane',44],['brookmane',45],['voltmane',46],['fernmane',47],['frostmane',48],['ribbomane',50]];
+        startBattle(makeCreature(team[0][0],team[0][1]),{trainer:{id:'penny',name:'Penny, Team Star Boss',reward:1500,badge:false,line:'Morphkit and all its evolutions… we will give it everything!'},trainerQueue:team.slice(1),canCatch:false,penny:true});
+      });
+      return;
+    }
+    toast('🎒 '+pennyMessage(),7000);return;
+  }
   const titan=TITANS.find(t=>!state.story.herbas[t.id]&&Math.hypot(state.x-t.x,state.y-t.y)<190);
   if(titan){startTitanBattle(titan);return}
   if(herbaCount()>=5&&!state.story.finalDone&&Math.hypot(state.x-4100,state.y-640)<260){startFinalBattle();return}

@@ -26,6 +26,10 @@ Aven shares every sandwich with his sick partner Bramblefang, who recovers a lit
 
 Your training level starts at 10 and rises by 10 for every gym leader you beat, all the way to 100. A creature above your training level shakes its head and refuses to attack. Max creature level is 100.
 
+Penny, a shy girl with Morphkit and all its evolutions, asks you to raid nine Team Star bases of different types: defeat 20 creatures in 5 minutes at each base, then fight the boss. Beat every boss to learn Penny's secret and battle her.
+
+Every Heal Center has a Nurse Joy: give her your orbs and she heals the creatures inside on her healing machine.
+
 ## Play
 
 Open `index.html` in a browser, or serve the folder with any static host (for example GitHub Pages from the `main` branch root).
