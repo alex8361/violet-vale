@@ -18,6 +18,8 @@ Final-page legends include Mossnail, Snowleopard, Vesseldeer and Flamefish. At t
 
 Story mode: the day before the academy a mysterious dragon loses its powers, eats your mom's sandwich and becomes your ride partner. Principal Cleve starts the adventure, Professor Turo calls your floating phone, and with Aven you defeat five Titan bosses for the Herba Mystica to restore Sprint, Glide, Climb, Swim and High Jump — then battle the opposite dragon to unlock Battle Mode.
 
+After Principal Cleve's speech you choose to adventure first with Aven (Titan/Herba Mystica story) or Nemo (gym battle story) — both stories stay playable either way.
+
 ## Play
 
 Open `index.html` in a browser, or serve the folder with any static host (for example GitHub Pages from the `main` branch root).
