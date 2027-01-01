@@ -14,6 +14,8 @@ Views: Side view by default, with 3D Person (over-the-shoulder) and top-down Map
 
 Page two favorites include Violetknight and Emberknight, Serpental, Aurawolf, Illufox, Ragdoll, Arcanemane and Cloudwing.
 
+Final-page legends include Mossnail, Snowleopard, Vesseldeer and Flamefish. At the start you also choose a ride partner, Pyrodrake or Voltisaur, and can mount it anytime with the Ride button for a speed boost.
+
 ## Play
 
 Open `index.html` in a browser, or serve the folder with any static host (for example GitHub Pages from the `main` branch root).

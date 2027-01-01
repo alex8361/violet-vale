@@ -71,7 +71,7 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">VIOLET VALE<small>BUILD V12 · monster adventure</small></div>
+  <div class="card" id="title">VIOLET VALE<small>BUILD V13 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="btns">
@@ -91,6 +91,7 @@
 </div>
 <div id="actions">
   <button id="sprintBtn" class="secondary">Sprint</button>
+  <button id="rideBtn" class="secondary">Ride</button>
   <button id="interactBtn">Talk / Battle</button>
 </div>
 
@@ -104,6 +105,13 @@
   </div>
 </div>
 
+<div class="modal" id="rideModal">
+  <div class="sheet">
+    <h1>Choose your ride partner</h1>
+    <p class="muted">Two legendary dragons offer to carry you across the vale. Pick one — it joins your team and you can ride it anytime with the Ride button for a big speed boost.</p>
+    <div class="starters" id="rides" style="grid-template-columns:repeat(2,1fr)"></div>
+  </div>
+</div>
 <div class="modal" id="panelModal">
   <div class="sheet">
     <div class="row"><h2 id="panelTitle">Team</h2><span class="spacer"></span><button class="secondary" id="closePanel">Close</button></div>
@@ -128,7 +136,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V12';
+const BUILD = 'V13';
 const WORLD = {w:4800,h:3200};
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -281,6 +289,59 @@ Object.assign(SPECIES,{
 });
 Object.assign(HABITAT,{splashkarp:'Lake & Wetlands',serpental:'Lake & Wetlands (rare)',coincat:'Plains',regalpuma:'Plains',driftloon:'Crystal Forest',florabelle:'Grasslands',moletrio:'Desert / Plains',coaltoise:'Desert',volcanamel:'Desert',axeblade:'Crystal Forest (rare)',rageape:'Crystal Forest (rare)',aurawolf:'Plains (rare)',emberknight:'Desert (rare)',violetknight:'Crystal Forest (rare)',goomlet:'Lake & Wetlands',goodragon:'Lake & Wetlands (rare)',girafflet:'Plains',mukblob:'Crystal Forest',punkvolt:'Plains',shroomcap:'Grasslands',voltorblet:'Plains',magnetlet:'Plains',dittolet:'Grasslands (rare)',growlpup:'Grasslands / Plains',arcanemane:'Plains (rare)',ringbear:'Grasslands',cloudwing:'Icy Mountains (rare)',illufox:'Crystal Forest (rare)',ragdoll:'Crystal Forest (rare)',bananasaur:'Grasslands'});
 
+
+// ---- Hand-designed valley favorites, final pages ----
+Object.assign(SPECIES,{
+ mantisblade:{name:'Mantisblade',type:'grass',color:'#22c55e',color2:'#dcfce7',shape:'spider',rarity:'uncommon',hp:72,atk:102,def:60,spd:104,moves:['Vine Snap','Sky Dive','Quick Jab','Bloom Burst'],catch:35,desc:'Scythe arms flash faster than the eye can follow.'},
+ crimsonclaw:{name:'Crimsonclaw',type:'rock',color:'#dc2626',color2:'#fca5a5',shape:'spider',rarity:'rare',hp:80,atk:112,def:88,spd:74,moves:['Crystal Slam','Quick Jab','Earth Shake','Shadow Nip'],catch:20,desc:'Steel pincers with eye-spots that never blink.'},
+ hornbeetle:{name:'Hornbeetle',type:'grass',color:'#2563eb',color2:'#93c5fd',shape:'spider',rarity:'uncommon',hp:84,atk:104,def:78,spd:70,moves:['Vine Snap','Earth Shake','Quick Jab','Bloom Burst'],catch:35,desc:'Its great horn can toss boulders skyward.'},
+ sandcroc:{name:'Sandcroc',type:'ground',color:'#b45309',color2:'#fde68a',shape:'dragon',hp:60,atk:72,def:52,spd:62,moves:['Mud Slap','Quick Jab','Earth Shake','Shadow Nip'],catch:65,desc:'Only its eyes peek above the desert sand.'},
+ dunecroc:{name:'Dunecroc',type:'ground',color:'#dc2626',color2:'#fef3c7',shape:'dragon',rarity:'uncommon',hp:92,atk:110,def:74,spd:84,moves:['Earth Shake','Shadow Nip','Mud Slap','Crystal Slam'],catch:30,desc:'A striped desert croc with sunglasses-like markings.'},
+ sunmoth:{name:'Sunmoth',type:'fire',color:'#f97316',color2:'#fde68a',shape:'butterfly',rarity:'rare',hp:92,atk:108,def:70,spd:96,moves:['Flame Rush','Solar Flare','Gust','Sky Dive'],catch:18,desc:'Six fiery wings scatter embers like sunrise.'},
+ skydrake:{name:'Skydrake',type:'flying',color:'#38bdf8',color2:'#ef4444',shape:'dragon',rarity:'rare',hp:98,atk:118,def:80,spd:104,moves:['Sky Dive','Gust','Moon Pulse','Earth Shake'],catch:15,desc:'Crimson wings carry it above the storm clouds.'},
+ hammerfae:{name:'Hammerfae',type:'fairy',color:'#f9a8d4',color2:'#c4b5fd',shape:'puff',rarity:'rare',hp:92,atk:108,def:76,spd:70,moves:['Petal Kiss','Crystal Slam','Ribbon Beam','Earth Shake'],catch:20,desc:'A pink smith with a hammer bigger than itself.'},
+ hatwitch:{name:'Hatwitch',type:'fairy',color:'#7dd3fc',color2:'#fdf2f8',shape:'puff',rarity:'rare',hp:84,atk:104,def:82,spd:66,moves:['Petal Kiss','Moon Pulse','Ribbon Beam','Bloom Burst'],catch:20,desc:'A calm witch whose hat claw does the talking.'},
+ grimmtroll:{name:'Grimmtroll',type:'ghost',color:'#312e81',color2:'#4ade80',shape:'puff',rarity:'rare',hp:100,atk:112,def:74,spd:66,moves:['Shadow Nip','Moon Pulse','Earth Shake','Quick Jab'],catch:20,desc:'Hair like a forest, grin like a thunderstorm.'},
+ herofin:{name:'Herofin',type:'water',color:'#38bdf8',color2:'#ffffff',shape:'fish',rarity:'uncommon',hp:86,atk:100,def:72,spd:106,moves:['Wave Crash','Bubble Jet','Quick Jab','Sky Dive'],catch:30,desc:'A heroic dolphin that rescues swimmers at the lake.'},
+ wheelizard:{name:'Wheelizard',type:'normal',color:'#65a30d',color2:'#fef9c3',shape:'dragon',rarity:'uncommon',hp:80,atk:88,def:72,spd:104,moves:['Quick Jab','Earth Shake','Vine Snap','Shadow Nip'],catch:40,desc:'It curls into a wheel and races the valley roads.'},
+ puppeteer:{name:'Puppeteer',type:'ghost',color:'#78716c',color2:'#fde68a',shape:'puff',rarity:'uncommon',hp:76,atk:102,def:70,spd:72,moves:['Shadow Nip','Moon Pulse','Quick Jab','Prism Beam'],catch:35,desc:'A zipper-mouthed doll spirit seeking a friend.'},
+ luchahawk:{name:'Luchahawk',type:'flying',color:'#22c55e',color2:'#ef4444',shape:'bird',rarity:'uncommon',hp:80,atk:102,def:66,spd:108,moves:['Sky Dive','Gust','Quick Jab','Flame Rush'],catch:35,desc:'A masked wrestler hawk. The crowd goes wild.'},
+ sonibat:{name:'Sonibat',type:'flying',color:'#312e81',color2:'#c084fc',shape:'bird',rarity:'uncommon',hp:84,atk:92,def:72,spd:104,moves:['Gust','Sky Dive','Moon Pulse','Shadow Nip'],catch:35,desc:'Speaker ears blast sonic waves across canyons.'},
+ catapultdrake:{name:'Catapultdrake',type:'ghost',color:'#0f766e',color2:'#fda4af',shape:'dragon',rarity:'rare',hp:92,atk:112,def:72,spd:110,moves:['Shadow Nip','Sky Dive','Moon Pulse','Prism Beam'],catch:18,desc:'It launches its little ones like living arrows.'},
+ plasmite:{name:'Plasmite',type:'electric',color:'#f97316',color2:'#7dd3fc',shape:'ghost',rarity:'uncommon',hp:62,atk:92,def:62,spd:102,moves:['Spark','Volt Fang','Shadow Nip','Tempest Bolt'],catch:45,desc:'A plasma sprite that loves to possess appliances.'},
+ tombhound:{name:'Tombhound',type:'ghost',color:'#e7e5e4',color2:'#a8a29e',shape:'fox',rarity:'rare',hp:90,atk:104,def:84,spd:62,moves:['Shadow Nip','Moon Pulse','Earth Shake','Quick Jab'],catch:22,desc:'A shaggy guardian hound of ancient tombs.'},
+ koalala:{name:'Koalala',type:'normal',color:'#93c5fd',color2:'#ffffff',shape:'puff',hp:72,atk:76,def:66,spd:52,moves:['Tackle','Quick Jab','Vine Snap','Earth Shake'],catch:65,desc:'It naps hugging its favorite log. Always.'},
+ tyrantrex:{name:'Tyrantrex',type:'rock',color:'#65a30d',color2:'#fef9c3',shape:'dragon',rarity:'rare',hp:108,atk:120,def:100,spd:62,moves:['Crystal Slam','Earth Shake','Shadow Nip','Pebble Toss'],catch:15,desc:'An armored tyrant whose footsteps shake mountains.'},
+ icecube:{name:'Icecube',type:'ice',color:'#bae6fd',color2:'#ffffff',shape:'puff',rarity:'uncommon',hp:70,atk:78,def:84,spd:58,moves:['Frost Breath','Aurora Beam','Quick Jab','Bubble Jet'],catch:45,desc:'A penguin with an ice cube for a head.'},
+ sandcastle:{name:'Sandcastle',type:'ground',color:'#f59e0b',color2:'#fef3c7',shape:'rock',rarity:'uncommon',hp:92,atk:88,def:100,spd:38,moves:['Mud Slap','Earth Shake','Shadow Nip','Crystal Slam'],catch:35,desc:'A haunted sandcastle. Mind the shovel.'},
+ slowkinglet:{name:'Slowkinglet',type:'water',color:'#f9a8d4',color2:'#fef3c7',shape:'puff',rarity:'rare',hp:100,atk:96,def:92,spd:44,moves:['Wave Crash','Moon Pulse','Bubble Jet','Aurora Beam'],catch:22,desc:'A royal sage with a shell crown of wisdom.'},
+ kelpdrake:{name:'Kelpdrake',type:'water',color:'#7c2d12',color2:'#a3e635',shape:'serpent',rarity:'uncommon',hp:86,atk:96,def:84,spd:62,moves:['Wave Crash','Vine Snap','Bubble Jet','Moon Pulse'],catch:35,desc:'A kelp dragon drifting in the lake weeds.'},
+ eelord:{name:'Eelord',type:'electric',color:'#1e3a8a',color2:'#fde047',shape:'serpent',rarity:'uncommon',hp:88,atk:106,def:72,spd:66,moves:['Volt Fang','Spark','Wave Crash','Tempest Bolt'],catch:35,desc:'Its sucker hands drain batteries and foes alike.'},
+ wingdrake:{name:'Wingdrake',type:'flying',color:'#f59e0b',color2:'#fef3c7',shape:'dragon',rarity:'rare',hp:104,atk:118,def:92,spd:86,moves:['Sky Dive','Gust','Flame Rush','Moon Pulse'],catch:15,desc:'A gentle orange dragon that delivers mail by air.'},
+ frostmothlet:{name:'Frostmothlet',type:'ice',color:'#e0f2fe',color2:'#ffffff',shape:'butterfly',rarity:'uncommon',hp:78,atk:92,def:66,spd:72,moves:['Frost Breath','Aurora Beam','Gust','Sky Dive'],catch:40,desc:'Snowy wings that sparkle in moonlight.'},
+ yetipine:{name:'Yetipine',type:'ice',color:'#f8fafc',color2:'#65a30d',shape:'puff',rarity:'rare',hp:104,atk:106,def:84,spd:56,moves:['Frost Breath','Aurora Beam','Vine Snap','Earth Shake'],catch:20,desc:'A pine-tree yeti of the frozen peaks.'},
+ frostwhale:{name:'Frostwhale',type:'ice',color:'#7dd3fc',color2:'#ffffff',shape:'fish',rarity:'rare',hp:116,atk:102,def:88,spd:58,moves:['Frost Breath','Aurora Beam','Wave Crash','Earth Shake'],catch:18,desc:'A land whale that plows through snowdrifts.'},
+ snowfoxlet:{name:'Snowfoxlet',type:'ice',color:'#f8fafc',color2:'#bae6fd',shape:'fox',rarity:'uncommon',hp:76,atk:94,def:68,spd:98,moves:['Frost Breath','Aurora Beam','Moon Pulse','Quick Jab'],catch:35,desc:'A snowy fox spirit with flowing icy hair.'},
+ chessking:{name:'Chessking',type:'rock',color:'#292524',color2:'#facc15',shape:'knight',rarity:'rare',hp:96,atk:114,def:92,spd:60,moves:['Crystal Slam','Shadow Nip','Earth Shake','Quick Jab'],catch:18,desc:'A blade-crowned king who never rises from his seat.'},
+ hydrabyte:{name:'Hydrabyte',type:'ghost',color:'#312e81',color2:'#c084fc',shape:'dragon',rarity:'rare',hp:100,atk:118,def:84,spd:92,moves:['Moon Pulse','Shadow Nip','Sky Dive','Prism Beam'],catch:15,desc:'Three heads, one very bad temper.'},
+ tuskelephant:{name:'Tuskelephant',type:'ground',color:'#b45309',color2:'#fef3c7',shape:'dragon',rarity:'rare',hp:112,atk:116,def:96,spd:64,moves:['Earth Shake','Crystal Slam','Mud Slap','Quick Jab'],catch:18,desc:'An ancient tusked giant of the savanna.'},
+ ironmothlet:{name:'Ironmothlet',type:'fire',color:'#f59e0b',color2:'#fde68a',shape:'butterfly',rarity:'rare',hp:88,atk:110,def:70,spd:100,moves:['Flame Rush','Solar Flare','Sky Dive','Spark'],catch:20,desc:'A solar moth from a shining future.'}
+});
+Object.assign(HABITAT,{mantisblade:'Grasslands',crimsonclaw:'Crystal Forest (rare)',hornbeetle:'Grasslands',sandcroc:'Desert',dunecroc:'Desert',sunmoth:'Desert (rare)',skydrake:'Icy Mountains (rare)',hammerfae:'Grasslands (rare)',hatwitch:'Crystal Forest (rare)',grimmtroll:'Crystal Forest (rare)',herofin:'Lake & Wetlands',wheelizard:'Plains',puppeteer:'Crystal Forest',luchahawk:'Plains',sonibat:'Crystal Forest',catapultdrake:'Crystal Forest (rare)',plasmite:'Plains',tombhound:'Crystal Forest (rare)',koalala:'Grasslands',tyrantrex:'Icy Mountains (rare)',icecube:'Icy Mountains',sandcastle:'Desert',slowkinglet:'Lake & Wetlands (rare)',kelpdrake:'Lake & Wetlands',eelord:'Lake & Wetlands',wingdrake:'Plains (rare)',frostmothlet:'Icy Mountains',yetipine:'Icy Mountains (rare)',frostwhale:'Icy Mountains (rare)',snowfoxlet:'Icy Mountains',chessking:'Crystal Forest (rare)',hydrabyte:'Crystal Forest (rare)',tuskelephant:'Plains (rare)',ironmothlet:'Desert (rare)'});
+
+
+// ---- Final-page legends ----
+Object.assign(SPECIES,{
+ ironhydra:{name:'Ironhydra',type:'ghost',color:'#1e293b',color2:'#ec4899',shape:'dragon',rarity:'rare',hp:94,atk:112,def:80,spd:102,moves:['Shadow Nip','Sky Dive','Moon Pulse','Prism Beam'],catch:18,desc:'A three-headed iron dragon from a shining future.'},
+ thornzilla:{name:'Thornzilla',type:'electric',color:'#65a30d',color2:'#a3e635',shape:'dragon',rarity:'rare',hp:108,atk:112,def:96,spd:64,moves:['Volt Fang','Earth Shake','Crystal Slam','Spark'],catch:18,desc:'Glowing thorn plates hum with storm power.'},
+ mossnail:{name:'Mossnail',type:'grass',color:'#78716c',color2:'#a3e635',shape:'blob',rarity:'legendary',hp:120,atk:96,def:110,spd:42,moves:['Bloom Burst','Earth Shake','Vine Snap','Moon Pulse'],catch:8,desc:'An ancient moss snail carrying a ruined shrine.'},
+ snowleopard:{name:'Snowleopard',type:'ice',color:'#f8fafc',color2:'#bae6fd',shape:'cat',rarity:'legendary',hp:104,atk:122,def:80,spd:124,moves:['Frost Breath','Aurora Beam','Shadow Nip','Quick Jab'],catch:8,desc:'Twin ice fangs, silent paws, winter incarnate.'},
+ vesseldeer:{name:'Vesseldeer',type:'ground',color:'#57534e',color2:'#a8a29e',shape:'dragon',rarity:'legendary',hp:124,atk:104,def:112,spd:56,moves:['Earth Shake','Crystal Slam','Mud Slap','Moon Pulse'],catch:8,desc:'A bronze vessel deer that shakes the earth.'},
+ flamefish:{name:'Flamefish',type:'fire',color:'#dc2626',color2:'#fb923c',shape:'fish',rarity:'legendary',hp:100,atk:122,def:76,spd:108,moves:['Solar Flare','Flame Rush','Shadow Nip','Ember'],catch:8,desc:'A goldfish wreathed in cursed flames.'},
+ valiantblade:{name:'Valiantblade',type:'fairy',color:'#a7f3d0',color2:'#f9a8d4',shape:'knight',rarity:'rare',hp:92,atk:116,def:84,spd:112,moves:['Petal Kiss','Ribbon Beam','Quick Jab','Moon Pulse'],catch:15,desc:'A green-white blade dancer of the future.'}
+});
+Object.assign(HABITAT,{ironhydra:'Crystal Forest (rare)',thornzilla:'Plains (rare)',mossnail:'Grasslands (legendary)',snowleopard:'Icy Mountains (legendary)',vesseldeer:'Desert (legendary)',flamefish:'Desert (legendary)',valiantblade:'Crystal Forest (rare)'});
+
 // ---- Valley expansion: generated species bring the Dex to exactly 400 ----
 const GEN_TYPES=[
  {type:'grass',habitat:'Grasslands',colors:['#22c55e','#16a34a','#65a30d','#059669'],lite:'#bbf7d0',moves:['Vine Snap','Bloom Burst','Quick Jab','Earth Shake'],pre:['Fern','Moss','Briar','Clover','Petal','Thorn','Willow','Sprout','Meadow','Juniper','Alder','Sorrel'],suf:['kit','pup','sprite','horn','tail','wing','bloom','shade','hopper','mane','let','fang']},
@@ -350,7 +411,7 @@ const ITEMS={
   escapeRope:{name:'Escape Rope',price:150,desc:'Teleport to the Academy (Bag)'}
 };
 const STONE_EVOLVE={fireStone:{cindercub:'pyrolynx',smokitten:'ashlynx',morphkit:'cindermane'},grassStone:{sproutle:'bloomhorn',mossprite:'verdantler',morphkit:'fernmane'},waterStone:{brookfin:'tidalune',puddlet:'tidalsaur',morphkit:'brookmane'},thunderStone:{voltrix:'galvaneer',morphkit:'voltmane'},iceStone:{frostkit:'glacifox',morphkit:'frostmane'},moonStone:{shadimp:'umbraith',morphkit:'noctmane'},earthStone:{dunepup:'terrhound',morphkit:'dunemane'},skyStone:{galeep:'stratowl',morphkit:'zephmane'},fairyStone:{petalune:'bloomfae',morphkit:'ribbomane'}};
-const EVOLVE = {cindercub:'pyrolynx',brookfin:'tidalune',sproutle:'bloomhorn',leafmew:'leafprowl',embercroc:'blazecroc',quacklet:'quackdancer',voltil:'raivolt',cragpup:'cragwolf',splashkarp:'serpental',coincat:'regalpuma',goomlet:'goodragon',growlpup:'arcanemane'};
+const EVOLVE = {cindercub:'pyrolynx',brookfin:'tidalune',sproutle:'bloomhorn',leafmew:'leafprowl',embercroc:'blazecroc',quacklet:'quackdancer',voltil:'raivolt',cragpup:'cragwolf',splashkarp:'serpental',coincat:'regalpuma',goomlet:'goodragon',growlpup:'arcanemane',sandcroc:'dunecroc'};
 const TYPE_CHART = {
   fire:{grass:2,ice:2,water:.5,fire:.5,rock:.5}, water:{fire:2,rock:2,grass:.5,water:.5},
   grass:{water:2,rock:2,fire:.5,grass:.5,flying:.5}, electric:{water:2,flying:2,grass:.5,electric:.5,rock:0},
@@ -408,7 +469,7 @@ let state = load() || {
   started:false,x:2360,y:1520,team:[],box:[],coins:500,orbs:8,potions:3,badges:0,defeated:{},active:0,dex:{},mythical:{},items:{},repelUntil:0
 };
 if(state.x<=2400&&state.y<=1600&&state.started){state.x*=2;state.y*=2}
-state.dex=state.dex||{};state.mythical=state.mythical||{};state.items=state.items||{};state.repelUntil=state.repelUntil||0;
+state.dex=state.dex||{};state.ride=state.ride||null;state.riding=!!state.riding;state.mythical=state.mythical||{};state.items=state.items||{};state.repelUntil=state.repelUntil||0;
 (state.team||[]).concat(state.box||[]).forEach(c=>{if(c&&SPECIES[c.species])markDex(c.species,true)});
 function markDex(id,caught,shiny){const d=state.dex[id]=state.dex[id]||{};d.seen=true;if(caught)d.caught=true;if(shiny)d.shiny=true}
 let wilds=[];
@@ -695,12 +756,34 @@ function showStarters(){
   }).join('');
   document.querySelectorAll('[data-starter]').forEach(el=>el.onclick=()=>{
     state.started=true;state.team=[makeCreature(el.dataset.starter,5)];state.active=0;markDex(el.dataset.starter,true);
-    $('starterModal').classList.remove('open');save();objective();spawnWilds();setInterval(()=>{if(state.started&&!battle)spawnWilds()},240000);updateCoins();
-    toast(`You chose ${SPECIES[el.dataset.starter].name}! Walk into a wild creature to battle.`);
+    $('starterModal').classList.remove('open');save();objective();spawnWilds();setInterval(()=>{if(state.started&&!battle)spawnWilds()},240000);updateCoins();updateRideBtn();if(state.started&&!state.ride)setTimeout(showRides,800);
+    toast(`You chose ${SPECIES[el.dataset.starter].name}! Now choose your ride partner.`);
+    showRides();
   });
   $('starterModal').classList.add('open');
 }
 
+
+function showRides(){
+  $('rides').innerHTML=['pyrodrake','voltisaur'].map(id=>{
+    const sp=SPECIES[id];
+    return `<div class="starter" data-ride="${id}">${creatureSVG(id,150)}<h3>${sp.name}</h3><span class="type">${id==='pyrodrake'?'Scarlet ride':'Violet ride'} · ${sp.type}</span><p class="muted">${sp.desc}</p></div>`;
+  }).join('');
+  document.querySelectorAll('[data-ride]').forEach(el=>el.onclick=()=>{
+    state.ride=el.dataset.ride;
+    if(!state.team.some(c=>c.species===state.ride)&&state.team.length<6)state.team.push(makeCreature(state.ride,10));
+    markDex(state.ride,true);state.riding=true;
+    $('rideModal').classList.remove('open');save();updateRideBtn();
+    toast(`🏇 ${SPECIES[state.ride].name} joined you! Tap Ride to mount or dismount. Riding is much faster.`,5200);
+  });
+  $('rideModal').classList.add('open');
+}
+function updateRideBtn(){$('rideBtn').textContent=state.riding?'Dismount':'Ride'}
+$('rideBtn').onclick=()=>{
+  if(!state.ride){showRides();return}
+  state.riding=!state.riding;save();updateRideBtn();
+  toast(state.riding?`🏇 Riding ${SPECIES[state.ride].name}! Speed boost on.`:'You dismounted.');
+};
 // Deterministic scenery
 function seeded(n){let x=Math.sin(n*999.91)*10000;return x-Math.floor(x)}
 const trees=[];for(let i=0;i<420;i++){const x=80+seeded(i+1)*4640,y=80+seeded(i+300)*3040;if(Math.hypot(x-2360,y-1300)<520)continue;if(Math.hypot((x-840)/660,(y-2240)/420)<1.15)continue;if(x>2900&&y>1760)continue;if(x>3100&&y<1300&&seeded(i+555)>.25)continue;trees.push({x,y,r:24+seeded(i+700)*22,hue:seeded(i+900)})}
@@ -728,12 +811,12 @@ function blocked(x,y){
 }
 function spawnWilds(){
   const zones=[
-    {name:'Grasslands',common:['sproutle','mossprite','thistlehog','galeep','voltrix','leafmew','corvlet','lullipuff'],uncommon:['petalune','emberjay','prismwing','tarantwig','florabelle','shroomcap','ringbear','bananasaur'],rare:['lunamoth','morphkit','floramask','hivequeen','dittolet'],legendary:'solmane',x:[140,880],y:[140,700],lvl:[3,7]},
-    {name:'Lake & Wetlands',common:['brookfin','puddlet','tidepup','galeep','quacklet','quackache','splashkarp','goomlet'],uncommon:['coralisk','galvaneel','zephyrel','bubblebun'],rare:['galvaneel','serpental','goodragon'],legendary:'tempestrix',x:[140,880],y:[860,1480],lvl:[5,9]},
-    {name:'Desert',common:['dunepup','cindercub','smokitten','pebblit','embercroc'],uncommon:['magmollusk','bouldash','ferrolet','emberhound','coaltoise','volcanamel','moletrio'],rare:['thornback','dirgesaur','pyrodrake','emberknight'],legendary:'terralith',x:[1520,2280],y:[940,1500],lvl:[7,12]},
-    {name:'Icy Mountains',common:['frostkit','zephyrel','umbraven','pebblit','cragpup'],uncommon:['glacierm','frostkit'],rare:['glacierm','frostsaur','cragwolf','cloudwing'],legendary:'lunastag',x:[1600,2280],y:[130,620],lvl:[9,14]},
-    {name:'Crystal Forest',common:['shadimp','umbraven','mossprite','zephyrel','driftloon','mukblob'],uncommon:['crystail','lunamoth','ferrolet'],rare:['crystail','grinshade','sylphine','goldsprite','violetknight','illufox','ragdoll','axeblade','rageape'],legendary:'moonwing',x:[1580,2280],y:[640,880],lvl:[8,13]},
-    {name:'Plains',common:['voltrix','thistlehog','dunepup','galeep','voltil','trufflet','coincat','voltorblet','growlpup'],uncommon:['emberjay','bouldash','emberhawk','raivolt','regalpuma','girafflet','punkvolt','magnetlet'],rare:['thornback','morphkit','noctilynx','aurawolf','arcanemane'],legendary:'voltisaur',legendary:null,x:[900,1460],y:[1040,1500],lvl:[5,10]}
+    {name:'Grasslands',common:['sproutle','mossprite','thistlehog','galeep','voltrix','leafmew','corvlet','lullipuff'],uncommon:['petalune','emberjay','prismwing','tarantwig','florabelle','shroomcap','ringbear','bananasaur','mantisblade','hornbeetle','koalala'],rare:['lunamoth','morphkit','floramask','hivequeen','dittolet','hammerfae','mossnail'],legendary:'solmane',x:[140,880],y:[140,700],lvl:[3,7]},
+    {name:'Lake & Wetlands',common:['brookfin','puddlet','tidepup','galeep','quacklet','quackache','splashkarp','goomlet'],uncommon:['coralisk','galvaneel','zephyrel','bubblebun','herofin','kelpdrake','eelord'],rare:['galvaneel','serpental','goodragon','slowkinglet'],legendary:'tempestrix',x:[140,880],y:[860,1480],lvl:[5,9]},
+    {name:'Desert',common:['dunepup','cindercub','smokitten','pebblit','embercroc','sandcroc'],uncommon:['magmollusk','bouldash','ferrolet','emberhound','coaltoise','volcanamel','moletrio','dunecroc','sandcastle'],rare:['thornback','dirgesaur','pyrodrake','emberknight','sunmoth','ironmothlet','vesseldeer','flamefish'],legendary:'terralith',x:[1520,2280],y:[940,1500],lvl:[7,12]},
+    {name:'Icy Mountains',common:['frostkit','zephyrel','umbraven','pebblit','cragpup'],uncommon:['glacierm','frostkit','icecube','frostmothlet','snowfoxlet'],rare:['glacierm','frostsaur','cragwolf','cloudwing','skydrake','tyrantrex','yetipine','frostwhale','snowleopard'],legendary:'lunastag',x:[1600,2280],y:[130,620],lvl:[9,14]},
+    {name:'Crystal Forest',common:['shadimp','umbraven','mossprite','zephyrel','driftloon','mukblob','puppeteer','sonibat'],uncommon:['crystail','lunamoth','ferrolet'],rare:['crystail','grinshade','sylphine','goldsprite','violetknight','illufox','ragdoll','axeblade','rageape','crimsonclaw','hatwitch','grimmtroll','catapultdrake','tombhound','chessking','hydrabyte','ironhydra','valiantblade'],legendary:'moonwing',x:[1580,2280],y:[640,880],lvl:[8,13]},
+    {name:'Plains',common:['voltrix','thistlehog','dunepup','galeep','voltil','trufflet','coincat','voltorblet','growlpup'],uncommon:['emberjay','bouldash','emberhawk','raivolt','regalpuma','girafflet','punkvolt','magnetlet','wheelizard','luchahawk','plasmite'],rare:['thornback','morphkit','noctilynx','aurawolf','arcanemane','wingdrake','tuskelephant','thornzilla'],legendary:'voltisaur',legendary:null,x:[900,1460],y:[1040,1500],lvl:[5,10]}
   ];
   for(const z of zones){z.x=z.x.map(v=>v*2);z.y=z.y.map(v=>v*2);const g=GEN_BY_HABITAT[z.name];if(g){z.common.push(...g.common);z.uncommon.push(...g.uncommon);z.rare.push(...g.rare)}}
   wilds=[];
@@ -1033,9 +1116,11 @@ function drawSide(){
     const sc=clamp(1+o.dy/950,.34,1.55);
     drawObjectSide(o,sx,gy,sc);
   }
-  drawHumanSide(W/2,H*.845,1.55,facing);
+  ctx.save();ctx.strokeStyle='rgba(255,255,255,.95)';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(W/2,Math.min(H*.80,H-190)+4,58,14,0,0,7);ctx.stroke();ctx.restore();
+  if(state.riding&&state.ride){const gy=Math.min(H*.80,H-190);drawCreatureMap({species:state.ride,phase:0},W/2,gy-46,2.5);drawHumanSide(W/2,gy-86,1.25,facing)}
+  else drawHumanSide(W/2,Math.min(H*.80,H-190),1.55,facing);
   ctx.font='900 15px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';
-  ctx.fillText('YOU',W/2,H*.845-238);
+  ctx.fillText('YOU',W/2,Math.min(H*.80,H-190)-238);
   drawMinimapSmall();
 }
 function draw3D(){
@@ -1290,7 +1375,7 @@ function update(dt){
     if(keys.left)dx-=1;if(keys.right)dx+=1;if(keys.up)dy-=1;if(keys.down)dy+=1;
     if(dx||dy)yaw=Math.atan2(dy,dx);
   }
-  const speed=(keys.sprint||sprintTouch)?520:320;
+  const speed=((keys.sprint||sprintTouch)?520:320)*(state.riding?1.9:1);
   moving=!!(dx||dy);if(dx)facing=dx>0?1:-1;if(dy)facingY=dy>0?1:-1;if(moving)walkPhase+=dt*11;
   if(dx||dy){const len=Math.hypot(dx,dy);const nx=state.x+dx/len*speed*dt,ny=state.y+dy/len*speed*dt;
     if(!blocked(nx,state.y))state.x=nx;if(!blocked(state.x,ny))state.y=ny;}
