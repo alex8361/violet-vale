@@ -86,7 +86,7 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V110 · monster adventure</small></div>
+  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V111 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="card" id="trainPill" title="Your training level: creatures above it will disobey">🎓 Training Lv.<b id="trainCount">10</b></div>
@@ -195,7 +195,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V110';
+const BUILD = 'V111';
 const WORLD = {w:288000,h:192000}; // HUGE map: each section is about 100,000 steps across
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -1191,7 +1191,7 @@ const hills=[];for(let i=0;i<800;i++){hills.push({x:4000+seeded(i+51000)*280000,
 const mountains=[];for(let i=0;i<900;i++){mountains.push({x:189600+seeded(i+3100)*91200,y:1080+seeded(i+3400)*62400,r:55+seeded(i+3700)*70})}
 const cacti=[];for(let i=0;i<1600;i++){cacti.push({x:180000+seeded(i+4100)*98400,y:110400+seeded(i+4400)*72000,s:.7+seeded(i+4700)*.7})}
 const buildings=[
-  {x:121200,y:62400,w:340,h:150,name:'Violet Academy',roof:'#6d28d9'},
+  {x:118600,y:58600,w:5200,h:3100,name:'🎓 Ledgends of Vale Academy — HUGE school! Talk at the door to go in',roof:'#6d28d9'},
   {x:99600,y:91200,w:190,h:110,name:'Pokemon Center',roof:'#db2777'},
   ...TOWNS.flatMap((t,i)=>{const off=[[5200,-2400],[5200,1800],[-5600,-2200],[-5600,2000],[-5600,-2400],[4800,2200]][i];
     return [
@@ -1753,7 +1753,6 @@ function collectObjects(){
   for(const b of buildings)objs.push({kind:'building',x:b.x+b.w/2,y:b.y+b.h,b});
   for(const t of TOWNS)objs.push({kind:'town',x:t.x,y:t.y-150,name:t.name});
   for(const tr of TRAINERS)objs.push({kind:'trainer',x:tr.x,y:tr.y,tr});
-  for(const st of STAFF)objs.push({kind:'staff',x:st.x,y:st.y,st});
   poofs=poofs.filter(pf=>Date.now()<pf.until);for(const pf of poofs)objs.push({kind:'poof',x:pf.x,y:pf.y,label:pf.label,until:pf.until});
   for(const w of wilds)if(Math.abs(w.x-state.x)<9000&&Math.abs(w.y-state.y)<9000)objs.push({kind:'wild',x:w.x,y:w.y,w});
   for(const d of GROUND_DISCS)if(!(state.collectedDiscs||[]).includes(d.id))objs.push({kind:'disc',x:d.x,y:d.y,d});
@@ -2071,6 +2070,7 @@ function draw3D(){
 }
 
 function draw(){
+  if(insideAcademy){drawAcademyInterior();return}
   if(viewMode==='side'){drawSide();return}
   if(viewMode==='3d'){draw3D();return}
   const zoom=W<720?1.02:1.14;
@@ -2275,6 +2275,11 @@ function draw(){
 }
 function update(dt){
   if(!state.started||battle||document.querySelector('.modal.open'))return;
+  if(insideAcademy){let dx=0,dy=0;if(keys.left)dx-=1;if(keys.right)dx+=1;if(keys.up)dy-=1;if(keys.down)dy+=1;
+    moving=!!(dx||dy);if(dx)facing=dx>0?1:-1;if(dy)facingY=dy>0?1:-1;if(moving){faceAngle=Math.atan2(dy,dx);walkPhase+=dt*11;
+    const sp=(keys.sprint||sprintTouch)?430:255,len=Math.hypot(dx,dy);
+    inX=clamp(inX+dx/len*sp*dt,70,IN_W-70);inY=clamp(inY+dy/len*sp*dt,90,IN_H-40)}
+    updateTalkBtn();return}
   let dx=0,dy=0;
   if(viewMode==='3d'){
     if(keys.left)yaw-=2.4*dt;if(keys.right)yaw+=2.4*dt;
@@ -2615,7 +2620,7 @@ async function allyTurns(){
   for(const a of battle.allies){
     if(!battle||battle.enemy.hp<=0)return;
     const mv=choice(SPECIES[a.creature.species].moves);
-    await doAttack(a.creature,battle.enemy,mv,a.name+'\'s '+SPECIES[a.creature.species].name);
+    await doAttack(a.creature,battle.enemy,mv,a.name+'’s '+SPECIES[a.creature.species].name);
     if(battle&&battle.enemy.hp<=0){await winBattle();return}
   }
 }
@@ -3099,15 +3104,60 @@ let currentTest=null;
 // Academy staff stand in front of the Academy building — walk up to a teacher to take their class!
 const STAFF=TEACHERS.map((t,i)=>({id:t.id,x:120840+i*190,y:67200,label:t.icon+' '+t.name}));
 STAFF.push({id:'principal',x:121370,y:69200,label:'🎓 Principal Cleve'});
+
+// 🏫 HUGE ACADEMY INTERIOR — go inside, walk the halls, visit each teacher's room + Principal
+let insideAcademy=false,inX=1300,inY=1330;
+const IN_W=2600,IN_H=1500;
+const ROOM_POS={math:[330,300],nurse:[830,300],principal:[1300,270],biology:[1770,300],art:[2270,300],training:[330,1150],cooking:[830,1150],history:[1770,1150],music:[2270,1150]};
+function enterAcademy(){insideAcademy=true;inX=1300;inY=1330;state.riding=false;toast('🏫 You went INSIDE the huge Academy! Walk to a teacher’s room and press Talk / Battle. Principal Cleve is top-center. Exit is at the bottom.',7000)}
+function exitAcademy(){insideAcademy=false;state.x=121200;state.y=62200;cam.x=null;toast('🚪 You left the Academy.')}
+function drawAcademyInterior(){
+  const zoom=Math.min(W/IN_W,H/IN_H)*1.55;
+  const camIX=clamp(inX-W/zoom/2,0,Math.max(0,IN_W-W/zoom)),camIY=clamp(inY-H/zoom/2,0,Math.max(0,IN_H-H/zoom));
+  ctx.fillStyle='#2a1b4a';ctx.fillRect(0,0,W,H);
+  ctx.save();ctx.scale(zoom,zoom);ctx.translate(-camIX,-camIY);
+  ctx.fillStyle='#e7ddc8';ctx.fillRect(0,0,IN_W,IN_H); // hall floor
+  ctx.fillStyle='#d9c9a8';for(let x=0;x<IN_W;x+=130)ctx.fillRect(x,0,4,IN_H);
+  ctx.fillStyle='#7c3aed';ctx.fillRect(1050,430,500,640); // center hall carpet
+  ctx.fillStyle='#facc15';ctx.font='900 44px system-ui';ctx.textAlign='center';ctx.fillText('🎓 ACADEMY HALL',1300,760);
+  ctx.font='900 30px system-ui';ctx.fillText('🏆 Tournament · ⭐ Elite Four',1300,810);ctx.fillText('talk to Principal Cleve ↑',1300,855);
+  const roomCols=['#dbeafe','#fee2e2','#ede9fe','#dcfce7','#fce7f3','#ffedd5','#fef9c3','#e0e7ff','#fae8ff'];
+  const rooms=[...TEACHERS.map(t=>({id:t.id,label:t.icon+' '+t.room,sub:t.name})),{id:'principal',label:'🎓 Principal’s Office',sub:'Principal Cleve'}];
+  rooms.forEach((r,i)=>{const[rx,ry]=ROOM_POS[r.id];const rw=r.id==='principal'?560:460,rh=400;
+    ctx.fillStyle=roomCols[i%roomCols.length];ctx.beginPath();ctx.roundRect(rx-rw/2,ry-rh/2,rw,rh,26);ctx.fill();
+    ctx.strokeStyle='#4c1d95';ctx.lineWidth=10;ctx.stroke();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.roundRect(rx-190,ry-rh/2+18,380,86,16);ctx.fill();ctx.strokeStyle='#4c1d95';ctx.lineWidth=4;ctx.stroke();
+    ctx.fillStyle='#31235c';ctx.font='900 34px system-ui';ctx.fillText(r.label,rx,ry-rh/2+56);
+    ctx.font='700 27px system-ui';ctx.fillText(r.sub,rx,ry-rh/2+92);
+    // desks + chairs
+    ctx.fillStyle='#b45309';for(const[dx,dy]of[[-140,90],[0,90],[140,90],[-140,170],[0,170],[140,170]]){ctx.beginPath();ctx.roundRect(rx+dx-52,ry+dy-26,104,52,10);ctx.fill()}
+    ctx.fillStyle='#92400e';ctx.beginPath();ctx.roundRect(rx-110,ry-52,220,64,12);ctx.fill(); // teacher desk
+    drawHumanSide(rx,ry+34,1.5,1);
+    ctx.fillStyle='#31235c';ctx.font='900 28px system-ui';ctx.fillText(r.sub,rx,ry+86);
+  });
+  // exit door
+  ctx.fillStyle='#065f46';ctx.beginPath();ctx.roundRect(1130,IN_H-120,340,120,18);ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='900 40px system-ui';ctx.fillText('🚪 EXIT',1300,IN_H-48);
+  // player
+  drawHumanSide(inX,inY+40,1.6,facing);
+  ctx.fillStyle='#dc2626';ctx.font='900 30px system-ui';ctx.fillText('▼ YOU',inX,inY-86);
+  ctx.restore();
+  ctx.fillStyle='rgba(23,16,43,.85)';ctx.beginPath();ctx.roundRect(W/2-330,14,660,52,16);ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='900 24px system-ui';ctx.textAlign='center';
+  ctx.fillText('🏫 Inside the Academy — walk to a room, Talk / Battle',W/2,48);
+}
+
 function nearestStaff(){let best=null,bd=1e9;for(const st of STAFF){const d=Math.hypot(state.x-st.x,state.y-st.y);if(d<bd){bd=d;best=st}}return{...best,dist:bd}}
 function academyDist(){return Math.hypot(state.x-121370,state.y-65000)}
 function openAcademy(){
-  const ns=nearestStaff();
-  if(ns.id==='principal'&&ns.dist<=260){/* at Principal Cleve: hall below */}
-  else if(ns.dist<=260){enterRoom(ns.id);return}
-  else{toast(`🎓 Classes: walk up to a teacher at Legends of Vale Academy! Staff stand in front of the big violet building (fly to Academy Pokemon Center, walk north). Nearest staff: ${ns.label}, about ${Math.round(ns.dist)} steps away. Talk to Principal Cleve for the tournament / Elite Four.`,7000);return}
+  if(insideAcademy){openAcademyHall();return}
+  const d=Math.hypot(state.x-121200,state.y-62000);
+  if(d<=1600){enterAcademy();return}
+  toast(`🏫 The teachers are INSIDE the huge Academy building! Fly to Academy Pokemon Center, walk north to the giant violet school, and Talk at the door to go in. The door is about ${Math.round(d)} steps away.`,7000);
+}
+function openAcademyHall(){
   state.classTests=state.classTests||{};
-  const cards=TEACHERS.map(t=>{const r=state.classTests[t.id];return `<div class="card" style="margin:8px 0;padding:10px"><b>${t.icon} ${t.room}</b> — ${t.name}, ${t.subject} teacher<br><small>${r?`Best score: ${r.best}/3 · passed ${r.passes} time${r.passes===1?'':'s'}`:'Not tested yet'} · Prize: 🪙 coins + perfect score wins ${ITEMS[t.prize].name}</small><br><small>🚶 Walk up to ${t.name} in front of the Academy to take this class.</small></div>`}).join('');
+  const cards=TEACHERS.map(t=>{const r=state.classTests[t.id];return `<div class="card" style="margin:8px 0;padding:10px"><b>${t.icon} ${t.room}</b> — ${t.name}, ${t.subject} teacher<br><small>${r?`Best score: ${r.best}/3 · passed ${r.passes} time${r.passes===1?'':'s'}`:'Not tested yet'} · Prize: 🪙 coins + perfect score wins ${ITEMS[t.prize].name}</small><br><small>🚶 Go inside the Academy and walk into ${t.name}'s room to take this class.</small></div>`}).join('');
   openPanel('🎓 Legends of Vale Academy — Teacher Rooms',`<p>Welcome inside the Academy! Visit a teacher's room and take their <b>3-question test</b>. Earn <b>🪙 40 coins per correct answer</b> — a perfect 3/3 also wins a prize!</p>${principalCard()}${eliteCard()}${tournamentCard()}${cards}`);
   $('principalBtn').onclick=visitPrincipal;$('genderBtn').onclick=()=>{state.gender=state.gender==='girl'?'boy':'girl';save();openAcademy()};
   const eb=$('eliteBtn');if(eb)eb.onclick=startEliteBattle;
@@ -3121,7 +3171,7 @@ function enterRoom(id){
     currentTest={teacher:t,qs:pool,i:0,score:0};
     showQuestion();
   };
-  $('backHallBtn').onclick=()=>{closePanel();toast('🚶 Walk up to another teacher in front of the Academy for their class!')};
+  $('backHallBtn').onclick=()=>{closePanel();toast('🚶 Walk to another teacher’s room inside the Academy!')};
 }
 function showQuestion(){
   const {teacher:t,qs,i,score}=currentTest;const q=qs[i];
@@ -3150,11 +3200,16 @@ function finishTest(feedback){
   const verdict=score===3?'Amazing work!':score===2?'Great job — you passed!':score===1?'Good try — study and come back!':'Keep practicing, you can do it!';
   openPanel(`${t.icon} ${t.subject} Test — Results`,`<p>${feedback}</p><p style="font-size:20px">📝 Score: <b>${score}/3</b> · 🪙 <b>+${coins} coins</b></p><p>${t.name}: “${verdict}”</p>${prizeMsg}<div class="row"><button id="retakeBtn">📝 Retake test</button><button id="hallBtn" class="secondary">🚪 Back to hall</button></div>`);
   $('retakeBtn').onclick=()=>enterRoom(t.id);
-  $('hallBtn').onclick=()=>{closePanel();toast('🚶 Walk up to a teacher in front of the Academy for another class!')};
+  $('hallBtn').onclick=()=>{closePanel();toast('🚶 Walk to another teacher’s room inside the Academy!')};
 }
 $('classesBtn').onclick=openAcademy;
 let lastInteract=0;
 function nearestInteract(){
+  if(insideAcademy){const c=[];
+    for(const t of TEACHERS){const[rx,ry]=ROOM_POS[t.id];c.push({kind:'staff',label:t.icon+' '+t.name+' — '+t.room,dist:Math.hypot(inX-rx,inY-(ry+40)),range:330,act:()=>enterRoom(t.id)})}
+    c.push({kind:'staff',label:'🎓 Principal Cleve — Principal’s Office',dist:Math.hypot(inX-1300,inY-310),range:360,act:()=>openAcademyHall()});
+    c.push({kind:'exit',label:'🚪 Exit the Academy',dist:Math.hypot(inX-1300,inY-(IN_H-60)),range:300,act:()=>exitAcademy()});
+    c.sort((a,b)=>a.dist-b.dist);return c}
   const cands=[];
   const add=(kind,label,x,y,range,act)=>cands.push({kind,label,dist:Math.hypot(state.x-x,state.y-y),range,act});
   // gym leaders + trainers
@@ -3176,7 +3231,7 @@ function nearestInteract(){
   // tera raids
   {const nr=nearestTeraRaid();if(nr.raid)add('raid','💎 Tera Raid',nr.raid.x,nr.raid.y,750,()=>openTeraRaid(nr.raid));}
   // staff / principal
-  {const ns=nearestStaff();add('staff','🎓 Academy staff',ns.x||121370,ns.y||67200,550,()=>{if(ns.id==='principal')openAcademy();else enterRoom(ns.id)});}
+  add('academy','🏫 Go INSIDE the Academy',121200,62000,1100,()=>enterAcademy());
   // story friends
   add('npc','⚔️ Nemo',133200,99600,550,()=>{const b=state.badges||0;const team=[['voltil',8+b*4],['emberhawk',10+b*4],['raivolt',12+b*4]];
     toast('⚔️ Nemo: “There you are! Battle me — right now!”',5000);
