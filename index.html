@@ -86,7 +86,7 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V56 · monster adventure</small></div>
+  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V58 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="card" id="trainPill" title="Your training level: creatures above it will disobey">🎓 Training Lv.<b id="trainCount">10</b></div>
@@ -114,6 +114,7 @@
   <button id="mapBtn" class="secondary">🗺 Map</button>
   <button id="moveShopBtn" class="secondary">💿 Buy Moves</button>
   <button id="classesBtn" class="secondary">🎓 Classes</button>
+  <button id="pickupBtn" class="secondary">🖐️ Pick Up</button>
   <button id="interactBtn">Talk / Battle</button>
 </div>
 
@@ -195,7 +196,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V56';
+const BUILD = 'V58';
 const WORLD = {w:28800,h:19200}; // huge map: each section is about 10,000 steps across
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -1642,6 +1643,7 @@ function collectObjects(){
   for(const st of STAFF)objs.push({kind:'staff',x:st.x,y:st.y,st});
   for(const w of wilds)objs.push({kind:'wild',x:w.x,y:w.y,w});
   for(const d of GROUND_DISCS)if(!(state.collectedDiscs||[]).includes(d.id))objs.push({kind:'disc',x:d.x,y:d.y,d});
+  for(const g of GROUND_ITEMS)if(!(state.collectedItems||[]).includes(g.id))objs.push({kind:'grounditem',x:g.x,y:g.y,g});
   objs.push({kind:'shrine',x:24600,y:3840});
   objs.push({kind:'aven',x:15120,y:9960});objs.push({kind:'nemo',x:13320,y:9960});objs.push({kind:'penny',x:14220,y:9960});for(const h of HEAL_CENTERS)objs.push({kind:'nurse',x:h.x+70,y:h.y+40});for(const b of STAR_BASES)if(!state.story.star[b.id])objs.push({kind:'starbase',x:b.x,y:b.y,base:b});objs.push({kind:'areazero',x:14400,y:6900});
   for(const t of TITANS)if(!state.story.herbas[t.id])objs.push({kind:'titan',x:t.x,y:t.y,species:t.species,name:t.name});
@@ -1649,6 +1651,7 @@ function collectObjects(){
 }
 function drawObjectSide(o,sx,gy,sc){
   if(o.kind==='disc'){const bob=Math.sin(performance.now()/300+o.d.id)*5*sc;ctx.font=`${Math.max(16,30*sc)}px system-ui`;ctx.textAlign='center';ctx.fillText('💿',sx,gy-14*sc+bob);ctx.font=`900 ${Math.max(11,14*sc)}px system-ui`;ctx.fillStyle='#fef08a';ctx.fillText('✨ move disc',sx,gy-44*sc+bob);return}
+  if(o.kind==='grounditem'){const bob=Math.sin(performance.now()/300+o.g.id)*5*sc;ctx.font=`${Math.max(16,28*sc)}px system-ui`;ctx.textAlign='center';ctx.fillText(o.g.label.split(' ')[0],sx,gy-14*sc+bob);ctx.font=`900 ${Math.max(11,13*sc)}px system-ui`;ctx.fillStyle='#fef08a';ctx.fillText('✨ '+o.g.label.slice(o.g.label.indexOf(' ')+1),sx,gy-44*sc+bob);return}
   if(o.kind==='staff'){ctx.font=`900 ${Math.max(12,15*sc)}px system-ui`;ctx.textAlign='center';ctx.fillStyle='#31235c';ctx.fillText(o.st.label,sx,gy-96*sc);drawHumanSide(sx,gy,sc*.95,1);return}
   if(o.kind==='nemo'){ctx.font=`900 ${Math.max(13,17*sc)}px system-ui`;ctx.textAlign='center';ctx.fillText('⚔️ Nemo',sx,gy-92*sc);drawHumanSide(sx,gy,sc*.95,-1);return}
   if(o.kind==='areazero'){ctx.font=`900 ${Math.max(14,20*sc)}px system-ui`;ctx.textAlign='center';ctx.fillText(state.story.areaZero?'🕳️ AREA ZERO':'🔒 Area Zero',sx,gy-150*sc);ctx.fillStyle='#312e81';ctx.beginPath();ctx.ellipse(sx,gy-40*sc,90*sc,52*sc,0,0,6.29);ctx.fill();ctx.fillStyle='#c084fc';ctx.beginPath();ctx.ellipse(sx,gy-52*sc,58*sc,34*sc,0,0,6.29);ctx.fill();ctx.fillStyle='#f8fafc';ctx.font=`900 ${Math.max(16,24*sc)}px system-ui`;ctx.fillText('◎',sx,gy-42*sc);return}
@@ -2054,8 +2057,7 @@ function update(dt){
   if(declinedTrainer&&(!bumped||dist(state,TRAINERS.find(t=>t.id===declinedTrainer)||state)>260))declinedTrainer=null;
   const nh=nearestHeal();$('healBtn').disabled = nh.dist>170;
   if(nh.dist<260&&!state.visitedCenters.includes(nh.name)){state.visitedCenters.push(nh.name);save();toast(`🏥 You reached the ${nh.name}! Press 🗺 Map anytime to fly back here.`,6000)}
-  state.collectedDiscs=state.collectedDiscs||[];
-  for(const d of GROUND_DISCS){if(!state.collectedDiscs.includes(d.id)&&Math.hypot(state.x-d.x,state.y-d.y)<70){state.collectedDiscs.push(d.id);state.discs=state.discs||[];if(!state.discs.includes(d.move))state.discs.push(d.move);save();toast(`💿 You picked up a move disc from the ground: ${d.move} (${MOVES[d.move].type} · power ${MOVES[d.move].power})! Teach it free at a Heal Center.`,6000);break}}
+  updatePickupBtn();
 }
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);draw();requestAnimationFrame(loop)}
 
@@ -2428,7 +2430,10 @@ function grantDisc(from){
 }
 // move discs lying on the ground around the world
 const GROUND_DISCS=[];{let seed=7;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
-  for(let i=0;i<60;i++)GROUND_DISCS.push({id:i,x:600+rnd()*27600,y:600+rnd()*18000,move:TRAINER_ONLY_MOVES[i%TRAINER_ONLY_MOVES.length]});}
+  for(let i=0;i<15;i++)GROUND_DISCS.push({id:i,x:600+rnd()*27600,y:600+rnd()*18000,move:TRAINER_ONLY_MOVES[i%TRAINER_ONLY_MOVES.length]});}
+const GROUND_ITEMS=[];{let seed=99;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
+  const kinds=[['potion','🧪 Potion'],['orb','🟣 Violet Ball'],['coins','🪙 100 coins'],['greatOrb','🔵 Great Ball']];
+  for(let i=0;i<24;i++){const k=kinds[i%4];GROUND_ITEMS.push({id:i,x:800+rnd()*27200,y:800+rnd()*17600,kind:k[0],label:k[1]})}}
 let moveShopTarget=0,pendingMove=null;
 function openMoveShop(){
   const nh=nearestHeal();
@@ -2466,6 +2471,36 @@ function openMoveShop(){
   });
   const cm=$('cancelMove');if(cm)cm.onclick=()=>{pendingMove=null;openMoveShop()};
 }
+function nearestGround(){
+  let best=null,bd=1e9;
+  for(const d of GROUND_DISCS)if(!(state.collectedDiscs||[]).includes(d.id)){const dist=Math.hypot(state.x-d.x,state.y-d.y);if(dist<bd){bd=dist;best={type:'disc',d,dist,label:'💿 '+d.move+' disc'}}}
+  for(const g of GROUND_ITEMS)if(!(state.collectedItems||[]).includes(g.id)){const dist=Math.hypot(state.x-g.x,state.y-g.y);if(dist<bd){bd=dist;best={type:'item',g,dist,label:g.label}}}
+  return best;
+}
+function updatePickupBtn(){
+  const b=$('pickupBtn');if(!b)return;
+  const n=nearestGround();
+  if(n&&n.dist<170){b.textContent='🖐️ Pick Up '+n.label;b.classList.remove('secondary');b.style.background='#f59e0b';b.style.color='#451a03'}
+  else{b.textContent='🖐️ Pick Up';b.classList.add('secondary');b.style.background='';b.style.color=''}
+}
+$('pickupBtn').onclick=()=>{
+  if(battle)return;
+  const n=nearestGround();
+  if(!n||n.dist>=170){toast(n?`🖐️ Nothing to pick up here. Nearest shiny thing on the ground is about ${Math.round(n.dist)} steps away — walk to a ✨ sparkle, then press Pick Up!`:'🖐️ Nothing left to pick up!',5200);return}
+  if(n.type==='disc'){
+    state.collectedDiscs=state.collectedDiscs||[];state.collectedDiscs.push(n.d.id);
+    state.discs=state.discs||[];if(!state.discs.includes(n.d.move))state.discs.push(n.d.move);
+    save();toast(`💿 You picked up a move disc: ${n.d.move} (${MOVES[n.d.move].type} · power ${MOVES[n.d.move].power})! Teach it free at a Heal Center.`,6000);
+  }else{
+    state.collectedItems=state.collectedItems||[];state.collectedItems.push(n.g.id);
+    if(n.g.kind==='potion')state.potions++;
+    else if(n.g.kind==='orb')state.orbs++;
+    else if(n.g.kind==='greatOrb')state.items.greatOrb=(state.items.greatOrb||0)+1;
+    else if(n.g.kind==='coins'){state.coins+=100;updateCoins()}
+    save();toast(`🖐️ You picked up ${n.g.label}!`,4500);
+  }
+  updatePickupBtn();
+};
 $('moveShopBtn').onclick=()=>openMoveShop();
 $('menuBtn').onclick=()=>toggleMenu();
 $('menuClose').onclick=()=>toggleMenu(false);
