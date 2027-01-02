@@ -86,7 +86,7 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V49 · monster adventure</small></div>
+  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V50 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="card" id="trainPill" title="Your training level: creatures above it will disobey">🎓 Training Lv.<b id="trainCount">10</b></div>
@@ -195,7 +195,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V49';
+const BUILD = 'V50';
 const WORLD = {w:28800,h:19200}; // huge map: each section is about 10,000 steps across
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -1473,10 +1473,10 @@ function drawRideSide(cx,gy,dir,lift){
   ctx.translate(0,-bob);
   const body=pyro?'#c2410c':'#5b21b6',body2=pyro?'#ea580c':'#7c3aed',accent=pyro?'#2563eb':'#22d3ee',belly=pyro?'#fed7aa':'#ddd6fe';
   // tail
-  ctx.strokeStyle=body;ctx.lineWidth=17;ctx.beginPath();ctx.moveTo(-72,-78);ctx.quadraticCurveTo(-118,-92+gallop*6,-132,-62+gallop*10);ctx.stroke();
+  ctx.strokeStyle=body;ctx.lineWidth=11;ctx.beginPath();ctx.moveTo(-72,-78);ctx.quadraticCurveTo(-118,-92+gallop*6,-132,-62+gallop*10);ctx.stroke();
   ctx.fillStyle=accent;ctx.beginPath();ctx.ellipse(-138,-64+gallop*10,16,10,-.5,0,7);ctx.fill();
   // far legs galloping
-  ctx.strokeStyle=body;ctx.lineWidth=15;
+  ctx.strokeStyle=body;ctx.lineWidth=10;
   ctx.beginPath();ctx.moveTo(-52,-58);ctx.lineTo(-72+gallop*22,-26);ctx.lineTo(-62+gallop*30,-4);ctx.stroke();
   ctx.beginPath();ctx.moveTo(48,-58);ctx.lineTo(66-gallop*22,-28);ctx.lineTo(82-gallop*30,-6);ctx.stroke();
   // TWO wheels, front and back, like a motorcycle dragon (user picture)
@@ -1501,19 +1501,19 @@ function drawRideSide(cx,gy,dir,lift){
   ctx.beginPath();ctx.arc(66,-42,44,Math.PI*1.05,Math.PI*1.95);ctx.stroke();
   // body
   const bg=ctx.createLinearGradient(0,-125,0,-40);bg.addColorStop(0,body2);bg.addColorStop(1,body);
-  ctx.fillStyle=bg;ctx.beginPath();ctx.ellipse(-4,-82,82,42,-.06,0,7);ctx.fill();
-  ctx.fillStyle=belly;ctx.beginPath();ctx.ellipse(8,-62,58,22,-.05,0,7);ctx.fill();
+  ctx.fillStyle=bg;ctx.beginPath();ctx.ellipse(-4,-84,90,27,-.04,0,7);ctx.fill(); // skinny body
+  ctx.fillStyle=belly;ctx.beginPath();ctx.ellipse(10,-68,62,14,-.04,0,7);ctx.fill();
   // smooth back, NO spikes (user request): soft stripe along the spine
   ctx.strokeStyle=accent;ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(-72,-98);ctx.quadraticCurveTo(0,-126,64,-104);ctx.stroke();
   ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-66,-104);ctx.quadraticCurveTo(0,-130,58,-110);ctx.stroke();
   // near legs
-  ctx.strokeStyle=body2;ctx.lineWidth=16;
+  ctx.strokeStyle=body2;ctx.lineWidth=11;
   ctx.beginPath();ctx.moveTo(-38,-56);ctx.lineTo(-24-gallop*24,-24);ctx.lineTo(-8-gallop*32,-3);ctx.stroke();
   ctx.beginPath();ctx.moveTo(34,-56);ctx.lineTo(24+gallop*24,-26);ctx.lineTo(38+gallop*32,-4);ctx.stroke();
   ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(-4-gallop*32,-3,10,5,0,0,7);ctx.ellipse(42+gallop*32,-4,10,5,0,0,7);ctx.fill();
   // neck + head
-  ctx.strokeStyle=body2;ctx.lineWidth=30;ctx.beginPath();ctx.moveTo(58,-96);ctx.quadraticCurveTo(88,-118,104,-104);ctx.stroke();
-  ctx.fillStyle=body2;ctx.beginPath();ctx.ellipse(112,-102,34,22,.25,0,7);ctx.fill();
+  ctx.strokeStyle=body2;ctx.lineWidth=19;ctx.beginPath();ctx.moveTo(58,-94);ctx.quadraticCurveTo(88,-116,104,-104);ctx.stroke();
+  ctx.fillStyle=body2;ctx.beginPath();ctx.ellipse(112,-102,30,17,.25,0,7);ctx.fill();
   ctx.beginPath();ctx.moveTo(132,-92);ctx.lineTo(156,-82);ctx.lineTo(130,-76);ctx.closePath();ctx.fill();
   ctx.strokeStyle=accent;ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(94,-118);ctx.quadraticCurveTo(84,-142,70,-148);ctx.stroke();
   ctx.beginPath();ctx.moveTo(108,-120);ctx.quadraticCurveTo(106,-146,94,-156);ctx.stroke();
