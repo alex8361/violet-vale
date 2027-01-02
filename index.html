@@ -86,7 +86,7 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V52 · monster adventure</small></div>
+  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V53 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="card" id="trainPill" title="Your training level: creatures above it will disobey">🎓 Training Lv.<b id="trainCount">10</b></div>
@@ -195,7 +195,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V52';
+const BUILD = 'V53';
 const WORLD = {w:28800,h:19200}; // huge map: each section is about 10,000 steps across
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -1632,6 +1632,7 @@ function collectObjects(){
   for(const b of buildings)objs.push({kind:'building',x:b.x+b.w/2,y:b.y+b.h,b});
   for(const t of TOWNS)objs.push({kind:'town',x:t.x,y:t.y-150,name:t.name});
   for(const tr of TRAINERS)objs.push({kind:'trainer',x:tr.x,y:tr.y,tr});
+  for(const st of STAFF)objs.push({kind:'staff',x:st.x,y:st.y,st});
   for(const w of wilds)objs.push({kind:'wild',x:w.x,y:w.y,w});
   for(const d of GROUND_DISCS)if(!(state.collectedDiscs||[]).includes(d.id))objs.push({kind:'disc',x:d.x,y:d.y,d});
   objs.push({kind:'shrine',x:24600,y:3840});
@@ -1641,6 +1642,7 @@ function collectObjects(){
 }
 function drawObjectSide(o,sx,gy,sc){
   if(o.kind==='disc'){const bob=Math.sin(performance.now()/300+o.d.id)*5*sc;ctx.font=`${Math.max(16,30*sc)}px system-ui`;ctx.textAlign='center';ctx.fillText('💿',sx,gy-14*sc+bob);ctx.font=`900 ${Math.max(11,14*sc)}px system-ui`;ctx.fillStyle='#fef08a';ctx.fillText('✨ move disc',sx,gy-44*sc+bob);return}
+  if(o.kind==='staff'){ctx.font=`900 ${Math.max(12,15*sc)}px system-ui`;ctx.textAlign='center';ctx.fillStyle='#31235c';ctx.fillText(o.st.label,sx,gy-96*sc);drawHumanSide(sx,gy,sc*.95,1);return}
   if(o.kind==='nemo'){ctx.font=`900 ${Math.max(13,17*sc)}px system-ui`;ctx.textAlign='center';ctx.fillText('⚔️ Nemo',sx,gy-92*sc);drawHumanSide(sx,gy,sc*.95,-1);return}
   if(o.kind==='areazero'){ctx.font=`900 ${Math.max(14,20*sc)}px system-ui`;ctx.textAlign='center';ctx.fillText(state.story.areaZero?'🕳️ AREA ZERO':'🔒 Area Zero',sx,gy-150*sc);ctx.fillStyle='#312e81';ctx.beginPath();ctx.ellipse(sx,gy-40*sc,90*sc,52*sc,0,0,6.29);ctx.fill();ctx.fillStyle='#c084fc';ctx.beginPath();ctx.ellipse(sx,gy-52*sc,58*sc,34*sc,0,0,6.29);ctx.fill();ctx.fillStyle='#f8fafc';ctx.font=`900 ${Math.max(16,24*sc)}px system-ui`;ctx.fillText('◎',sx,gy-42*sc);return}
   if(o.kind==='nurse'){ctx.font=`900 ${Math.max(12,15*sc)}px system-ui`;ctx.textAlign='center';ctx.fillText('👩‍⚕️ Nurse Joy',sx,gy-92*sc);drawHumanSide(sx,gy,sc*.95,-1);return}
@@ -2667,13 +2669,19 @@ function tournamentCard(){
   return `<div class="card" style="margin:8px 0;padding:10px;border:2px solid #f59e0b"><b>🏆 ACADEMY TOURNAMENT</b>${state.tournamentWins?` · Champion ×${state.tournamentWins}`:''}<br><small>Battle <b>all ${TEACHERS.length} teachers</b> one by one — including 🍳 Chef Basil! Win 🪙 300–1000 coins per round, team healed between rounds. Beat everyone for a <b>🪙 2000 champion bonus + 3 Ultra Balls + Rare Candy</b>!</small><br><small>${round>0?`In progress: round ${round+1}/${TEACHERS.length} — next is ${next.icon} ${next.name} (${next.subject}), Lv.${tournamentLevel(round)}`:`First opponent: ${next.icon} ${next.name} (${next.subject}), Lv.${tournamentLevel(0)}`}</small><br><button id="tourneyBtn" style="margin-top:6px">${round>0?'🏆 Continue tournament':'🏆 Enter the tournament'}</button>${round>0?' <button id="tourneyQuitBtn" class="secondary" style="margin-top:6px">Quit tournament</button>':''}</div>`;
 }
 let currentTest=null;
+// Academy staff stand in front of the Academy building — walk up to a teacher to take their class!
+const STAFF=TEACHERS.map((t,i)=>({id:t.id,x:11640+i*190,y:6720,label:t.icon+' '+t.name}));
+STAFF.push({id:'principal',x:12290,y:6920,label:'🎓 Principal Cleve'});
+function nearestStaff(){let best=null,bd=1e9;for(const st of STAFF){const d=Math.hypot(state.x-st.x,state.y-st.y);if(d<bd){bd=d;best=st}}return{...best,dist:bd}}
 function academyDist(){return Math.hypot(state.x-12290,state.y-6500)}
 function openAcademy(){
-  if(academyDist()>1100){toast(`🎓 Legends of Vale Academy is about ${Math.round(academyDist())} steps away — fly to Academy Heal Center, then walk north to the big violet building and press 🎓 Classes!`,6400);return}
+  const ns=nearestStaff();
+  if(ns.id==='principal'&&ns.dist<=260){/* at Principal Cleve: hall below */}
+  else if(ns.dist<=260){enterRoom(ns.id);return}
+  else{toast(`🎓 Classes: walk up to a teacher at Legends of Vale Academy! Staff stand in front of the big violet building (fly to Academy Heal Center, walk north). Nearest staff: ${ns.label}, about ${Math.round(ns.dist)} steps away. Talk to Principal Cleve for the tournament / Elite Four.`,7000);return}
   state.classTests=state.classTests||{};
-  const cards=TEACHERS.map(t=>{const r=state.classTests[t.id];return `<div class="card" style="margin:8px 0;padding:10px"><b>${t.icon} ${t.room}</b> — ${t.name}, ${t.subject} teacher<br><small>${r?`Best score: ${r.best}/3 · passed ${r.passes} time${r.passes===1?'':'s'}`:'Not tested yet'} · Prize: 🪙 coins + perfect score wins ${ITEMS[t.prize].name}</small><br><button data-teacher="${t.id}" style="margin-top:6px">🚪 Enter ${t.room}</button></div>`}).join('');
+  const cards=TEACHERS.map(t=>{const r=state.classTests[t.id];return `<div class="card" style="margin:8px 0;padding:10px"><b>${t.icon} ${t.room}</b> — ${t.name}, ${t.subject} teacher<br><small>${r?`Best score: ${r.best}/3 · passed ${r.passes} time${r.passes===1?'':'s'}`:'Not tested yet'} · Prize: 🪙 coins + perfect score wins ${ITEMS[t.prize].name}</small><br><small>🚶 Walk up to ${t.name} in front of the Academy to take this class.</small></div>`}).join('');
   openPanel('🎓 Legends of Vale Academy — Teacher Rooms',`<p>Welcome inside the Academy! Visit a teacher's room and take their <b>3-question test</b>. Earn <b>🪙 40 coins per correct answer</b> — a perfect 3/3 also wins a prize!</p>${principalCard()}${eliteCard()}${tournamentCard()}${cards}`);
-  document.querySelectorAll('[data-teacher]').forEach(b=>b.onclick=()=>enterRoom(b.dataset.teacher));
   $('principalBtn').onclick=visitPrincipal;$('genderBtn').onclick=()=>{state.gender=state.gender==='girl'?'boy':'girl';save();openAcademy()};
   const eb=$('eliteBtn');if(eb)eb.onclick=startEliteBattle;
   $('tourneyBtn').onclick=startTournamentBattle;const tq=$('tourneyQuitBtn');if(tq)tq.onclick=()=>{state.tournament=null;save();openAcademy()};
@@ -2686,7 +2694,7 @@ function enterRoom(id){
     currentTest={teacher:t,qs:pool,i:0,score:0};
     showQuestion();
   };
-  $('backHallBtn').onclick=openAcademy;
+  $('backHallBtn').onclick=()=>{closePanel();toast('🚶 Walk up to another teacher in front of the Academy for their class!')};
 }
 function showQuestion(){
   const {teacher:t,qs,i,score}=currentTest;const q=qs[i];
@@ -2715,7 +2723,7 @@ function finishTest(feedback){
   const verdict=score===3?'Amazing work!':score===2?'Great job — you passed!':score===1?'Good try — study and come back!':'Keep practicing, you can do it!';
   openPanel(`${t.icon} ${t.subject} Test — Results`,`<p>${feedback}</p><p style="font-size:20px">📝 Score: <b>${score}/3</b> · 🪙 <b>+${coins} coins</b></p><p>${t.name}: “${verdict}”</p>${prizeMsg}<div class="row"><button id="retakeBtn">📝 Retake test</button><button id="hallBtn" class="secondary">🚪 Back to hall</button></div>`);
   $('retakeBtn').onclick=()=>enterRoom(t.id);
-  $('hallBtn').onclick=openAcademy;
+  $('hallBtn').onclick=()=>{closePanel();toast('🚶 Walk up to a teacher in front of the Academy for another class!')};
 }
 $('classesBtn').onclick=openAcademy;
 $('interactBtn').onclick=()=>{
@@ -2759,7 +2767,9 @@ $('interactBtn').onclick=()=>{
     toast('The shrine crystals sing… a mythical creature appears!');
     startBattle(makeCreature(mythic,24),{canCatch:true});return;
   }
-  if(academyDist()<700){openAcademy();return}
+  const ns=nearestStaff();
+  if(ns.dist<170){if(ns.id==='principal')openAcademy();else enterRoom(ns.id);return}
+  if(academyDist()<700){toast('🎓 Walk right up to a teacher (or Principal Cleve) in front of the Academy, then Talk!');return}
   const tr=TRAINERS.find(t=>dist(state,t)<95);
   if(tr){const team=tr.team||[[tr.species,tr.level]];startBattle(makeCreature(team[0][0],team[0][1]),{trainer:tr,trainerQueue:team.slice(1),canCatch:false});return}
   if(nearestHeal().dist<170){$('healBtn').click();return}
