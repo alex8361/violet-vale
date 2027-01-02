@@ -86,7 +86,7 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V96 · monster adventure</small></div>
+  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V98 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="card" id="trainPill" title="Your training level: creatures above it will disobey">🎓 Training Lv.<b id="trainCount">10</b></div>
@@ -196,7 +196,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V96';
+const BUILD = 'V98';
 const WORLD = {w:288000,h:192000}; // HUGE map: each section is about 100,000 steps across
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -1183,7 +1183,7 @@ function startFinalBattle(){
 
 // Deterministic scenery
 function seeded(n){let x=Math.sin(n*999.91)*10000;return x-Math.floor(x)}
-const trees=[];for(let i=0;i<9000;i++){const x=80+seeded(i+1)*286400,y=80+seeded(i+300)*190400;if(Math.hypot(x-141600,y-78000)<1500)continue;if(Math.hypot((x-50400)/39600,(y-134400)/25200)<1.15)continue;if(x>174000&&y>105600)continue;if(x>186000&&y<78000&&seeded(i+555)>.25)continue;trees.push({x,y,r:24+seeded(i+700)*22,hue:seeded(i+900)})}
+const trees=[];for(let i=0;i<60000;i++){const x=80+seeded(i+1)*286400,y=80+seeded(i+300)*190400;if(Math.hypot(x-141600,y-78000)<1500)continue;if(Math.hypot((x-50400)/39600,(y-134400)/25200)<1.15)continue;if(x>174000&&y>105600)continue;if(x>186000&&y<78000&&seeded(i+555)>.25)continue;trees.push({x,y,r:24+seeded(i+700)*22,hue:seeded(i+900)})}
 const flowers=[];for(let i=0;i<2500;i++)flowers.push({x:seeded(i+1200)*WORLD.w,y:seeded(i+1600)*WORLD.h,c:choice(['#f9a8d4','#fde68a','#c4b5fd','#ffffff'])});
 const hills=[];for(let i=0;i<800;i++){hills.push({x:4000+seeded(i+51000)*280000,y:4000+seeded(i+52000)*184000,r:180+seeded(i+53000)*420,h:seeded(i+54000)})}
 const mountains=[];for(let i=0;i<900;i++){mountains.push({x:189600+seeded(i+3100)*91200,y:1080+seeded(i+3400)*62400,r:55+seeded(i+3700)*70})}
@@ -1205,7 +1205,7 @@ function blocked(x,y){
   if(!inIsland(x,y)&&!pw.swim)return true; // 🌊 endless ocean around the island (Swim power / flying crosses it)
   if(!pw.swim&&Math.hypot((x-50400)/39600,(y-134400)/24600)<1)return true; // lake (Swim power crosses)
   if(!pw.climb)for(const b of buildings)if(x>b.x-18&&x<b.x+b.w+18&&y>b.y-10&&y<b.y+b.h+24)return true;
-  if(!pw.jump)for(const t of trees)if(Math.hypot(x-t.x,y-t.y)<t.r*.62)return true;
+  if(!pw.jump)for(const t of trees)if(Math.abs(x-t.x)<60&&Math.abs(y-t.y)<60&&Math.hypot(x-t.x,y-t.y)<t.r*.62)return true;
   if(!pw.glide)for(const m of mountains)if(Math.hypot(x-m.x,y-m.y)<m.r*.55)return true;
   return false;
 }
@@ -1220,7 +1220,7 @@ function spawnWilds(){
   ];
   for(const z of zones){z.x=z.x.map(v=>v*120);z.y=z.y.map(v=>v*120);const g=GEN_BY_HABITAT[z.name];if(g){z.common.push(...g.common);z.uncommon.push(...g.uncommon);z.rare.push(...g.rare)}z.common=z.common.filter(k=>!MORPHKIT_EVOS.includes(k));z.uncommon=z.uncommon.filter(k=>!MORPHKIT_EVOS.includes(k));z.rare=z.rare.filter(k=>!MORPHKIT_EVOS.includes(k))}
   wilds=[];
-  for(const z of zones)for(let i=0;i<(z.name==='Plains'?900:650);i++){
+  for(const z of zones)for(let i=0;i<(z.name==='Plains'?2200:1600);i++){
     let x,y,tries=0;
     do{x=rand(z.x[0],z.x[1]);y=rand(z.y[0],z.y[1]);tries++}while(blocked(x,y)&&tries<40);
     const roll=Math.random();
@@ -1233,7 +1233,7 @@ function spawnWilds(){
   }
   // pokemon EVERYWHERE — no matter where you go, you see pokemon
   {const pool=zones.flatMap(z=>[...z.common,...z.uncommon]);
-   for(let i=0;i<2600;i++){let x,y,tries=0;
+   for(let i=0;i<9000;i++){let x,y,tries=0;
      do{x=rand(6000,WORLD.w-6000);y=rand(6000,WORLD.h-6000);tries++}while((blocked(x,y)||!inIsland(x,y))&&tries<30);
      if(!inIsland(x,y))continue;
      const lv=Math.max(4,Math.min(40,Math.round(4+Math.hypot(x-121370,y-65000)/7000+rand(0,4))));
@@ -1744,14 +1744,14 @@ function openTeraRaid(r){
 function collectObjects(){
   const objs=[];
   for(const h of hills)if(Math.abs(h.x-state.x)<9000&&Math.abs(h.y-state.y)<9000)objs.push({kind:'hill',x:h.x,y:h.y,r:h.r,h:h.h});
-  for(const t of trees)objs.push({kind:'tree',x:t.x,y:t.y,r:t.r,hue:t.hue});
+  for(const t of trees)if(Math.abs(t.x-state.x)<9000&&Math.abs(t.y-state.y)<9000)objs.push({kind:'tree',x:t.x,y:t.y,r:t.r,hue:t.hue});
   for(const c of cacti)objs.push({kind:'cactus',x:c.x,y:c.y,s:c.s});
   for(const m of mountains)objs.push({kind:'mountain',x:m.x,y:m.y,r:m.r});
   for(const b of buildings)objs.push({kind:'building',x:b.x+b.w/2,y:b.y+b.h,b});
   for(const t of TOWNS)objs.push({kind:'town',x:t.x,y:t.y-150,name:t.name});
   for(const tr of TRAINERS)objs.push({kind:'trainer',x:tr.x,y:tr.y,tr});
   for(const st of STAFF)objs.push({kind:'staff',x:st.x,y:st.y,st});
-  for(const w of wilds)objs.push({kind:'wild',x:w.x,y:w.y,w});
+  for(const w of wilds)if(Math.abs(w.x-state.x)<9000&&Math.abs(w.y-state.y)<9000)objs.push({kind:'wild',x:w.x,y:w.y,w});
   for(const d of GROUND_DISCS)if(!(state.collectedDiscs||[]).includes(d.id))objs.push({kind:'disc',x:d.x,y:d.y,d});
   for(const g of GROUND_ITEMS)if(!(state.collectedItems||[]).includes(g.id))objs.push({kind:'grounditem',x:g.x,y:g.y,g});
   objs.push({kind:'shrine',x:246000,y:38400});
