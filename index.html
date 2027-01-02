@@ -86,7 +86,7 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V46 · monster adventure</small></div>
+  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V47 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="card" id="trainPill" title="Your training level: creatures above it will disobey">🎓 Training Lv.<b id="trainCount">10</b></div>
@@ -195,7 +195,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V46';
+const BUILD = 'V47';
 const WORLD = {w:28800,h:19200}; // huge map: each section is about 10,000 steps across
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -1422,6 +1422,125 @@ function drawHumanBack(cx,groundY,scale,isPlayer){
   ctx.fillStyle=U.hatBand;ctx.fillRect(-17,-132-bob,34,6);
   ctx.restore();
 }
+
+function drawRideSide(cx,gy,dir,lift){
+  const pyro=state.ride==='pyrodrake';
+  const U=uniformColors();
+  const t=performance.now()/1000;
+  const gallop=moving?Math.sin(walkPhase*2.2):0;
+  const bob=moving?Math.abs(Math.sin(walkPhase*2.2))*7:Math.sin(t*2)*1.5;
+  ctx.save();ctx.translate(cx,gy-(lift||0));ctx.scale(dir,1);ctx.lineCap='round';
+  // shadow + speed dust
+  ctx.fillStyle='rgba(0,0,0,.30)';ctx.beginPath();ctx.ellipse(0,4,105,13,0,0,7);ctx.fill();
+  if(moving){ctx.fillStyle='rgba(255,255,255,.55)';for(let i=0;i<5;i++){const dx=-95-((t*260+i*37)%70);ctx.beginPath();ctx.ellipse(dx,-6-(i%3)*7,13,5,0,0,7);ctx.fill()}}
+  ctx.translate(0,-bob);
+  const body=pyro?'#c2410c':'#5b21b6',body2=pyro?'#ea580c':'#7c3aed',accent=pyro?'#2563eb':'#22d3ee',belly=pyro?'#fed7aa':'#ddd6fe';
+  // tail
+  ctx.strokeStyle=body;ctx.lineWidth=17;ctx.beginPath();ctx.moveTo(-72,-78);ctx.quadraticCurveTo(-118,-92+gallop*6,-132,-62+gallop*10);ctx.stroke();
+  ctx.fillStyle=accent;ctx.beginPath();ctx.moveTo(-132,-62+gallop*10);ctx.lineTo(-152,-82+gallop*10);ctx.lineTo(-144,-48+gallop*10);ctx.closePath();ctx.fill();
+  // far legs galloping
+  ctx.strokeStyle=body;ctx.lineWidth=15;
+  ctx.beginPath();ctx.moveTo(-52,-58);ctx.lineTo(-72+gallop*22,-26);ctx.lineTo(-62+gallop*30,-4);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(48,-58);ctx.lineTo(66-gallop*22,-28);ctx.lineTo(82-gallop*30,-6);ctx.stroke();
+  // wheel / energy ring in front (like the picture)
+  if(pyro){
+    ctx.fillStyle='#1f2937';ctx.beginPath();ctx.arc(58,-46,42,0,7);ctx.fill();
+    ctx.fillStyle='#f97316';ctx.beginPath();ctx.arc(58,-46,29,0,7);ctx.fill();
+    ctx.fillStyle='#fff7ed';for(let i=0;i<8;i++){const a=i/8*6.283+t*(moving?7:0);ctx.beginPath();ctx.moveTo(58+Math.cos(a)*9,-46+Math.sin(a)*9);ctx.lineTo(58+Math.cos(a+.32)*27,-46+Math.sin(a+.32)*27);ctx.lineTo(58+Math.cos(a+.64)*9,-46+Math.sin(a+.64)*9);ctx.closePath();ctx.fill()}
+  }else{
+    ctx.strokeStyle='rgba(34,211,238,.35)';ctx.lineWidth=20;ctx.beginPath();ctx.arc(62,-48,40,0,7);ctx.stroke();
+    ctx.strokeStyle='#a5f3fc';ctx.lineWidth=9;ctx.beginPath();ctx.arc(62,-48,40,t*(moving?6:1),t*(moving?6:1)+4.6);ctx.stroke();
+    ctx.strokeStyle='#fde047';ctx.lineWidth=6;ctx.beginPath();ctx.arc(62,-48,31,-t*(moving?6:1),-t*(moving?6:1)+3.8);ctx.stroke();
+  }
+  // body
+  const bg=ctx.createLinearGradient(0,-125,0,-40);bg.addColorStop(0,body2);bg.addColorStop(1,body);
+  ctx.fillStyle=bg;ctx.beginPath();ctx.ellipse(-4,-82,82,42,-.06,0,7);ctx.fill();
+  ctx.fillStyle=belly;ctx.beginPath();ctx.ellipse(8,-62,58,22,-.05,0,7);ctx.fill();
+  // back crest / fins
+  ctx.fillStyle=accent;for(let i=0;i<4;i++){const x=-58+i*30,y=-116-Math.sin(i/3*3.14)*12;ctx.beginPath();ctx.moveTo(x,y+16);ctx.lineTo(x+12,y-24);ctx.lineTo(x+26,y+14);ctx.closePath();ctx.fill()}
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(-6,-128);ctx.lineTo(8,-156);ctx.lineTo(18,-124);ctx.closePath();ctx.fill();
+  // near legs
+  ctx.strokeStyle=body2;ctx.lineWidth=16;
+  ctx.beginPath();ctx.moveTo(-38,-56);ctx.lineTo(-24-gallop*24,-24);ctx.lineTo(-8-gallop*32,-3);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(34,-56);ctx.lineTo(24+gallop*24,-26);ctx.lineTo(38+gallop*32,-4);ctx.stroke();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(-4-gallop*32,-3,10,5,0,0,7);ctx.ellipse(42+gallop*32,-4,10,5,0,0,7);ctx.fill();
+  // neck + head
+  ctx.strokeStyle=body2;ctx.lineWidth=30;ctx.beginPath();ctx.moveTo(58,-96);ctx.quadraticCurveTo(88,-118,104,-104);ctx.stroke();
+  ctx.fillStyle=body2;ctx.beginPath();ctx.ellipse(112,-102,34,22,.25,0,7);ctx.fill();
+  ctx.beginPath();ctx.moveTo(132,-92);ctx.lineTo(156,-82);ctx.lineTo(130,-76);ctx.closePath();ctx.fill();
+  ctx.fillStyle=accent;ctx.beginPath();ctx.moveTo(88,-118);ctx.lineTo(76,-152);ctx.lineTo(104,-126);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(104,-122);ctx.lineTo(104,-156);ctx.lineTo(122,-124);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#fff';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(96,-116);ctx.quadraticCurveTo(130,-132,158,-118+gallop*4);ctx.stroke();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(118,-106,8,9,0,0,7);ctx.fill();
+  ctx.fillStyle=pyro?'#f59e0b':'#22d3ee';ctx.beginPath();ctx.arc(120,-105,4.5,0,7);ctx.fill();
+  ctx.fillStyle='#111827';ctx.beginPath();ctx.arc(121,-105,2.2,0,7);ctx.fill();
+  ctx.strokeStyle='rgba(0,0,0,.45)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(138,-84,10,.2,2.4);ctx.stroke();
+  // saddle
+  ctx.fillStyle='#78350f';ctx.beginPath();ctx.roundRect(-34,-126,58,16,8);ctx.fill();
+  ctx.fillStyle='#facc15';ctx.beginPath();ctx.arc(-5,-118,5,0,7);ctx.fill();
+  // ---- rider sitting on its back ----
+  const rb=moving?Math.abs(Math.sin(walkPhase*2.2+.5))*4:0;
+  ctx.save();ctx.translate(-6,-124-rb);
+  const skin='#e8b48c',hair='#3b2a20';
+  // bent leg over the dragon's side
+  ctx.strokeStyle=U.shorts;ctx.lineWidth=13;ctx.beginPath();ctx.moveTo(2,-16);ctx.lineTo(24,2);ctx.stroke();
+  ctx.strokeStyle=skin;ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(24,2);ctx.lineTo(20,26);ctx.stroke();
+  ctx.strokeStyle=U.sock;ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(20,18);ctx.lineTo(20,27);ctx.stroke();
+  ctx.fillStyle=U.shoe;ctx.beginPath();ctx.ellipse(27,30,11,5,0,0,7);ctx.fill();
+  // backpack
+  ctx.fillStyle=U.pack;ctx.beginPath();ctx.roundRect(-30,-66,24,38,9);ctx.fill();
+  ctx.fillStyle=U.dark;ctx.beginPath();ctx.roundRect(-30,-66,24,12,6);ctx.fill();
+  // torso leaning forward a little
+  ctx.save();ctx.rotate(.12);
+  const shirt=ctx.createLinearGradient(0,-70,0,-14);shirt.addColorStop(0,'#ffffff');shirt.addColorStop(1,'#e2e8f0');
+  ctx.fillStyle=shirt;ctx.beginPath();ctx.roundRect(-15,-70,30,52,11);ctx.fill();
+  ctx.fillStyle=U.main;ctx.beginPath();ctx.roundRect(-15,-70,10,52,7);ctx.fill();
+  ctx.beginPath();ctx.moveTo(7,-66);ctx.lineTo(14,-66);ctx.lineTo(12,-40);ctx.lineTo(9,-34);ctx.lineTo(7,-40);ctx.closePath();ctx.fill();
+  // arm reaching forward to hold on
+  ctx.strokeStyle='#fff';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(8,-58);ctx.lineTo(30,-40);ctx.stroke();
+  ctx.strokeStyle=skin;ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(30,-40);ctx.lineTo(46,-30);ctx.stroke();
+  ctx.fillStyle=skin;ctx.beginPath();ctx.arc(47,-29,5,0,7);ctx.fill();
+  ctx.restore();
+  // head + hat (+ braid for girl)
+  ctx.fillStyle=skin;ctx.beginPath();ctx.ellipse(4,-86,15,17,0,0,7);ctx.fill();
+  ctx.fillStyle=hair;ctx.beginPath();ctx.ellipse(0,-96,15,11,-.2,Math.PI*.85,Math.PI*2.05);ctx.fill();
+  if(state.gender==='girl'){ctx.strokeStyle=hair;ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(-11,-88);ctx.quadraticCurveTo(-24,-66,-18,-46);ctx.stroke();ctx.fillStyle='#dc2626';ctx.beginPath();ctx.arc(-18,-44,4,0,7);ctx.fill()}
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(11,-88,4,5,0,0,7);ctx.fill();
+  ctx.fillStyle='#4a2c14';ctx.beginPath();ctx.arc(12.4,-87.6,2.4,0,7);ctx.fill();
+  ctx.strokeStyle='#9a5b3c';ctx.lineWidth=2.2;ctx.beginPath();ctx.arc(12,-77,5,.3,Math.PI*.75);ctx.stroke();
+  ctx.fillStyle='rgba(244,114,182,.4)';ctx.beginPath();ctx.ellipse(9,-80,4.4,2.8,0,0,7);ctx.fill();
+  ctx.fillStyle=U.hat;ctx.beginPath();ctx.ellipse(2,-103,17,9,0,Math.PI,0);ctx.fill();
+  ctx.fillStyle=U.hatBand;ctx.fillRect(-15,-105,34,6);
+  ctx.fillStyle=U.dark;ctx.beginPath();ctx.ellipse(18,-99,14,4,0,0,7);ctx.fill();
+  ctx.restore();
+  ctx.restore();
+}
+function drawRideBack(cx,gy){
+  const pyro=state.ride==='pyrodrake';
+  const bob=moving?Math.abs(Math.sin(walkPhase*2.2))*6:0;
+  ctx.save();ctx.translate(cx,gy-bob);
+  ctx.fillStyle='rgba(0,0,0,.30)';ctx.beginPath();ctx.ellipse(0,6,86,13,0,0,7);ctx.fill();
+  const body=pyro?'#c2410c':'#5b21b6',body2=pyro?'#ea580c':'#7c3aed',accent=pyro?'#2563eb':'#22d3ee';
+  // dragon body from behind + tail
+  ctx.strokeStyle=body;ctx.lineWidth=18;ctx.lineCap='round';
+  const sway=moving?Math.sin(walkPhase*2.2)*16:Math.sin(performance.now()/700)*6;
+  ctx.beginPath();ctx.moveTo(0,-46);ctx.quadraticCurveTo(sway,-16,sway*1.5,14);ctx.stroke();
+  ctx.fillStyle=accent;ctx.beginPath();ctx.moveTo(sway*1.5,14);ctx.lineTo(sway*1.5-14,34);ctx.lineTo(sway*1.5+14,34);ctx.closePath();ctx.fill();
+  const bg=ctx.createLinearGradient(0,-120,0,-20);bg.addColorStop(0,body2);bg.addColorStop(1,body);
+  ctx.fillStyle=bg;ctx.beginPath();ctx.ellipse(0,-72,64,52,0,0,7);ctx.fill();
+  // crest fins + head ahead
+  ctx.fillStyle=accent;ctx.beginPath();ctx.moveTo(-34,-108);ctx.lineTo(-52,-146);ctx.lineTo(-16,-122);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(34,-108);ctx.lineTo(52,-146);ctx.lineTo(16,-122);ctx.closePath();ctx.fill();
+  ctx.fillStyle=body2;ctx.beginPath();ctx.ellipse(0,-126,30,24,0,0,7);ctx.fill();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(0,-150);ctx.lineTo(-9,-178);ctx.lineTo(9,-178);ctx.closePath();ctx.fill();
+  // legs galloping
+  ctx.strokeStyle=body;ctx.lineWidth=16;
+  const g=moving?Math.sin(walkPhase*2.2)*20:0;
+  ctx.beginPath();ctx.moveTo(-42,-40);ctx.lineTo(-54,-4+g*.4);ctx.moveTo(42,-40);ctx.lineTo(54,-4-g*.4);ctx.stroke();
+  ctx.restore();
+  // rider sitting on its back, seen from behind
+  drawHumanBack(cx,gy-92-bob,0.72,true);
+}
 function collectObjects(){
   const objs=[];
   for(const t of trees)objs.push({kind:'tree',x:t.x,y:t.y,r:t.r,hue:t.hue});
@@ -1564,7 +1683,7 @@ function drawSide(){
     drawObjectSide(o,sx,gy,sc);
   }
   ctx.save();ctx.strokeStyle='rgba(255,255,255,.95)';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(W/2,Math.min(H*.80,H-190)+4,58,14,0,0,7);ctx.stroke();ctx.restore();
-  if(state.riding&&state.ride){const gy=Math.min(H*.80,H-190);const lift=state.story.battleMode?120+Math.sin(performance.now()/420)*14:0;if(lift){ctx.save();ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(W/2,gy+6,64,13,0,0,7);ctx.fill();ctx.font='900 17px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText('🪽 FLYING',W/2,gy-lift-196);ctx.restore()}drawCreatureMap({species:state.ride,phase:0},W/2,gy-34-lift,1.7);drawHumanSide(W/2,gy-58-lift,0.7,facing,true)}
+  if(state.riding&&state.ride){const gy=Math.min(H*.80,H-190);const lift=state.story.battleMode?120+Math.sin(performance.now()/420)*14:0;if(lift){ctx.save();ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(W/2,gy+6,64,13,0,0,7);ctx.fill();ctx.font='900 17px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText('🪽 FLYING',W/2,gy-lift-196);ctx.restore()}drawRideSide(W/2,gy,facing,lift)}
   else drawHumanSide(W/2,Math.min(H*.80,H-190),0.85,facing,true);
   ctx.font='900 15px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';
   ctx.fillText('YOU',W/2,Math.min(H*.80,H-190)-238);
@@ -1607,7 +1726,7 @@ function draw3D(){
   const objs=collectObjects().map(o=>({...o,p:project(o.x,o.y)})).filter(o=>o.p&&o.p.sx>-260&&o.p.sx<W+260)
     .sort((a,b)=>b.p.fwd-a.p.fwd);
   for(const o of objs)drawObjectSide(o,o.p.sx,o.p.gy,o.p.sc);
-  drawHumanBack(W/2,Math.min(H*.86,H-150),0.72,true);
+  if(state.riding&&state.ride)drawRideBack(W/2,Math.min(H*.86,H-150));else drawHumanBack(W/2,Math.min(H*.86,H-150),0.72,true);
   ctx.font='900 14px system-ui';ctx.textAlign='center';ctx.fillStyle='rgba(255,255,255,.9)';
   ctx.fillText('◀ ▶ turn · ▲ walk forward · ▼ back',W/2,H-14);
   drawMinimapSmall();

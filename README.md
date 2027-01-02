@@ -85,3 +85,5 @@ Crystalize: visit Principal Cleve in his room at the Academy to receive the Tera
 Battle move buttons show the move's type icon and color plus how effective it is against the enemy: Super effective, Effective, Not very effective, or No effect, using the full type weakness chart.
 
 Choose boy or girl at the start (the girl has a braid); your uniform matches your ride: Pyrodrake = orange Scarlet uniform with blue hat, Voltisaur = violet uniform with grey hat. Morphkit's nine evolutions never appear in the wild or in outbreaks: catch Morphkit and use an evolution stone.
+
+Riding: you sit on your ride dragon's back on a saddle, legs bent over its side, holding on while it gallops with dust puffs behind. Pyrodrake has a spinning star wheel; Voltisaur has a glowing energy ring.
