@@ -86,7 +86,7 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V75 · monster adventure</small></div>
+  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V76 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="card" id="trainPill" title="Your training level: creatures above it will disobey">🎓 Training Lv.<b id="trainCount">10</b></div>
@@ -196,8 +196,8 @@
 
 <script>
 'use strict';
-const BUILD = 'V75';
-const WORLD = {w:28800,h:19200}; // huge map: each section is about 10,000 steps across
+const BUILD = 'V76';
+const WORLD = {w:288000,h:192000}; // HUGE map: each section is about 100,000 steps across
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
   'Ember':{type:'fire',power:45,acc:100}, 'Flame Rush':{type:'fire',power:70,acc:95},
@@ -675,10 +675,10 @@ const TOWNS=[
   {name:'Crystal Town',x:1980,y:760,gym:'Crystal Gym'},
   {name:'Frostpeak Town',x:1750,y:470,gym:'Frost Gym'}
 ];
-for(const t of TRAINERS){t.x*=12;t.y*=12}for(const t of TOWNS){t.x*=12;t.y*=12}
-const STORES=[{name:'Vale Shop',x:17460,y:10800},...TOWNS.map(t=>({name:t.name+' Store',x:t.x+15,y:t.y+235}))];
+for(const t of TRAINERS){t.x*=120;t.y*=120}for(const t of TOWNS){t.x*=120;t.y*=120}
+const STORES=[{name:'Vale Shop',x:163400,y:91400},...TOWNS.map(t=>({name:t.name+' Store',x:t.x+15,y:t.y+235}))];
 function nearestStore(){let best=STORES[0],bd=1e9;for(const h of STORES){const d=Math.hypot(state.x-h.x,state.y-h.y);if(d<bd){bd=d;best=h}}return{...best,dist:bd}}
-const HEAL_CENTERS=[{name:'Academy Heal Center',x:11100,y:10800},...TOWNS.map(t=>({name:t.name+' Heal Center',x:t.x-95,y:t.y+105}))];
+const HEAL_CENTERS=[{name:'Academy Heal Center',x:99700,y:91400},...TOWNS.map(t=>({name:t.name+' Heal Center',x:t.x-95,y:t.y+105}))];
 function nearestHeal(){let best=HEAL_CENTERS[0],bd=1e9;for(const h of HEAL_CENTERS){const d=Math.hypot(state.x-h.x,state.y-h.y);if(d<bd){bd=d;best=h}}return{...best,dist:bd}}
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
@@ -701,9 +701,9 @@ function maxHp(c){return Math.floor(SPECIES[c.species].hp + c.level*3.2)}
 function stat(c,key){let v=SPECIES[c.species][key]+c.level*1.7;if(typeof battle!=='undefined'&&battle&&battle.crystalized&&c===battle.crystalized)v*=1.3;return Math.floor(v)}
 
 let state = load() || {
-  started:false,x:14160,y:9120,bigMap:true,visitedCenters:['Academy Heal Center'],team:[],box:[],coins:500,orbs:8,potions:3,badges:0,defeated:{},active:0,dex:{},mythical:{},items:{},repelUntil:0
+  started:false,x:141600,y:91200,bigMap:true,hugeMap:true,visitedCenters:['Academy Heal Center'],team:[],box:[],coins:500,orbs:8,potions:3,badges:0,defeated:{},active:0,dex:{},mythical:{},items:{},repelUntil:0
 };
-if(state.started&&!state.bigMap){state.x*=6;state.y*=6;state.bigMap=true}state.visitedCenters=state.visitedCenters||['Academy Heal Center'];if(state.story&&state.story.gameComplete&&!state.masterBallGiven){state.items=state.items||{};state.items.masterBall=(state.items.masterBall||0)+1;state.masterBallGiven=true}
+if(state.started&&!state.bigMap){state.x*=60;state.y*=60;state.bigMap=true;state.hugeMap=true}else if(state.started&&!state.hugeMap){state.x*=10;state.y*=10;state.hugeMap=true}state.visitedCenters=state.visitedCenters||['Academy Heal Center'];if(state.story&&state.story.gameComplete&&!state.masterBallGiven){state.items=state.items||{};state.items.masterBall=(state.items.masterBall||0)+1;state.masterBallGiven=true}
 state.dex=state.dex||{};state.ride=state.ride||null;state.riding=!!state.riding;state.story=state.story||{seenIntro:false,herbas:{},powers:{},battleMode:false,finalDone:false};state.story.companion=state.story.companion||null;state.story.star=state.story.star||{};state.story.pennyDone=!!state.story.pennyDone;state.story.areaZero=!!state.story.areaZero;state.story.gameComplete=!!state.story.gameComplete;state.mythical=state.mythical||{};state.items=state.items||{};state.repelUntil=state.repelUntil||0;
 (state.team||[]).concat(state.box||[]).forEach(c=>{if(c&&SPECIES[c.species])markDex(c.species,true)});
 function markDex(id,caught,shiny){const d=state.dex[id]=state.dex[id]||{};d.seen=true;if(caught)d.caught=true;if(shiny)d.shiny=true;checkShinyCharm()}
@@ -1051,7 +1051,7 @@ const TITANS=[
  {id:'titan6',name:'Frozen Peak Titan',species:'frostwhale',level:36,x:4300,y:800,power:'skate',powerName:'❄️ Ice Skate',herba:'Minty Herba Mystica',place:'deep Icy Mountains cavern (far northeast)'},
  {id:'titan7',name:'Storm Titan',species:'tempestrix',level:40,x:4400,y:1700,power:'dash',powerName:'⚡ Lightning Dash',herba:'Golden Herba Mystica',place:'Storm cavern past the Crystal Forest (far east)'}
 ];
-for(const t of TITANS){t.x*=6;t.y*=6}
+for(const t of TITANS){t.x*=60;t.y*=60}
 function trainingLevel(){return Math.min(100,10+10*(state.badges||0)+(state.champion?10:0)+(herbaCount()>=7?10:0)+(state.story&&state.story.battleMode?10:0))}
 function herbaCount(){return TITANS.filter(t=>state.story.herbas[t.id]).length}
 function rideName(){return state.ride?SPECIES[state.ride].name:'your ride partner'}
@@ -1089,7 +1089,7 @@ function academyPages(){
 const GYMS=[['gym-meadow','Meadowbrook Town','Gym Leader Fern','Leaf Badge'],['gym-lake','Lakeside Town','Gym Leader Marina','Wave Badge'],['gym-plains','Savanna Town','Gym Leader Dusty','Storm Badge'],['gym-desert','Dunehaven','Gym Leader Sahara','Sun Badge'],['gym-crystal','Crystal Town','Gym Leader Opal','Prism Badge'],['gym-frost','Frostpeak Town','Gym Leader Ingrid','Frost Badge']];
 function nextGym(){return GYMS.find(g=>!state.defeated[g[0]])}
 const STAR_BASES=[
- {id:'star-fire',type:'fire',name:'🔥 Fire Star Base',boss:'Boss Ember',x:3600,y:2500,pool:['cindercub','smokitten','emberhound'],team:[['smokitten',0],['emberhound',2],['pyrolynx',4]]},
+ {id:'star-fire',type:'fire',name:'🔥 Fire Star Base',boss:'Boss Ember',x:36000,y:2500,pool:['cindercub','smokitten','emberhound'],team:[['smokitten',0],['emberhound',2],['pyrolynx',4]]},
  {id:'star-water',type:'water',name:'💧 Water Star Base',boss:'Boss Marina-2',x:700,y:2700,pool:['brookfin','puddlet','tidepup'],team:[['puddlet',0],['coralisk',2],['tidalune',4]]},
  {id:'star-grass',type:'grass',name:'🌿 Grass Star Base',boss:'Boss Briar',x:900,y:500,pool:['sproutle','mossprite','thistlehog'],team:[['mossprite',0],['thistlehog',2],['bloomhorn',4]]},
  {id:'star-electric',type:'electric',name:'⚡ Electric Star Base',boss:'Boss Volt',x:2400,y:2700,pool:['voltrix','voltil','galvaneel'],team:[['voltil',0],['voltrix',2],['raivolt',4]]},
@@ -1099,7 +1099,7 @@ const STAR_BASES=[
  {id:'star-ground',type:'ground',name:'🪨 Ground Star Base',boss:'Boss Dune',x:4300,y:2900,pool:['dunepup','pebblit','bouldash'],team:[['dunepup',0],['bouldash',2],['terrhound',4]]},
  {id:'star-flying',type:'flying',name:'🪶 Flying Star Base',boss:'Boss Gale',x:2400,y:600,pool:['galeep','zephyrel','corvlet'],team:[['galeep',0],['corvlet',2],['stratowl',4]]}
 ];
-for(const b of STAR_BASES){b.x*=6;b.y*=6}
+for(const b of STAR_BASES){b.x*=60;b.y*=60}
 function starCount(){return STAR_BASES.filter(b=>state.story.star[b.id]).length}
 function nextStarBase(){return STAR_BASES.find(b=>!state.story.star[b.id])}
 function pennyMessage(){
@@ -1173,14 +1173,14 @@ function startFinalBattle(){
 
 // Deterministic scenery
 function seeded(n){let x=Math.sin(n*999.91)*10000;return x-Math.floor(x)}
-const trees=[];for(let i=0;i<1600;i++){const x=80+seeded(i+1)*28640,y=80+seeded(i+300)*19040;if(Math.hypot(x-14160,y-7800)<1500)continue;if(Math.hypot((x-5040)/3960,(y-13440)/2520)<1.15)continue;if(x>17400&&y>10560)continue;if(x>18600&&y<7800&&seeded(i+555)>.25)continue;trees.push({x,y,r:24+seeded(i+700)*22,hue:seeded(i+900)})}
+const trees=[];for(let i=0;i<9000;i++){const x=80+seeded(i+1)*286400,y=80+seeded(i+300)*190400;if(Math.hypot(x-141600,y-78000)<1500)continue;if(Math.hypot((x-50400)/39600,(y-134400)/25200)<1.15)continue;if(x>174000&&y>105600)continue;if(x>186000&&y<78000&&seeded(i+555)>.25)continue;trees.push({x,y,r:24+seeded(i+700)*22,hue:seeded(i+900)})}
 const flowers=[];for(let i=0;i<2500;i++)flowers.push({x:seeded(i+1200)*WORLD.w,y:seeded(i+1600)*WORLD.h,c:choice(['#f9a8d4','#fde68a','#c4b5fd','#ffffff'])});
-const mountains=[];for(let i=0;i<170;i++){mountains.push({x:18960+seeded(i+3100)*9120,y:1080+seeded(i+3400)*6240,r:55+seeded(i+3700)*70})}
-const cacti=[];for(let i=0;i<320;i++){cacti.push({x:18000+seeded(i+4100)*9840,y:11040+seeded(i+4400)*7200,s:.7+seeded(i+4700)*.7})}
+const mountains=[];for(let i=0;i<900;i++){mountains.push({x:189600+seeded(i+3100)*91200,y:1080+seeded(i+3400)*62400,r:55+seeded(i+3700)*70})}
+const cacti=[];for(let i=0;i<1600;i++){cacti.push({x:180000+seeded(i+4100)*98400,y:110400+seeded(i+4400)*72000,s:.7+seeded(i+4700)*.7})}
 const buildings=[
-  {x:12120,y:6240,w:340,h:150,name:'Violet Academy',roof:'#6d28d9'},
-  {x:9960,y:9120,w:190,h:110,name:'Heal Center',roof:'#db2777'},
-  {x:16320,y:9120,w:190,h:110,name:'Vale Shop',roof:'#2563eb'},
+  {x:121200,y:62400,w:340,h:150,name:'Violet Academy',roof:'#6d28d9'},
+  {x:99600,y:91200,w:190,h:110,name:'Heal Center',roof:'#db2777'},
+  {x:163200,y:91200,w:190,h:110,name:'Vale Shop',roof:'#2563eb'},
   ...TOWNS.flatMap(t=>[
     {x:t.x-190,y:t.y-40,w:190,h:110,name:'Heal Center',roof:'#db2777'},
     {x:t.x+30,y:t.y-40,w:190,h:110,name:t.gym,roof:'#6d28d9'},
@@ -1188,11 +1188,13 @@ const buildings=[
     {x:t.x-80,y:t.y+190,w:190,h:100,name:'Store',roof:'#2563eb'}
   ])
 ];
+function inIsland(x,y){const dx=Math.abs((x-WORLD.w/2)/(WORLD.w*.495)),dy=Math.abs((y-WORLD.h/2)/(WORLD.h*.49));return Math.pow(dx,3)+Math.pow(dy,3)<1}
 function blocked(x,y){
   if(x<35||y<35||x>WORLD.w-35||y>WORLD.h-35)return true;
   const pw=state.riding?state.story.powers:{};
   if(state.riding&&state.story.battleMode)return false; // 🪽 FLYING: battle mode grants flight — jump off anywhere, never lands
-  if(!pw.swim&&Math.hypot((x-5040)/3960,(y-13440)/2460)<1)return true; // lake (Swim power crosses)
+  if(!inIsland(x,y)&&!pw.swim)return true; // 🌊 endless ocean around the island (Swim power / flying crosses it)
+  if(!pw.swim&&Math.hypot((x-50400)/39600,(y-134400)/24600)<1)return true; // lake (Swim power crosses)
   if(!pw.climb)for(const b of buildings)if(x>b.x-18&&x<b.x+b.w+18&&y>b.y-10&&y<b.y+b.h+24)return true;
   if(!pw.jump)for(const t of trees)if(Math.hypot(x-t.x,y-t.y)<t.r*.62)return true;
   if(!pw.glide)for(const m of mountains)if(Math.hypot(x-m.x,y-m.y)<m.r*.55)return true;
@@ -1207,9 +1209,9 @@ function spawnWilds(){
     {name:'Crystal Forest',common:['shadimp','umbraven','mossprite','zephyrel','driftloon','mukblob','puppeteer','sonibat'],uncommon:['crystail','lunamoth','ferrolet'],rare:['crystail','grinshade','sylphine','goldsprite','violetknight','illufox','ragdoll','axeblade','rageape','crimsonclaw','hatwitch','grimmtroll','catapultdrake','tombhound','chessking','hydrabyte','ironhydra','valiantblade'],legendary:'moonwing',x:[1580,2280],y:[640,880],lvl:[8,13]},
     {name:'Plains',common:['voltrix','thistlehog','dunepup','galeep','voltil','trufflet','coincat','voltorblet','growlpup'],uncommon:['emberjay','bouldash','emberhawk','raivolt','regalpuma','girafflet','punkvolt','magnetlet','wheelizard','luchahawk','plasmite'],rare:['thornback','morphkit','noctilynx','aurawolf','arcanemane','wingdrake','tuskelephant','thornzilla'],legendary:'voltisaur',legendary:null,x:[900,1460],y:[1040,1500],lvl:[5,10]}
   ];
-  for(const z of zones){z.x=z.x.map(v=>v*12);z.y=z.y.map(v=>v*12);const g=GEN_BY_HABITAT[z.name];if(g){z.common.push(...g.common);z.uncommon.push(...g.uncommon);z.rare.push(...g.rare)}z.common=z.common.filter(k=>!MORPHKIT_EVOS.includes(k));z.uncommon=z.uncommon.filter(k=>!MORPHKIT_EVOS.includes(k));z.rare=z.rare.filter(k=>!MORPHKIT_EVOS.includes(k))}
+  for(const z of zones){z.x=z.x.map(v=>v*120);z.y=z.y.map(v=>v*120);const g=GEN_BY_HABITAT[z.name];if(g){z.common.push(...g.common);z.uncommon.push(...g.uncommon);z.rare.push(...g.rare)}z.common=z.common.filter(k=>!MORPHKIT_EVOS.includes(k));z.uncommon=z.uncommon.filter(k=>!MORPHKIT_EVOS.includes(k));z.rare=z.rare.filter(k=>!MORPHKIT_EVOS.includes(k))}
   wilds=[];
-  for(const z of zones)for(let i=0;i<48;i++){
+  for(const z of zones)for(let i=0;i<140;i++){
     let x,y,tries=0;
     do{x=rand(z.x[0],z.x[1]);y=rand(z.y[0],z.y[1]);tries++}while(blocked(x,y)&&tries<40);
     const roll=Math.random();
@@ -1225,7 +1227,7 @@ function spawnWilds(){
     const pool=['chronodrake','crystalstag','ironserpent','voidmoth','originova','abyssorca','terradon','eternadrake','ozonova'];
     for(let i=0;i<14;i++){
       const a=rand(0,6.28),r=rand(200,1400);
-      wilds.push({x:14400+Math.cos(a)*r,y:6900+Math.sin(a)*r*.7,vx:rand(-12,12),vy:rand(-12,12),species:choice(pool),level:Math.floor(rand(45,61)),phase:rand(0,6.28),zone:{name:'Area Zero'},shiny:Math.random()<shinyChance()});
+      wilds.push({x:144000+Math.cos(a)*r,y:69000+Math.sin(a)*r*.7,vx:rand(-12,12),vy:rand(-12,12),species:choice(pool),level:Math.floor(rand(45,61)),phase:rand(0,6.28),zone:{name:'Area Zero'},shiny:Math.random()<shinyChance()});
     }
   }
 }
@@ -1316,11 +1318,12 @@ function drawCreatureMap(w,x,y,scale=1){
 }
 
 function biomeColorAt(x,y){
-  if(x>18000&&y<8400)return '#dbeafe';
-  if(x>17280&&y>10320)return '#ecd29a';
-  if(x>18000&&y>=7200&&y<11280)return '#8b7bb8';
-  if(x<12240&&y>9960)return '#5da85f';
-  if(x>=9840&&x<18960&&y>11760)return '#b7c25e';
+  if(!inIsland(x,y))return '#1d6fb8'; // 🌊 endless water off the island
+  if(x>180000&&y<84000)return '#dbeafe';
+  if(x>172800&&y>103200)return '#ecd29a';
+  if(x>180000&&y>=72000&&y<112800)return '#8b7bb8';
+  if(x<122400&&y>99600)return '#5da85f';
+  if(x>=98400&&x<189600&&y>117600)return '#b7c25e';
   return '#77b255';
 }
 function drawSky(){
@@ -1712,8 +1715,8 @@ function collectObjects(){
   for(const w of wilds)objs.push({kind:'wild',x:w.x,y:w.y,w});
   for(const d of GROUND_DISCS)if(!(state.collectedDiscs||[]).includes(d.id))objs.push({kind:'disc',x:d.x,y:d.y,d});
   for(const g of GROUND_ITEMS)if(!(state.collectedItems||[]).includes(g.id))objs.push({kind:'grounditem',x:g.x,y:g.y,g});
-  objs.push({kind:'shrine',x:24600,y:3840});
-  objs.push({kind:'aven',x:15120,y:9960});objs.push({kind:'nemo',x:13320,y:9960});objs.push({kind:'penny',x:14220,y:9960});for(const h of HEAL_CENTERS)objs.push({kind:'nurse',x:h.x+70,y:h.y+40});for(const b of STAR_BASES)if(!state.story.star[b.id])objs.push({kind:'starbase',x:b.x,y:b.y,base:b});objs.push({kind:'areazero',x:14400,y:6900});
+  objs.push({kind:'shrine',x:246000,y:38400});
+  objs.push({kind:'aven',x:151200,y:99600});objs.push({kind:'nemo',x:133200,y:99600});objs.push({kind:'penny',x:142200,y:99600});for(const h of HEAL_CENTERS)objs.push({kind:'nurse',x:h.x+70,y:h.y+40});for(const b of STAR_BASES)if(!state.story.star[b.id])objs.push({kind:'starbase',x:b.x,y:b.y,base:b});objs.push({kind:'areazero',x:144000,y:69000});
   for(const t of TITANS)if(!state.story.herbas[t.id])objs.push({kind:'titan',x:t.x,y:t.y,species:t.species,name:t.name});
   return objs;
 }
@@ -1905,7 +1908,7 @@ function drawSide(){
   // titan ◆ markers on minimap (top-right box approx 150px)
   ctx.save();ctx.fillStyle='#ef4444';ctx.font='900 13px system-ui';ctx.textAlign='center';
   for(const t of TITANS){if(state.story.herbas[t.id])continue;const mx=(W-168-14)+(t.x/WORLD.w)*168,my=(H-112-14)+(t.y/WORLD.h)*112;ctx.fillText('◆',mx,my)}
-  ctx.fillStyle='#e9d5ff';ctx.fillText('◎',(W-168-14)+(14400/WORLD.w)*168,(H-112-14)+(6900/WORLD.h)*112);ctx.fillStyle='#fbbf24';for(const b of STAR_BASES){if(state.story.star[b.id])continue;const mx=(W-168-14)+(b.x/WORLD.w)*168,my=(H-112-14)+(b.y/WORLD.h)*112;ctx.fillText('★',mx,my)}
+  ctx.fillStyle='#e9d5ff';ctx.fillText('◎',(W-168-14)+(144000/WORLD.w)*168,(H-112-14)+(69000/WORLD.h)*112);ctx.fillStyle='#fbbf24';for(const b of STAR_BASES){if(state.story.star[b.id])continue;const mx=(W-168-14)+(b.x/WORLD.w)*168,my=(H-112-14)+(b.y/WORLD.h)*112;ctx.fillText('★',mx,my)}
   ctx.restore();
 }
 function draw3D(){
@@ -2044,11 +2047,11 @@ function draw(){
     ctx.fillStyle='rgba(255,255,255,.20)';for(let k=0;k<5;k++){ctx.beginPath();ctx.arc(t.x+(seeded(t.x+k)-.5)*t.r*1.2,t.y-18+(seeded(t.y+k)-.5)*t.r,3,0,7);ctx.fill()}
   }
   // mythic shrine
-  ctx.fillStyle='#ede9fe';ctx.beginPath();ctx.ellipse(24600,3600,95,52,0,0,7);ctx.fill();
-  ctx.strokeStyle='#a855f7';ctx.lineWidth=6;ctx.beginPath();ctx.ellipse(24600,3600,78,40,0,0,7);ctx.stroke();
-  for(const dx of[-52,52]){ctx.fillStyle='#c084fc';ctx.beginPath();ctx.moveTo(24600+dx,3410);ctx.lineTo(24600+dx+20,3600);ctx.lineTo(24600+dx-20,3600);ctx.closePath();ctx.fill()}
-  ctx.fillStyle='#e9d5ff';ctx.beginPath();ctx.moveTo(24600,3370);ctx.lineTo(24664,3570);ctx.lineTo(24536,3570);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#6d28d9';ctx.font='900 19px system-ui';ctx.textAlign='center';ctx.fillText('✦ MYTHIC SHRINE ✦',24600,3336);
+  ctx.fillStyle='#ede9fe';ctx.beginPath();ctx.ellipse(246000,36000,95,52,0,0,7);ctx.fill();
+  ctx.strokeStyle='#a855f7';ctx.lineWidth=6;ctx.beginPath();ctx.ellipse(246000,36000,78,40,0,0,7);ctx.stroke();
+  for(const dx of[-52,52]){ctx.fillStyle='#c084fc';ctx.beginPath();ctx.moveTo(246000+dx,34100);ctx.lineTo(246000+dx+20,36000);ctx.lineTo(246000+dx-20,36000);ctx.closePath();ctx.fill()}
+  ctx.fillStyle='#e9d5ff';ctx.beginPath();ctx.moveTo(246000,33700);ctx.lineTo(246640,35700);ctx.lineTo(245360,35700);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#6d28d9';ctx.font='900 19px system-ui';ctx.textAlign='center';ctx.fillText('✦ MYTHIC SHRINE ✦',246000,33360);
   // town signs
   ctx.font='900 24px system-ui';ctx.textAlign='center';
   for(const t of TOWNS){ctx.fillStyle='rgba(255,255,255,.65)';const w=ctx.measureText(t.name).width+30;ctx.beginPath();ctx.roundRect(t.x-w/2,t.y-118,w,40,20);ctx.fill();ctx.fillStyle='#31235c';ctx.fillText(t.name,t.x,t.y-90)}
@@ -2132,7 +2135,7 @@ function draw(){
   // biome particles around the player
   const inDesert=state.x>1450&&state.y>880,inIce=state.x>1550&&state.y<650,inCrystal=state.x>1500&&state.y>=600&&state.y<920;
   for(let i=0;i<42;i++){
-    const px=((seeded(i+11100)*W+ct*(inDesert?95:26))%(W+30))-15;
+    const px=((seeded(i+111000)*W+ct*(inDesert?95:26))%(W+30))-15;
     const py=((seeded(i+11400)*H+ct*(inIce?58:18))%(H+30))-15;
     ctx.fillStyle=inIce?'rgba(255,255,255,.92)':inDesert?'rgba(217,180,110,.75)':inCrystal?'rgba(216,180,254,.85)':'rgba(187,247,208,.75)';
     ctx.beginPath();ctx.arc(px,py,inIce?2.6:2.1,0,7);ctx.fill();
@@ -2239,12 +2242,12 @@ function renderBattle(log){
 function setBattleScene(opts={}){
   const x=state.x,y=state.y;
   let place='🌿 Grasslands',sky='#7dd3fc',ground='#4ade80',scenery='🌳 🌲 🌳 🌲 🌳';
-  if(Math.hypot(x-14400,y-6900)<1800){place='🕳️ Area Zero';sky='#312e81';ground='#4c1d95';scenery='🔮 ✨ 🔮 ✨ 🔮'}
-  else if(x>18000&&y<8400){place='🏔️ Icy Mountains';sky='#bae6fd';ground='#e0f2fe';scenery='🏔️ 🌲 ❄️ 🌲 🏔️'}
-  else if(x>17280&&y>10320){place='🏜️ Desert';sky='#fde68a';ground='#ecd29a';scenery='🌵 🏜️ 🌵 ☀️ 🌵'}
-  else if(x>18000&&y>=7200&&y<11280){place='🔮 Crystal Forest';sky='#c4b5fd';ground='#8b7bb8';scenery='🔮 🌲 🔮 🌲 🔮'}
-  else if(x<12240&&y>9960){place='💧 Lake & Wetlands';sky='#7dd3fc';ground='#5da85f';scenery='🌳 🌊 🌳 🌊 🌳'}
-  else if(x>=9840&&x<18960&&y>11760){place='🌾 Plains';sky='#93c5fd';ground='#b7c25e';scenery='🌾 🌳 🌾 🌳 🌾'}
+  if(Math.hypot(x-144000,y-69000)<1800){place='🕳️ Area Zero';sky='#312e81';ground='#4c1d95';scenery='🔮 ✨ 🔮 ✨ 🔮'}
+  else if(x>180000&&y<84000){place='🏔️ Icy Mountains';sky='#bae6fd';ground='#e0f2fe';scenery='🏔️ 🌲 ❄️ 🌲 🏔️'}
+  else if(x>172800&&y>103200){place='🏜️ Desert';sky='#fde68a';ground='#ecd29a';scenery='🌵 🏜️ 🌵 ☀️ 🌵'}
+  else if(x>180000&&y>=72000&&y<112800){place='🔮 Crystal Forest';sky='#c4b5fd';ground='#8b7bb8';scenery='🔮 🌲 🔮 🌲 🔮'}
+  else if(x<122400&&y>99600){place='💧 Lake & Wetlands';sky='#7dd3fc';ground='#5da85f';scenery='🌳 🌊 🌳 🌊 🌳'}
+  else if(x>=98400&&x<189600&&y>117600){place='🌾 Plains';sky='#93c5fd';ground='#b7c25e';scenery='🌾 🌳 🌾 🌳 🌾'}
   const nearTown=TOWNS.find(t=>Math.hypot(x-t.x,y-t.y)<1500);
   if(nearTown){place='🏘️ '+nearTown.name;scenery='🏠 🌳 🏥 🌳 🏠'}
   $('battle').style.background=`linear-gradient(180deg,${sky} 0%,#e0f2fe 38%,${ground} 39%,${ground} 100%)`;
@@ -2559,10 +2562,10 @@ function grantDisc(from){
 }
 // move discs lying on the ground around the world
 const GROUND_DISCS=[];{let seed=7;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
-  for(let i=0;i<15;i++)GROUND_DISCS.push({id:i,x:600+rnd()*27600,y:600+rnd()*18000,move:TRAINER_ONLY_MOVES[i%TRAINER_ONLY_MOVES.length]});}
+  for(let i=0;i<15;i++)GROUND_DISCS.push({id:i,x:600+rnd()*276000,y:600+rnd()*180000,move:TRAINER_ONLY_MOVES[i%TRAINER_ONLY_MOVES.length]});}
 const GROUND_ITEMS=[];{let seed=99;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
   const kinds=[['potion','🧪 Potion'],['orb','🟣 Violet Ball'],['greatOrb','🔵 Great Ball']];
-  for(let i=0;i<24;i++){const k=kinds[i%3];GROUND_ITEMS.push({id:i,x:800+rnd()*27200,y:800+rnd()*17600,kind:k[0],label:k[1]})}}
+  for(let i=0;i<24;i++){const k=kinds[i%3];GROUND_ITEMS.push({id:i,x:800+rnd()*272000,y:800+rnd()*176000,kind:k[0],label:k[1]})}}
 let moveShopTarget=0,pendingMove=null;
 function openMoveShop(){
   const nh=nearestHeal();
@@ -2610,7 +2613,7 @@ function updateTalkBtn(){
   const b=$('interactBtn');if(!b)return;
   const tr=TRAINERS.some(t=>dist(state,t)<420);
   const w=wilds.some(x=>dist(state,x)<460);
-  const npc=Math.hypot(state.x-13320,state.y-9960)<320||Math.hypot(state.x-14220,state.y-9960)<320||Math.hypot(state.x-15120,state.y-9960)<320;
+  const npc=Math.hypot(state.x-133200,state.y-99600)<320||Math.hypot(state.x-142200,state.y-99600)<320||Math.hypot(state.x-151200,state.y-99600)<320;
   const staff=typeof nearestStaff==='function'&&nearestStaff().dist<340;
   const cave=TITANS.some(t=>!state.story.herbas[t.id]&&Math.hypot(state.x-t.x,state.y-t.y)<560);
   const on=tr||w||npc||staff||cave;
@@ -2742,7 +2745,7 @@ function buyItem(key){
 function useItem(key){
   if(!(state.items[key]>0))return;
   if(key==='repel'){state.items[key]--;state.repelUntil=Date.now()+90000;save();closePanel();toast('Repel active: wild creatures avoid you for 90 seconds.');return}
-  if(key==='escapeRope'){state.items[key]--;state.x=14160;state.y=10800;cam.x=null;save();closePanel();toast('You escaped back to the Academy!');return}
+  if(key==='escapeRope'){state.items[key]--;state.x=141600;state.y=108000;cam.x=null;save();closePanel();toast('You escaped back to the Academy!');return}
   if(key==='greatOrb'||key==='ultraOrb'||key==='masterBall'){orbType=key;closePanel();toast(`${ITEMS[key].name} selected for your next catch.`);return}
   if(key==='superPotion'){toast('Super Potions are used in battle with the potion button.');return}
   // target-a-partner items: stones, revive, rare candy
@@ -2878,10 +2881,10 @@ function tournamentCard(){
 }
 let currentTest=null;
 // Academy staff stand in front of the Academy building — walk up to a teacher to take their class!
-const STAFF=TEACHERS.map((t,i)=>({id:t.id,x:11640+i*190,y:6720,label:t.icon+' '+t.name}));
-STAFF.push({id:'principal',x:12290,y:6920,label:'🎓 Principal Cleve'});
+const STAFF=TEACHERS.map((t,i)=>({id:t.id,x:120840+i*190,y:67200,label:t.icon+' '+t.name}));
+STAFF.push({id:'principal',x:121370,y:69200,label:'🎓 Principal Cleve'});
 function nearestStaff(){let best=null,bd=1e9;for(const st of STAFF){const d=Math.hypot(state.x-st.x,state.y-st.y);if(d<bd){bd=d;best=st}}return{...best,dist:bd}}
-function academyDist(){return Math.hypot(state.x-12290,state.y-6500)}
+function academyDist(){return Math.hypot(state.x-121370,state.y-65000)}
 function openAcademy(){
   const ns=nearestStaff();
   if(ns.id==='principal'&&ns.dist<=260){/* at Principal Cleve: hall below */}
@@ -2938,7 +2941,7 @@ let lastInteract=0;
 function doInteract(){
   const now=Date.now();if(now-lastInteract<350)return;lastInteract=now;
   if(battle){toast('⚔️ You are already in a battle!');return}
-  if(Math.hypot(state.x-14400,state.y-6900)<210){
+  if(Math.hypot(state.x-144000,state.y-69000)<210){
     checkAreaZero();
     if(!state.story.areaZero){
       toast(`🔒 Area Zero is sealed. Complete every story first: Aven ${state.story.finalDone?'✅':'⬜'} · Nemo/Champion ${state.champion?'✅':'⬜'} · Penny ${state.story.pennyDone?'✅':'⬜'}`,6400);return;
@@ -2952,7 +2955,7 @@ function doInteract(){
   }
   const base=STAR_BASES.find(b=>!state.story.star[b.id]&&Math.hypot(state.x-b.x,state.y-b.y)<200);
   if(base){startRaid(base);return}
-  if(Math.hypot(state.x-14220,state.y-9960)<320){
+  if(Math.hypot(state.x-142200,state.y-99600)<320){
     if(starCount()>=9&&!state.story.pennyDone){
       showStory([{art:'🎒😳',title:'Penny’s secret',text:'Penny hugs her backpack. “I… I have to tell you the truth. I am Team Star’s boss. I asked you to raid the bases because I could not stop them myself. But I have to battle you now — for Team Star!”'}],()=>{
         const team=[['cindermane',44],['brookmane',45],['voltmane',46],['fernmane',47],['frostmane',48],['ribbomane',50]];
@@ -2964,15 +2967,15 @@ function doInteract(){
   }
   const titan=TITANS.find(t=>!state.story.herbas[t.id]&&Math.hypot(state.x-t.x,state.y-t.y)<560);
   if(titan){startTitanBattle(titan);return}
-  if(herbaCount()>=7&&!state.story.finalDone&&Math.hypot(state.x-24600,state.y-3840)<260){startFinalBattle();return}
-  if(Math.hypot(state.x-13320,state.y-9960)<320){
+  if(herbaCount()>=7&&!state.story.finalDone&&Math.hypot(state.x-246000,state.y-38400)<260){startFinalBattle();return}
+  if(Math.hypot(state.x-133200,state.y-99600)<320){
     const b=state.badges||0;
     const nemoTeam=[['voltil',8+b*4],['emberhawk',10+b*4],['raivolt',12+b*4]];
-    toast(`⚔️ Nemo: “There you are! Battle me — right now! I never say no to a battle!”`,3600);
+    toast(`⚔️ Nemo: “There you are! Battle me — right now! I never say no to a battle!”`,36000);
     startBattle(makeCreature(nemoTeam[0][0],nemoTeam[0][1]),{trainer:{id:'nemo',name:'Nemo',reward:200+b*120,badge:false,line:'Battling is the BEST! Show me what you learned at the gyms!'},trainerQueue:nemoTeam.slice(1),canCatch:false});
     return}
-  if(Math.hypot(state.x-15120,state.y-9960)<320){toast('🧑 Aven: “'+(herbaCount()>=7?'The opposite dragon is at the Mythic Shrine, northeast! I believe in you two!':'Bramblefang is counting on the next sandwich. The Titan is marked ◆ on your minimap — heal up, then let’s go!')+'”',5200);return}
-  if(Math.hypot(state.x-24600,state.y-3840)<220){
+  if(Math.hypot(state.x-151200,state.y-99600)<320){toast('🧑 Aven: “'+(herbaCount()>=7?'The opposite dragon is at the Mythic Shrine, northeast! I believe in you two!':'Bramblefang is counting on the next sandwich. The Titan is marked ◆ on your minimap — heal up, then let’s go!')+'”',5200);return}
+  if(Math.hypot(state.x-246000,state.y-38400)<220){
     const mythic=!state.mythical.prismira?'prismira':!state.mythical.chronowisp?'chronowisp':choice(['prismira','chronowisp']);
     toast('The shrine crystals sing… a mythical creature appears!');
     startBattle(makeCreature(mythic,24),{canCatch:true});return;
@@ -2985,7 +2988,7 @@ function doInteract(){
   if(nearestHeal().dist<170){$('healBtn').click();return}
   const w=wilds.slice().sort((a,b)=>dist(state,a)-dist(state,b))[0];
   if(w&&dist(state,w)<460){startBattle(makeCreature(w.species,w.level,w.shiny),{canCatch:true});return}
-  const spots=[['Nemo',13320,9960],['Penny',14220,9960],['Aven',15120,9960],['Academy staff',12290,6720],['Area Zero gate',14400,6900]];
+  const spots=[['Nemo',133200,99600],['Penny',142200,99600],['Aven',151200,99600],['Academy staff',121370,67200],['Area Zero gate',144000,69000]];
   const near=spots.map(a=>[a[0],Math.round(Math.hypot(state.x-a[1],state.y-a[2]))]).sort((a,b)=>a[1]-b[1])[0];
   openPanel('💬 Talk / Battle',`<p>Nothing close enough to talk to yet.</p><p>Nearest: <b>${near[0]}</b> (${near[1]} steps)${w?` · nearest wild <b>${SPECIES[w.species].name}</b> (${Math.round(dist(state,w))} steps)`:''}.</p><p>Walk closer — the button lights <b>orange</b> when someone is in range — then tap Talk / Battle again!</p>`);toast(`💬 Nothing close enough to talk to. Nearest: ${near[0]} (${near[1]} steps)${w?` · nearest wild ${SPECIES[w.species].name} (${Math.round(dist(state,w))} steps)`:''}. Walk closer, then tap Talk / Battle!`,5600);
 }
