@@ -86,7 +86,7 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V73 · monster adventure</small></div>
+  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V74 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="card" id="trainPill" title="Your training level: creatures above it will disobey">🎓 Training Lv.<b id="trainCount">10</b></div>
@@ -196,7 +196,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V73';
+const BUILD = 'V74';
 const WORLD = {w:28800,h:19200}; // huge map: each section is about 10,000 steps across
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -1159,7 +1159,7 @@ function startTitanBattle(t){
   state.riding=false;updateRideBtn();
   const enemy=makeCreature(t.species,t.level);
   enemy.maxHp=Math.floor(enemy.maxHp*2.2);enemy.hp=enemy.maxHp;
-  toast(`⚔️ ${t.name} (Lv.${t.level}) guards the ${t.herba}! Aven cheers: “You can do it!”`,4200);
+  toast(`🕳️ You go into the ${t.name} Cave… ⚔️ ${t.name} (Lv.${t.level}) guards the ${t.herba}! Aven cheers: “You can do it!”`,5200);
   startBattle(enemy,{canCatch:false,titan:t});
 }
 function startFinalBattle(){
@@ -1727,7 +1727,27 @@ function drawObjectSide(o,sx,gy,sc){
   if(o.kind==='penny'){ctx.font=`900 ${Math.max(13,17*sc)}px system-ui`;ctx.textAlign='center';ctx.fillText('🎒 Penny',sx,gy-92*sc);drawHumanSide(sx,gy,sc*.95,1);return}
   if(o.kind==='starbase'){ctx.font=`900 ${Math.max(14,20*sc)}px system-ui`;ctx.textAlign='center';ctx.fillText('⭐',sx,gy-120*sc);ctx.font=`800 ${Math.max(11,14*sc)}px system-ui`;ctx.fillText(o.base.name,sx,gy-92*sc);ctx.fillStyle='#7c2d12';ctx.fillRect(sx-46*sc,gy-84*sc,92*sc,84*sc);ctx.fillStyle='#f59e0b';ctx.beginPath();ctx.moveTo(sx-56*sc,gy-84*sc);ctx.lineTo(sx,gy-122*sc);ctx.lineTo(sx+56*sc,gy-84*sc);ctx.closePath();ctx.fill();return}
   if(o.kind==='aven'){ctx.font=`900 ${Math.max(13,17*sc)}px system-ui`;ctx.textAlign='center';ctx.fillText('🧑 Aven',sx,gy-92*sc);drawHumanSide(sx,gy,sc*.95,1);return}
-  if(o.kind==='titan'){drawCreatureMap({species:o.species,phase:0},sx,gy-70*sc,sc*2.6);ctx.font=`900 ${Math.max(13,16*sc)}px system-ui`;ctx.textAlign='center';ctx.fillStyle='#fecaca';ctx.fillText('◆ '+o.name,sx,gy-190*sc);return}
+  if(o.kind==='titan'){
+    const sp=SPECIES[o.species],tc=(typeof TYPE_STYLE!=='undefined'&&TYPE_STYLE[sp.type])?TYPE_STYLE[sp.type][1]:'#78716c';
+    // BIG cave in the titan's type color
+    ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(sx,gy,190*sc,18*sc,0,0,7);ctx.fill();
+    const g=ctx.createLinearGradient(sx,gy-300*sc,sx,gy);g.addColorStop(0,tc);g.addColorStop(1,'#1c1917');
+    ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(sx-185*sc,gy);ctx.quadraticCurveTo(sx-175*sc,gy-265*sc,sx,gy-300*sc);ctx.quadraticCurveTo(sx+175*sc,gy-265*sc,sx+185*sc,gy);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=4*sc;ctx.stroke();
+    // rock facets
+    ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=3*sc;
+    [[-150,-60,-90,-190],[-90,-190,-30,-250],[150,-60,90,-190],[90,-190,30,-250],[-160,-140,-70,-150],[160,-140,70,-150]].forEach(l=>{ctx.beginPath();ctx.moveTo(sx+l[0]*sc,gy+l[1]*sc);ctx.lineTo(sx+l[2]*sc,gy+l[3]*sc);ctx.stroke()});
+    // glowing crystals of its type
+    ctx.fillStyle=tc;[-140,-115,125,150].forEach((cx,i)=>{ctx.beginPath();ctx.moveTo(sx+cx*sc,gy);ctx.lineTo(sx+(cx+10)*sc,gy-(52+i*9)*sc);ctx.lineTo(sx+(cx+20)*sc,gy);ctx.closePath();ctx.fill()});
+    // dark entrance, titan waiting inside
+    ctx.fillStyle='#0c0a09';ctx.beginPath();ctx.moveTo(sx-78*sc,gy);ctx.quadraticCurveTo(sx-78*sc,gy-170*sc,sx,gy-185*sc);ctx.quadraticCurveTo(sx+78*sc,gy-170*sc,sx+78*sc,gy);ctx.closePath();ctx.fill();
+    ctx.strokeStyle=tc;ctx.lineWidth=6*sc;ctx.stroke();
+    drawCreatureMap({species:o.species,phase:0},sx,gy-58*sc,sc*1.7);
+    ctx.font=`900 ${Math.max(14,19*sc)}px system-ui`;ctx.textAlign='center';ctx.fillStyle='#fff';ctx.strokeStyle='rgba(0,0,0,.7)';ctx.lineWidth=4;
+    ctx.strokeText('◆ '+o.name+' Cave',sx,gy-322*sc);ctx.fillText('◆ '+o.name+' Cave',sx,gy-322*sc);
+    ctx.font=`800 ${Math.max(12,15*sc)}px system-ui`;ctx.fillStyle='#fde68a';
+    ctx.strokeText('Press Talk / Battle to go in!',sx,gy+26*sc);ctx.fillText('Press Talk / Battle to go in!',sx,gy+26*sc);
+    return}
   if(o.kind==='tree'){
     ctx.fillStyle='#7c4a21';ctx.fillRect(sx-5*sc,gy-52*sc,10*sc,52*sc);
     const base=o.hue>.82?'#6d28d9':o.hue>.55?'#14532d':'#166534';
@@ -2561,7 +2581,8 @@ function updateTalkBtn(){
   const w=wilds.some(x=>dist(state,x)<460);
   const npc=Math.hypot(state.x-13320,state.y-9960)<320||Math.hypot(state.x-14220,state.y-9960)<320||Math.hypot(state.x-15120,state.y-9960)<320;
   const staff=typeof nearestStaff==='function'&&nearestStaff().dist<340;
-  const on=tr||w||npc||staff;
+  const cave=TITANS.some(t=>!state.story.herbas[t.id]&&Math.hypot(state.x-t.x,state.y-t.y)<560);
+  const on=tr||w||npc||staff||cave;
   b.textContent=on?'💬 Talk / Battle!':'Talk / Battle';
   b.style.background=on?'#f59e0b':'';
   b.style.color=on?'#111827':'';
@@ -2910,7 +2931,7 @@ function doInteract(){
     }
     toast('🎒 '+pennyMessage(),7000);return;
   }
-  const titan=TITANS.find(t=>!state.story.herbas[t.id]&&Math.hypot(state.x-t.x,state.y-t.y)<190);
+  const titan=TITANS.find(t=>!state.story.herbas[t.id]&&Math.hypot(state.x-t.x,state.y-t.y)<560);
   if(titan){startTitanBattle(titan);return}
   if(herbaCount()>=7&&!state.story.finalDone&&Math.hypot(state.x-24600,state.y-3840)<260){startFinalBattle();return}
   if(Math.hypot(state.x-13320,state.y-9960)<320){
