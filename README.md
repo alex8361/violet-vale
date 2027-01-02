@@ -89,3 +89,5 @@ Choose boy or girl at the start (the girl has a braid); your uniform matches you
 Riding: you sit on your ride dragon's back on a saddle, legs bent over its side, holding on while it gallops with dust puffs behind. Pyrodrake has a spinning star wheel; Voltisaur has a glowing energy ring.
 
 Walking and running use a realistic stride cycle: bent knees, lifted feet showing shoe soles, pumping arms, swaying hips and shoulders, bouncing backpack, and dust puffs. Sprint for a faster run with forward lean.
+
+The ride dragon is smooth with no spikes, has two wheels (front and back; star wheels for Pyrodrake, glowing energy rings for Voltisaur) with fenders, and a big saddle with backrest, strap and rein.
