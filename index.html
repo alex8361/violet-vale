@@ -86,7 +86,7 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V67 · monster adventure</small></div>
+  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V68 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="card" id="trainPill" title="Your training level: creatures above it will disobey">🎓 Training Lv.<b id="trainCount">10</b></div>
@@ -196,7 +196,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V67';
+const BUILD = 'V68';
 const WORLD = {w:28800,h:19200}; // huge map: each section is about 10,000 steps across
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -2124,7 +2124,7 @@ function update(dt){
   if(declinedTrainer&&(!bumped||dist(state,TRAINERS.find(t=>t.id===declinedTrainer)||state)>260))declinedTrainer=null;
   const nh=nearestHeal();$('healBtn').disabled = nh.dist>170;
   if(nh.dist<260&&!state.visitedCenters.includes(nh.name)){state.visitedCenters.push(nh.name);save();toast(`🏥 You reached the ${nh.name}! Press 🗺 Map anytime to fly back here.`,6000)}
-  updatePickupBtn();
+  updatePickupBtn();updateTalkBtn();
 }
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);draw();requestAnimationFrame(loop)}
 
@@ -2544,6 +2544,17 @@ function nearestGround(){
   for(const g of GROUND_ITEMS)if(!(state.collectedItems||[]).includes(g.id)){const dist=Math.hypot(state.x-g.x,state.y-g.y);if(dist<bd){bd=dist;best={type:'item',g,dist,label:g.label}}}
   return best;
 }
+function updateTalkBtn(){
+  const b=$('interactBtn');if(!b)return;
+  const tr=TRAINERS.some(t=>dist(state,t)<420);
+  const w=wilds.some(x=>dist(state,x)<460);
+  const npc=Math.hypot(state.x-13320,state.y-9960)<320||Math.hypot(state.x-14220,state.y-9960)<320||Math.hypot(state.x-15120,state.y-9960)<320;
+  const staff=typeof nearestStaff==='function'&&nearestStaff().dist<340;
+  const on=tr||w||npc||staff;
+  b.textContent=on?'💬 Talk / Battle!':'Talk / Battle';
+  b.style.background=on?'#f59e0b':'';
+  b.style.color=on?'#111827':'';
+}
 function updatePickupBtn(){
   const b=$('pickupBtn');if(!b)return;
   const n=nearestGround();
@@ -2873,7 +2884,7 @@ $('interactBtn').onclick=()=>{
   }
   const base=STAR_BASES.find(b=>!state.story.star[b.id]&&Math.hypot(state.x-b.x,state.y-b.y)<200);
   if(base){startRaid(base);return}
-  if(Math.hypot(state.x-14220,state.y-9960)<120){
+  if(Math.hypot(state.x-14220,state.y-9960)<320){
     if(starCount()>=9&&!state.story.pennyDone){
       showStory([{art:'🎒😳',title:'Penny’s secret',text:'Penny hugs her backpack. “I… I have to tell you the truth. I am Team Star’s boss. I asked you to raid the bases because I could not stop them myself. But I have to battle you now — for Team Star!”'}],()=>{
         const team=[['cindermane',44],['brookmane',45],['voltmane',46],['fernmane',47],['frostmane',48],['ribbomane',50]];
@@ -2886,25 +2897,29 @@ $('interactBtn').onclick=()=>{
   const titan=TITANS.find(t=>!state.story.herbas[t.id]&&Math.hypot(state.x-t.x,state.y-t.y)<190);
   if(titan){startTitanBattle(titan);return}
   if(herbaCount()>=7&&!state.story.finalDone&&Math.hypot(state.x-24600,state.y-3840)<260){startFinalBattle();return}
-  if(Math.hypot(state.x-13320,state.y-9960)<120){
+  if(Math.hypot(state.x-13320,state.y-9960)<320){
     const b=state.badges||0;
     const nemoTeam=[['voltil',8+b*4],['emberhawk',10+b*4],['raivolt',12+b*4]];
     toast(`⚔️ Nemo: “There you are! Battle me — right now! I never say no to a battle!”`,3600);
     startBattle(makeCreature(nemoTeam[0][0],nemoTeam[0][1]),{trainer:{id:'nemo',name:'Nemo',reward:200+b*120,badge:false,line:'Battling is the BEST! Show me what you learned at the gyms!'},trainerQueue:nemoTeam.slice(1),canCatch:false});
     return}
-  if(Math.hypot(state.x-15120,state.y-9960)<120){toast('🧑 Aven: “'+(herbaCount()>=7?'The opposite dragon is at the Mythic Shrine, northeast! I believe in you two!':'Bramblefang is counting on the next sandwich. The Titan is marked ◆ on your minimap — heal up, then let’s go!')+'”',5200);return}
+  if(Math.hypot(state.x-15120,state.y-9960)<320){toast('🧑 Aven: “'+(herbaCount()>=7?'The opposite dragon is at the Mythic Shrine, northeast! I believe in you two!':'Bramblefang is counting on the next sandwich. The Titan is marked ◆ on your minimap — heal up, then let’s go!')+'”',5200);return}
   if(Math.hypot(state.x-24600,state.y-3840)<220){
     const mythic=!state.mythical.prismira?'prismira':!state.mythical.chronowisp?'chronowisp':choice(['prismira','chronowisp']);
     toast('The shrine crystals sing… a mythical creature appears!');
     startBattle(makeCreature(mythic,24),{canCatch:true});return;
   }
   const ns=nearestStaff();
-  if(ns.dist<170){if(ns.id==='principal')openAcademy();else enterRoom(ns.id);return}
+  if(ns.dist<340){if(ns.id==='principal')openAcademy();else enterRoom(ns.id);return}
   if(academyDist()<700){toast('🎓 Walk right up to a teacher (or Principal Cleve) in front of the Academy, then Talk!');return}
-  const tr=TRAINERS.find(t=>dist(state,t)<95);
+  const tr=TRAINERS.slice().sort((a,b)=>dist(state,a)-dist(state,b))[0];if(tr&&dist(state,tr)<420)
   if(tr){const team=tr.team||[[tr.species,tr.level]];startBattle(makeCreature(team[0][0],team[0][1]),{trainer:tr,trainerQueue:team.slice(1),canCatch:false});return}
   if(nearestHeal().dist<170){$('healBtn').click();return}
-  toast('Walk into a wild creature to battle, or stand near a trainer and tap Talk / Battle.');
+  const w=wilds.slice().sort((a,b)=>dist(state,a)-dist(state,b))[0];
+  if(w&&dist(state,w)<460){startBattle(makeCreature(w.species,w.level,w.shiny),{canCatch:true});return}
+  const spots=[['Nemo',13320,9960],['Penny',14220,9960],['Aven',15120,9960],['Academy staff',12290,6720],['Area Zero gate',14400,6900]];
+  const near=spots.map(a=>[a[0],Math.round(Math.hypot(state.x-a[1],state.y-a[2]))]).sort((a,b)=>a[1]-b[1])[0];
+  toast(`💬 Nothing close enough to talk to. Nearest: ${near[0]} (${near[1]} steps)${w?` · nearest wild ${SPECIES[w.species].name} (${Math.round(dist(state,w))} steps)`:''}. Walk closer, then tap Talk / Battle!`,5600);
 };
 
 const KEYMAP={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ShiftLeft:'sprint',ShiftRight:'sprint'};
