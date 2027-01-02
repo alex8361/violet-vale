@@ -86,7 +86,7 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V109 · monster adventure</small></div>
+  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V110 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="card" id="trainPill" title="Your training level: creatures above it will disobey">🎓 Training Lv.<b id="trainCount">10</b></div>
@@ -195,7 +195,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V109';
+const BUILD = 'V110';
 const WORLD = {w:288000,h:192000}; // HUGE map: each section is about 100,000 steps across
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -727,7 +727,7 @@ let battle=null;let orbType='violet';
 let keys={};
 let sprintTouch=false;
 let last=performance.now();
-let cam={x:null,y:null};let facing=1;let facingY=1;let walkPhase=0;let moving=false;
+let cam={x:null,y:null};let facing=1;let facingY=1;let faceAngle=Math.PI/2;let walkPhase=0;let moving=false;
 let viewMode='3d';let yaw=-Math.PI/2;
 let toastTimer=0;
 
@@ -1980,13 +1980,15 @@ function drawMinimapSmall(){
   ctx.font='13px system-ui';ctx.fillText('🎓',ax,ay+4.5);
   ctx.fillStyle='#fff';ctx.font='900 10px system-ui';ctx.strokeStyle='rgba(0,0,0,.65)';ctx.lineWidth=3;
   ctx.strokeText('Academy',ax,ay-15);ctx.fillText('Academy',ax,ay-15);
-  // YOU are here — pulsing red marker
+  // YOU are here — red ARROW pointing where you are facing
   const px=mx+state.x/WORLD.w*mw,py=my+state.y/WORLD.h*mh,pulse=7+Math.sin(performance.now()/280)*2.5;
-  ctx.strokeStyle='rgba(220,38,38,.75)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(px,py,pulse+5,0,7);ctx.stroke();
-  ctx.fillStyle='#dc2626';ctx.beginPath();ctx.arc(px,py,6,0,7);ctx.fill();
-  ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.stroke();
+  ctx.strokeStyle='rgba(220,38,38,.75)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(px,py,pulse+6,0,7);ctx.stroke();
+  ctx.save();ctx.translate(px,py);ctx.rotate(faceAngle);
+  ctx.fillStyle='#dc2626';ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.lineJoin='round';
+  ctx.beginPath();ctx.moveTo(13,0);ctx.lineTo(-8,-8);ctx.lineTo(-3.5,0);ctx.lineTo(-8,8);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.restore();
   ctx.fillStyle='#fff';ctx.font='900 11px system-ui';ctx.strokeStyle='rgba(0,0,0,.65)';ctx.lineWidth=3;
-  ctx.strokeText('YOU',px,py-13);ctx.fillText('YOU',px,py-13);
+  ctx.strokeText('YOU',px,py-16);ctx.fillText('YOU',px,py-16);
 }
 function drawSide(){
   drawSky();
@@ -2283,7 +2285,7 @@ function update(dt){
     if(dx||dy)yaw=Math.atan2(dy,dx);
   }
   const speed=((keys.sprint||sprintTouch)?190:105) /* way slower walk (user request) */*(state.riding?(state.story.battleMode?3.4:state.story.powers.dash?3.2:state.story.powers.skate?3.0:state.story.powers.sprint?2.7:1.9):1);
-  moving=!!(dx||dy);if(dx)facing=dx>0?1:-1;if(dy)facingY=dy>0?1:-1;if(moving)walkPhase+=dt*11;
+  moving=!!(dx||dy);if(dx)facing=dx>0?1:-1;if(dy)facingY=dy>0?1:-1;if(moving)faceAngle=Math.atan2(dy,dx);if(moving)walkPhase+=dt*11;
   if(dx||dy){const len=Math.hypot(dx,dy);const nx=state.x+dx/len*speed*dt,ny=state.y+dy/len*speed*dt;
     if(!blocked(nx,state.y))state.x=nx;if(!blocked(state.x,ny))state.y=ny;}
   for(const w of wilds){
@@ -2882,8 +2884,8 @@ $('mapBtn').onclick=()=>{
     <span style="position:absolute;left:${121370/WORLD.w*100}%;top:${65000/WORLD.h*100}%;transform:translate(-50%,-50%);font-size:22px;text-align:center" title="Academy">🎓<span style="display:block;font-size:10px;font-weight:900;color:#fff;text-shadow:0 1px 3px #000">Academy</span></span>
     ${outbreak?`<span style="position:absolute;left:${outbreak.x/WORLD.w*100}%;top:${outbreak.y/WORLD.h*100}%;transform:translate(-50%,-50%);width:74px;height:74px" title="Outbreak: ${SPECIES[outbreak.species].name} in ${outbreak.zone}"><svg viewBox="0 0 100 100" style="position:absolute;inset:0;width:100%;height:100%;opacity:.5"><circle cx="50" cy="50" r="46" fill="#dc2626"/><path d="M28 14 Q40 50 26 86 M50 10 Q62 50 48 90 M72 14 Q84 50 70 86" stroke="#7f1d1d" stroke-width="9" fill="none" stroke-linecap="round"/></svg><span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)">${creatureSVG(outbreak.species,54)}</span><span style="position:absolute;left:50%;top:100%;transform:translateX(-50%);white-space:nowrap;font-weight:900;font-size:12px;color:#7f1d1d;text-shadow:0 1px 0 #fff">⚠️ ${SPECIES[outbreak.species].name} outbreak</span></span>`:''}
     ${state.destination?`<span style="position:absolute;left:${state.destination.x/WORLD.w*100}%;top:${state.destination.y/WORLD.h*100}%;transform:translate(-50%,-90%);font-size:30px" title="Destination">🚩</span>`:''}
-    <span style="position:absolute;left:${state.x/WORLD.w*100}%;top:${state.y/WORLD.h*100}%;transform:translate(-50%,-50%);font-size:22px" title="You">🧑</span>
-  </div><p><b>🏟️ Gyms · 🏥 Pokemon Centers · 💎 Tera Raids · ◆ Titans · ⚠️ Outbreak · 🎓 Academy · 🧑 You</b></p><p class="muted">🚩 <b>Tap anywhere on the map</b> to set your destination flag — it shows on this map and the corner map with a dotted path. ${state.destination?`<button id="clearDest" class="secondary">Remove flag</button>`:''}</p><p class="muted">The whole map is huge — about <b>10,000 steps</b> across each section! Reach a Pokemon Center once, then fly back to it anytime.</p>${rows}`);
+    <span style="position:absolute;left:${state.x/WORLD.w*100}%;top:${state.y/WORLD.h*100}%;transform:translate(-50%,-50%) rotate(${Math.round(faceAngle*180/Math.PI)}deg);font-size:30px;color:#dc2626;text-shadow:0 0 3px #fff,0 2px 4px #000" title="You — arrow points where you are facing">➤</span>
+  </div><p><b>🏟️ Gyms · 🏥 Pokemon Centers · 💎 Tera Raids · ◆ Titans · ⚠️ Outbreak · 🎓 Academy · ➤ You (arrow = facing)</b></p><p class="muted">🚩 <b>Tap anywhere on the map</b> to set your destination flag — it shows on this map and the corner map with a dotted path. ${state.destination?`<button id="clearDest" class="secondary">Remove flag</button>`:''}</p><p class="muted">The whole map is huge — about <b>10,000 steps</b> across each section! Reach a Pokemon Center once, then fly back to it anytime.</p>${rows}`);
   const dm=$('destMap');if(dm)dm.onclick=e=>{const r=dm.getBoundingClientRect();
     state.destination={x:Math.round((e.clientX-r.left)/r.width*WORLD.w),y:Math.round((e.clientY-r.top)/r.height*WORLD.h)};save();
     const d=Math.round(Math.hypot(state.destination.x-state.x,state.destination.y-state.y));
