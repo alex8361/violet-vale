@@ -86,7 +86,7 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V88 · monster adventure</small></div>
+  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V89 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="card" id="trainPill" title="Your training level: creatures above it will disobey">🎓 Training Lv.<b id="trainCount">10</b></div>
@@ -196,7 +196,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V88';
+const BUILD = 'V89';
 const WORLD = {w:288000,h:192000}; // HUGE map: each section is about 100,000 steps across
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -2297,7 +2297,7 @@ function renderBattle(log){
   showBattleMenu(battle.busy?'none':battleMenuState);
   $('battleBtn').disabled=battle.busy;
   $('catchMenuBtn').disabled=battle.busy||!battle.canCatch;
-  $('catchMenuBtn').innerHTML=battle.canCatch?'🎯 Catch<small>choose a ball to throw</small>':'🎯 Catch<small>cannot catch this one</small>';
+  $('catchMenuBtn').innerHTML=battle.canCatch?'🎯 Catch<small>choose a ball to throw</small>':battle.teraRaid?'🎯 Catch<small>💎 defeat it first, then catch!</small>':'🎯 Catch<small>cannot catch this one</small>';
   const balls=[['violet','🟣 Violet Ball',state.orbs],['greatOrb','🔵 Great Ball',state.items.greatOrb||0],['ultraOrb','🟡 Ultra Ball',state.items.ultraOrb||0],['masterBall','🟣 Master Ball',state.items.masterBall||0]];
   $('catchMenu').innerHTML=balls.map(([k,name,n])=>`<button data-ball="${k}" ${battle.busy||n<=0?'disabled':''} style="font-size:18px">${ballSVG(k,52)}<br>${name.replace(/^[\S]+ /,'')} (${n})<small>${Math.round(catchChance(k,battle.enemy)*100)}% catch chance</small></button>`).join('')
     +`<div class="muted" style="grid-column:1/-1">Chance depends on the ball, the creature's level (Lv.${battle.enemy.level}) and HP left (${Math.ceil(battle.enemy.hp)}/${battle.enemy.maxHp}). Weaken it first!</div>`;
