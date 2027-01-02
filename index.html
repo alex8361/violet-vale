@@ -86,7 +86,7 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V92 · monster adventure</small></div>
+  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V93 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="card" id="trainPill" title="Your training level: creatures above it will disobey">🎓 Training Lv.<b id="trainCount">10</b></div>
@@ -196,7 +196,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V92';
+const BUILD = 'V93';
 const WORLD = {w:288000,h:192000}; // HUGE map: each section is about 100,000 steps across
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -1620,7 +1620,7 @@ function drawRideSide(cx,gy,dir,lift){
   ctx.strokeStyle='#451a03';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(28,-122);ctx.quadraticCurveTo(52,-112,72,-104);ctx.stroke(); // rein to head
   // ---- rider sitting on its back ----
   const rb=moving?Math.abs(Math.sin(walkPhase*2.2+.5))*4:0;
-  ctx.save();ctx.translate(-6,-124-rb);
+  ctx.save();ctx.translate(-6,-116-rb); // seated down in the saddle
   const skin='#e8b48c',hair='#3b2a20';
   // bent leg over the dragon's side
   ctx.strokeStyle=U.shorts;ctx.lineWidth=13;ctx.beginPath();ctx.moveTo(2,-16);ctx.lineTo(24,2);ctx.stroke();
@@ -1702,7 +1702,7 @@ function drawRideBack(cx,gy){
   ctx.strokeStyle='rgba(67,56,202,.45)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sway,-92);ctx.lineTo(sway,54);ctx.stroke();
   ctx.restore();
   // rider sitting in the saddle, seen from behind (smaller, above the seat)
-  drawHumanBack(cx,gy-118-bob,0.62,true);
+  drawHumanBack(cx,gy-56-bob,0.62,true); // sitting IN the saddle on its back, legs straddling
 }
 const TERA_RAIDS=(()=>{let seed=4242;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
 const types=['fire','water','grass','electric','ice','ground','flying','rock','ghost','fairy','normal','fire'];
