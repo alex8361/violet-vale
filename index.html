@@ -86,7 +86,7 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V81 · monster adventure</small></div>
+  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V87 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="card" id="trainPill" title="Your training level: creatures above it will disobey">🎓 Training Lv.<b id="trainCount">10</b></div>
@@ -196,7 +196,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V81';
+const BUILD = 'V87';
 const WORLD = {w:288000,h:192000}; // HUGE map: each section is about 100,000 steps across
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -615,7 +615,10 @@ const ITEMS={
   revive:{name:'Revive',price:250,desc:'Revive a fainted partner (Bag)'},
   rareCandy:{name:'Rare Candy',price:500,desc:'+1 level for a partner (Bag)'},
   repel:{name:'Repel',price:100,desc:'Wild creatures avoid you for 90 seconds'},
-  escapeRope:{name:'Escape Rope',price:150,desc:'Teleport to the Academy (Bag)'}
+  escapeRope:{name:'Escape Rope',price:150,desc:'Teleport to the Academy (Bag)'},
+  expCrystalS:{name:'🔷 EXP Crystal S',price:0,desc:'+100 XP for a pokemon (from Tera Raids)'},
+  expCrystalM:{name:'🔷 EXP Crystal M',price:0,desc:'+500 XP for a pokemon (from Tera Raids)'},
+  expCrystalL:{name:'🔷 EXP Crystal L',price:0,desc:'+2000 XP for a pokemon (from Tera Raids)'}
 };
 const MORPHKIT_EVOS=['cindermane','brookmane','voltmane','fernmane','frostmane','noctmane','dunemane','zephmane','ribbomane']; // stone-only: NEVER in the wild
 const STONE_EVOLVE={fireStone:{cindercub:'pyrolynx',smokitten:'ashlynx',morphkit:'cindermane'},grassStone:{sproutle:'bloomhorn',mossprite:'verdantler',morphkit:'fernmane'},waterStone:{brookfin:'tidalune',puddlet:'tidalsaur',morphkit:'brookmane'},thunderStone:{voltrix:'galvaneer',morphkit:'voltmane'},iceStone:{frostkit:'glacifox',morphkit:'frostmane'},moonStone:{shadimp:'umbraith',morphkit:'noctmane'},earthStone:{dunepup:'terrhound',morphkit:'dunemane'},skyStone:{galeep:'stratowl',morphkit:'zephmane'},fairyStone:{petalune:'bloomfae',morphkit:'ribbomane'}};
@@ -1701,6 +1704,28 @@ function drawRideBack(cx,gy){
   // rider sitting in the saddle, seen from behind (smaller, above the seat)
   drawHumanBack(cx,gy-118-bob,0.62,true);
 }
+const TERA_RAIDS=(()=>{let seed=4242;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
+const types=['fire','water','grass','electric','ice','ground','flying','rock','ghost','fairy','normal','fire'];
+return types.map((type,i)=>({id:i,type,x:30000+rnd()*228000,y:24000+rnd()*144000,level:18+i*3}))})();
+function raidStars(r){return Math.max(1,Math.min(6,Math.ceil((r.level-11)/7)))}
+function raidStarText(r){const n=raidStars(r);return '⭐'.repeat(n)+'☆'.repeat(6-n)+' '+n+'-star'}
+function nearestTeraRaid(){let best=null,bd=1e9;for(const r of TERA_RAIDS){if((state.raidsDone||[]).includes(r.id))continue;const d=Math.hypot(state.x-r.x,state.y-r.y);if(d<bd){bd=d;best=r}}return{raid:best,dist:bd}}
+function openTeraRaid(r){
+  const all=[...state.team.map(c=>({c,where:'team'})),...(state.box||[]).map(c=>({c,where:'box'}))].filter(a=>a.c.hp>0);
+  const rows=all.map((a,i)=>`<div class="row">${creatureSVG(a.c.species,54)}<span style="flex:1"><b>${SPECIES[a.c.species].name}</b> Lv.${a.c.level} · ${SPECIES[a.c.species].type}<br><small class="muted">HP ${Math.ceil(a.c.hp)}/${a.c.maxHp} · ${a.where==='team'?'battle team':'in your boxes'}</small></span><button data-raid-pick="${i}">Choose</button></div>`).join('');
+  openPanel('💎 TERA RAID — Choose Pokemon',`<p style="font-size:24px;text-align:center">${raidStarText(r)}</p><p>A huge <b>${r.type.toUpperCase()} crystal</b>! Inside is a <b>teralized Lv.${r.level} ${r.type} pokemon</b> with triple HP. Choose <b>any pokemon you ever caught</b> — team or boxes — to fight it!</p>${rows||'<p>All your pokemon fainted — heal at a Pokemon Center first!</p>'}<div class="row"><button id="raidCancel" class="secondary">Not now</button></div>`);
+  document.querySelectorAll('[data-raid-pick]').forEach(b=>b.onclick=()=>{const a=all[+b.dataset.raidPick];
+    if(a.where==='box'){state.box=state.box.filter(c=>c!==a.c);if(state.team.length>=6)state.box.push(state.team[state.team.length-1]);state.team=[a.c,...state.team.filter(c=>c!==a.c)].slice(0,6)}
+    state.active=state.team.indexOf(a.c);closePanel();
+    const pool=Object.keys(SPECIES).filter(k=>SPECIES[k].type===r.type&&!['legendary','mythical'].includes(rarityOf(k)));
+    const enemy=makeCreature(choice(pool.length?pool:Object.keys(SPECIES)),r.level);
+    enemy.maxHp*=3;enemy.hp=enemy.maxHp;
+    startBattle(enemy,{teraRaid:r});
+    if(battle){battle.crystalized=battle.enemy;battle.crystalBonus=0;
+      battle.allies=['Mia','Leo','Nemo'].map(nm=>({name:'🤖 Computer '+nm,creature:makeCreature(choice(Object.keys(SPECIES).filter(k=>!['legendary','mythical'].includes(rarityOf(k)))),r.level)}));renderBattle(`💎 TERA RAID! A teralized ${SPECIES[enemy.species].name} bursts out of the crystal! It is CRYSTAL ${r.type.toUpperCase()} — huge HP, stronger attack and defence! 🤖 Computer Mia, Leo and Nemo fight along with you — 4 against 1!`)}
+  });
+  const rc=$('raidCancel');if(rc)rc.onclick=closePanel;
+}
 function collectObjects(){
   const objs=[];
   for(const t of trees)objs.push({kind:'tree',x:t.x,y:t.y,r:t.r,hue:t.hue});
@@ -1716,6 +1741,7 @@ function collectObjects(){
   objs.push({kind:'shrine',x:246000,y:38400});
   objs.push({kind:'aven',x:151200,y:99600});objs.push({kind:'nemo',x:133200,y:99600});objs.push({kind:'penny',x:142200,y:99600});for(const h of HEAL_CENTERS)objs.push({kind:'nurse',x:h.x+70,y:h.y+40});for(const b of STAR_BASES)if(!state.story.star[b.id])objs.push({kind:'starbase',x:b.x,y:b.y,base:b});objs.push({kind:'areazero',x:144000,y:69000});
   for(const t of TITANS)if(!state.story.herbas[t.id])objs.push({kind:'titan',x:t.x,y:t.y,species:t.species,name:t.name});
+  for(const r of TERA_RAIDS)if(!(state.raidsDone||[]).includes(r.id))objs.push({kind:'teraraid',x:r.x,y:r.y,raid:r});
   return objs;
 }
 
@@ -1732,6 +1758,16 @@ function drawObjectSide(o,sx,gy,sc){
   if(o.kind==='penny'){ctx.font=`900 ${Math.max(13,17*sc)}px system-ui`;ctx.textAlign='center';ctx.fillText('🎒 Penny',sx,gy-92*sc);drawHumanSide(sx,gy,sc*.95,1);return}
   if(o.kind==='starbase'){ctx.font=`900 ${Math.max(14,20*sc)}px system-ui`;ctx.textAlign='center';ctx.fillText('⭐',sx,gy-120*sc);ctx.font=`800 ${Math.max(11,14*sc)}px system-ui`;ctx.fillText(o.base.name,sx,gy-92*sc);ctx.fillStyle='#7c2d12';ctx.fillRect(sx-46*sc,gy-84*sc,92*sc,84*sc);ctx.fillStyle='#f59e0b';ctx.beginPath();ctx.moveTo(sx-56*sc,gy-84*sc);ctx.lineTo(sx,gy-122*sc);ctx.lineTo(sx+56*sc,gy-84*sc);ctx.closePath();ctx.fill();return}
   if(o.kind==='aven'){ctx.font=`900 ${Math.max(13,17*sc)}px system-ui`;ctx.textAlign='center';ctx.fillText('🧑 Aven',sx,gy-92*sc);drawHumanSide(sx,gy,sc*.95,1);return}
+  if(o.kind==='teraraid'){const col=(TYPE_STYLE[o.raid.type]||[])[1]||'#67e8f9';const bob=Math.sin(performance.now()/420)*6*sc;
+    ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(sx,gy,110*sc,15*sc,0,0,7);ctx.fill();
+    [[-70,120,34],[-34,210,44],[0,300,58],[38,225,46],[74,135,36]].forEach(([dx,h,w])=>{
+      const g=ctx.createLinearGradient(sx+dx*sc,gy-h*sc,sx+dx*sc,gy);g.addColorStop(0,'#ffffff');g.addColorStop(.35,col);g.addColorStop(1,'#164e63');
+      ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(sx+(dx-w)*sc,gy);ctx.lineTo(sx+dx*sc,gy-(h+bob)*sc);ctx.lineTo(sx+(dx+w)*sc,gy);ctx.closePath();ctx.fill();
+      ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=2*sc;ctx.stroke()});
+    ctx.font=`${34*sc}px system-ui`;ctx.textAlign='center';ctx.fillText('💎',sx,gy-315*sc+bob);
+    ctx.font=`900 ${Math.max(13,19*sc)}px system-ui`;ctx.fillStyle='#fff';ctx.strokeStyle='rgba(0,0,0,.7)';ctx.lineWidth=4;
+    ctx.strokeText('💎 TERA RAID '+raidStarText(o.raid)+' · '+o.raid.type.toUpperCase()+' Lv.'+o.raid.level,sx,gy-345*sc+bob);ctx.fillText('💎 TERA RAID '+raidStarText(o.raid)+' · '+o.raid.type.toUpperCase()+' Lv.'+o.raid.level,sx,gy-345*sc+bob);
+    ctx.fillStyle='#fef08a';ctx.font=`900 ${Math.max(11,15*sc)}px system-ui`;ctx.fillText('Press Talk / Battle to go in!',sx,gy+26*sc);return}
   if(o.kind==='titan'){
     const sp=SPECIES[o.species],tc=(typeof TYPE_STYLE!=='undefined'&&TYPE_STYLE[sp.type])?TYPE_STYLE[sp.type][1]:'#78716c';
     // BIG cave in the titan's type color
@@ -1894,7 +1930,8 @@ function drawMinimapSmall(){
   // Pokemon Centers + Titan caves
   ctx.fillStyle='#dc2626';ctx.font='900 11px system-ui';ctx.textAlign='center';
   for(const h of HEAL_CENTERS)ctx.fillText('✚',mx+h.x/WORLD.w*mw,my+h.y/WORLD.h*mh+4);
-  ctx.fillStyle='#7c2d12';for(const t of TITANS)if(!state.story.herbas[t.id])ctx.fillText('◆',mx+t.x/WORLD.w*mw,my+t.y/WORLD.h*mh+4);
+  ctx.font='900 13px system-ui';for(const r of TERA_RAIDS)if(!(state.raidsDone||[]).includes(r.id))ctx.fillText('💎',mx+r.x/WORLD.w*mw,my+r.y/WORLD.h*mh+4);
+  ctx.fillStyle='#7c2d12';ctx.font='900 11px system-ui';for(const t of TITANS)if(!state.story.herbas[t.id])ctx.fillText('◆',mx+t.x/WORLD.w*mw,my+t.y/WORLD.h*mh+4);
   // YOU are here — pulsing red marker
   const px=mx+state.x/WORLD.w*mw,py=my+state.y/WORLD.h*mh,pulse=7+Math.sin(performance.now()/280)*2.5;
   ctx.strokeStyle='rgba(220,38,38,.75)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(px,py,pulse+5,0,7);ctx.stroke();
@@ -2284,6 +2321,18 @@ function setBattleScene(opts={}){
   else if(x>=98400&&x<189600&&y>117600){place='🌾 Plains';sky='#93c5fd';ground='#b7c25e';scenery='🌾 🌳 🌾 🌳 🌾'}
   const nearTown=TOWNS.find(t=>Math.hypot(x-t.x,y-t.y)<1500);
   if(nearTown){place='🏘️ '+nearTown.name;scenery='🏠 🌳 🏥 🌳 🏠'}
+  if(opts.teraRaid){
+    // 💎 crystal cavern + crystal stage like the picture
+    const col=(TYPE_STYLE[opts.teraRaid.type]||[])[1]||'#67e8f9';
+    $('battle').style.background=`radial-gradient(ellipse at 72% 30%, ${col}55 0%, transparent 45%),linear-gradient(180deg,#0b0620 0%,#1e1b4b 42%,#2e1065 68%,#0f0a2e 100%)`;
+    const shards=Array.from({length:26},(_,i)=>{const l=(i*37)%100,t=(i*53)%62,h=60+(i*29)%150;return `<div style="position:absolute;left:${l}%;top:${t}%;width:${18+(i%4)*12}px;height:${h}px;background:linear-gradient(160deg,rgba(255,255,255,.9),${col}88 45%,rgba(30,27,75,.9));clip-path:polygon(50% 0,100% 22%,82% 100%,18% 100%,0 22%);opacity:.75;filter:drop-shadow(0 0 12px ${col})"></div>`}).join('');
+    const sparkles=Array.from({length:40},(_,i)=>`<div style="position:absolute;left:${(i*23)%100}%;top:${(i*41)%78}%;color:#fff;font-size:${10+(i%3)*7}px;text-shadow:0 0 10px ${col}">✦</div>`).join('');
+    $('battleBg').innerHTML=`<div class="place">💎 TERA RAID ${raidStarText(opts.teraRaid)} · ${opts.teraRaid.type.toUpperCase()} crystal den</div>${shards}${sparkles}
+    <div style="position:absolute;right:4%;bottom:31%;width:44%;height:74px;background:linear-gradient(180deg,#e0e7ff,#818cf8 40%,#312e81);clip-path:polygon(12% 0,88% 0,100% 55%,82% 100%,18% 100%,0 55%);box-shadow:0 0 44px ${col};opacity:.96"></div>
+    <div style="position:absolute;right:9%;bottom:calc(31% + 52px);width:34%;height:26px;border-radius:50%;background:radial-gradient(ellipse,#fff,${col} 55%,transparent 72%);filter:blur(1px)"></div>
+    <div class="arena" style="border-color:${col};box-shadow:0 0 40px ${col}"></div>`;
+    return;
+  }
   $('battle').style.background=`linear-gradient(180deg,${sky} 0%,#e0f2fe 38%,${ground} 39%,${ground} 100%)`;
   $('battleBg').innerHTML=`<div class="place">📍 ${place}</div><div class="scenery">${scenery}</div>${opts.trainer?'<div class="crowd">🧑 🙌 🧑 🙌 🧑</div>':''}<div class="arena"></div>`;
 }
@@ -2292,7 +2341,7 @@ function startBattle(enemy,opts={}){
   if(!player){toast('Your whole team fainted. Head to the Pokemon Center!');return}
   state.active=state.team.indexOf(player);markDex(enemy.species,false);
   state.riding=false;updateRideBtn();
-  battle={enemy,player,wild:opts.wild||null,trainer:opts.trainer||null,trainerQueue:opts.trainerQueue||[],canCatch:!!opts.canCatch,busy:false,titan:opts.titan||null,finalRide:!!opts.finalRide,raid:opts.raid||null,starBase:opts.starBase||null,penny:!!opts.penny,psygen:!!opts.psygen,tournament:opts.tournament||null,elite:opts.elite||null};
+  battle={enemy,player,wild:opts.wild||null,trainer:opts.trainer||null,trainerQueue:opts.trainerQueue||[],canCatch:!!opts.canCatch,busy:false,titan:opts.titan||null,finalRide:!!opts.finalRide,raid:opts.raid||null,starBase:opts.starBase||null,penny:!!opts.penny,psygen:!!opts.psygen,tournament:opts.tournament||null,elite:opts.elite||null,teraRaid:opts.teraRaid||null};
   battleMenuState='main';$('battle').classList.add('open');setBattleScene(opts);
   const rar=rarityOf(enemy.species);
   renderBattle(opts.trainer?`${opts.trainer.name}: “${opts.trainer.line}”`:rar==='legendary'?`★ A LEGENDARY ${SPECIES[enemy.species].name} appeared! Weaken it carefully — it is very hard to catch!`:rar==='mythical'?`✦ A MYTHICAL ${SPECIES[enemy.species].name} appeared at the shrine!`:enemy.shiny?`✨ A SHINY ${SPECIES[enemy.species].name} appeared! (${state.shinyCharm?'1 in 300 with your Shiny Charm':'1 in 400'}!) Catch it!`:rar==='rare'?`★ A rare ${SPECIES[enemy.species].name} appeared!`:`A wild ${SPECIES[enemy.species].name} appeared!`);
@@ -2404,6 +2453,25 @@ async function winBattle(){
   const enemy=battle.enemy;
   renderBattle(`${SPECIES[enemy.species].name} fainted!`);await wait(800);
   await gainXP(18+enemy.level*7);
+  if(battle.teraRaid){
+    const r=battle.teraRaid;state.raidsDone=[...(state.raidsDone||[]),r.id];
+    const reward=600+r.level*40;state.coins+=reward;const discMsg=grantDisc('Tera Raid');
+    const stoneKey={fire:'fireStone',water:'waterStone',grass:'grassStone',electric:'thunderStone',ice:'iceStone',ghost:'moonStone',ground:'earthStone',flying:'skyStone',fairy:'fairyStone'}[r.type];
+    const loot=[['🪙',reward+' coins'],['🍬','Rare Candy ×1'],['🧪','Super Potion ×2'],['🔵','Great Ball ×3'],['🟡','Ultra Ball ×1'],['🔷','EXP Crystal S ×3'],['🔷','EXP Crystal M ×2'],['🔷','EXP Crystal L ×1']];
+    state.items.rareCandy=(state.items.rareCandy||0)+1;
+    state.items.superPotion=(state.items.superPotion||0)+2;
+    state.items.greatOrb=(state.items.greatOrb||0)+3;
+    state.items.ultraOrb=(state.items.ultraOrb||0)+1;
+    state.items.expCrystalS=(state.items.expCrystalS||0)+3;state.items.expCrystalM=(state.items.expCrystalM||0)+2;state.items.expCrystalL=(state.items.expCrystalL||0)+1;
+    if(stoneKey){state.items[stoneKey]=(state.items[stoneKey]||0)+1;loot.push(['💎',(ITEMS[stoneKey]?ITEMS[stoneKey].name:stoneKey)+' ×1'])}
+    if(discMsg)loot.push(['💿',discMsg.replace(/^💿 /,'')]);
+    updateCoins();save();
+    const enemyName=SPECIES[enemy.species].name;
+    endBattle(`💎 TERA RAID CLEAR! The crystal shatters!`);
+    setTimeout(()=>{openPanel('🎁 Tera Raid Rewards',`<p>You defeated the teralized <b>${enemyName}</b> (Lv.${r.level} ${r.type.toUpperCase()}) with Computer Mia, Leo and Nemo! 🎉</p><p><b>You got:</b></p>${loot.map(([ic,tx])=>`<div class="row"><span style="font-size:26px">${ic}</span><span style="flex:1"><b>${tx}</b></span><span>✅</span></div>`).join('')}<div class="row"><button id="raidLootOk">🎉 Collect!</button></div>`);
+      const ok=$('raidLootOk');if(ok)ok.onclick=closePanel;},600);
+    return;
+  }
   if(battle.raid){
     const r=battle.raid;r.left--;
     const secs=Math.max(0,Math.round((r.deadline-Date.now())/1000));
@@ -2469,6 +2537,15 @@ async function winBattle(){
     const rarBonus=rarityOf(enemy.species)==='legendary'?500:rarityOf(enemy.species)==='mythical'?800:rarityOf(enemy.species)==='rare'?80:0;const coins=12+enemy.level*3+rarBonus;state.coins+=coins;endBattle(`🪙 +${coins} coins! Victory over the wild ${SPECIES[enemy.species].name}!`);
   }
 }
+async function allyTurns(){
+  if(!battle||!battle.teraRaid||!battle.allies)return;
+  for(const a of battle.allies){
+    if(!battle||battle.enemy.hp<=0)return;
+    const mv=choice(SPECIES[a.creature.species].moves);
+    await doAttack(a.creature,battle.enemy,mv,a.name+'\'s '+SPECIES[a.creature.species].name);
+    if(battle&&battle.enemy.hp<=0){await winBattle();return}
+  }
+}
 async function playerMove(moveName){
   if(!battle||battle.busy)return;battle.busy=true;renderBattle();
   if(battle.player.level>trainingLevel()){
@@ -2483,12 +2560,14 @@ async function playerMove(moveName){
   if(playerFirst){await doAttack(battle.player,battle.enemy,moveName,SPECIES[battle.player.species].name);
     if(battle&&battle.enemy.hp<=0){await winBattle();return}
     if(battle&&battle.player.hp<=0){await handlePlayerFaint();if(battle){battle.busy=false;renderBattle('What will your partner do?')}return}
+    await allyTurns();if(!battle)return;
     await enemyTurn();
   }else{
     await enemyTurn();if(!battle)return;
     if(battle.player.hp>0){await doAttack(battle.player,battle.enemy,moveName,SPECIES[battle.player.species].name);
       if(battle&&battle.enemy.hp<=0){await winBattle();return}
-      if(battle&&battle.player.hp<=0){await handlePlayerFaint();if(battle){battle.busy=false;renderBattle('What will your partner do?')}return}}
+      if(battle&&battle.player.hp<=0){await handlePlayerFaint();if(battle){battle.busy=false;renderBattle('What will your partner do?')}return}
+      await allyTurns();if(!battle)return;}
   }
   if(battle){battle.busy=false;renderBattle('What will your partner do?')}
 }
@@ -2649,8 +2728,8 @@ function updateTalkBtn(){
   const w=wilds.some(x=>dist(state,x)<460);
   const npc=Math.hypot(state.x-133200,state.y-99600)<320||Math.hypot(state.x-142200,state.y-99600)<320||Math.hypot(state.x-151200,state.y-99600)<320;
   const staff=typeof nearestStaff==='function'&&nearestStaff().dist<340;
-  const cave=TITANS.some(t=>!state.story.herbas[t.id]&&Math.hypot(state.x-t.x,state.y-t.y)<560);
-  const on=tr||w||npc||staff||cave;
+  const raidNear=(()=>{const nr=nearestTeraRaid();return nr.raid&&nr.dist<620})();const cave=TITANS.some(t=>!state.story.herbas[t.id]&&Math.hypot(state.x-t.x,state.y-t.y)<560);
+  const on=tr||w||npc||staff||cave||raidNear;
   b.textContent=on?'💬 Talk / Battle!':'Talk / Battle';
   b.style.background=on?'#f59e0b':'';
   b.style.color=on?'#111827':'';
@@ -2762,7 +2841,7 @@ canvas.addEventListener('mouseup',e=>{
 $('shopBtn').onclick=()=>{
   const store=nearestHeal();const atStore=store.dist<340;
   const inv=Object.keys(ITEMS).filter(k=>(state.items[k]||0)>0);
-  const buyRows=Object.entries(ITEMS).filter(([k])=>k!=='masterBall').map(([k,it])=>`<div class="row"><span style="flex:1"><b>${it.name}</b> — ${it.price} coins<br><small class="muted">${it.desc} · owned: ${state.items[k]||0}</small></span><button data-buy="${k}" ${atStore&&state.coins>=it.price?'':'disabled'}>Buy</button></div>`).join('');
+  const buyRows=Object.entries(ITEMS).filter(([k])=>k!=='masterBall'&&!k.startsWith('expCrystal')).map(([k,it])=>`<div class="row"><span style="flex:1"><b>${it.name}</b> — ${it.price} coins<br><small class="muted">${it.desc} · owned: ${state.items[k]||0}</small></span><button data-buy="${k}" ${atStore&&state.coins>=it.price?'':'disabled'}>Buy</button></div>`).join('');
   const useRows=inv.map(k=>`<div class="row"><span style="flex:1"><b>${ITEMS[k].name}</b> × ${state.items[k]}<br><small class="muted">${ITEMS[k].desc}</small></span><button data-use="${k}" class="secondary">Use</button></div>`).join('');
   openPanel(atStore?store.name:'Bag',`<p class="muted">🪙 Coins: <b>${state.coins}</b> · Violet Orbs: <b>${state.orbs}</b> · Potions: <b>${state.potions}</b></p>
   ${atStore?`<h3>Buy items</h3><div class="row"><button id="buyOrb">Violet Orb — 80 coins</button><button id="buyPotion">Potion — 60 coins</button></div>${buyRows}`:`<p class="muted">You buy stuff at the Pokemon Center (red roof, Nurse Joy inside). Nearest: <b>${store.name}</b>, about ${Math.round(store.dist)} steps away. You can still use items from your bag anywhere.</p>`}
@@ -2786,7 +2865,7 @@ function useItem(key){
   const eligible=state.team.map((c,i)=>({c,i})).filter(({c})=>
     STONE_EVOLVE[key]?!!STONE_EVOLVE[key][c.species]:
     key==='revive'?c.hp<=0:
-    key==='rareCandy'?true:false);
+    (key==='rareCandy'||key.startsWith('expCrystal'))?true:false);
   if(!eligible.length){toast(key==='revive'?'No fainted partner needs a Revive.':STONE_EVOLVE[key]?`No partner can evolve with a ${ITEMS[key].name}. (${ITEMS[key].desc})`:'No partner can use that.');return}
   openPanel(`Use ${ITEMS[key].name}`,`<p class="muted">Choose a partner:</p><div class="teamGrid">${eligible.map(({c,i})=>`<div class="member">${creatureSVG(c.species,84)}<br><b>${SPECIES[c.species].name}</b> Lv.${c.level}<br>HP ${Math.ceil(c.hp)}/${c.maxHp}<br><button data-target="${i}">Use here</button></div>`).join('')}</div>`);
   document.querySelectorAll('[data-target]').forEach(b=>b.onclick=()=>{
@@ -2794,6 +2873,11 @@ function useItem(key){
     if(STONE_EVOLVE[key]){const from=SPECIES[c.species].name;c.species=STONE_EVOLVE[key][c.species];c.maxHp=maxHp(c);c.hp=c.maxHp;markDex(c.species,true);save();closePanel();toast(`✨ ${from} evolved into ${SPECIES[c.species].name}!`)}
     else if(key==='revive'){c.hp=Math.floor(c.maxHp/2);save();closePanel();toast(`${SPECIES[c.species].name} revived with ${c.hp} HP!`)}
     else if(key==='rareCandy'){if(c.level>=100){toast('🍬 Already Lv.100 — the maximum!');return}c.level=Math.min(100,c.level+1);const oldMax=c.maxHp;c.maxHp=maxHp(c);c.hp+=c.maxHp-oldMax;save();closePanel();toast(`🍬 ${SPECIES[c.species].name} grew to Lv.${c.level}!`)}
+    else if(key.startsWith('expCrystal')){const amt={expCrystalS:100,expCrystalM:500,expCrystalL:2000}[key];const before=c.level;c.xp=(c.xp||0)+amt;
+      while(c.level<100&&c.xp>=c.level*22){c.xp-=c.level*22;c.level++;const om=c.maxHp;c.maxHp=maxHp(c);c.hp+=c.maxHp-om;
+        const ev=evolveTarget(c);if(ev&&nextEvolveLevel(c)&&c.level>=nextEvolveLevel(c)){const from=SPECIES[c.species].name;c.species=ev;c.maxHp=maxHp(c);c.hp=c.maxHp;markDex(ev,true);toast(`✨ What?! ${from} evolved into ${SPECIES[ev].name}!`,5200)}}
+      if(c.level>=100)c.xp=0;
+      save();closePanel();toast(`🔷 ${SPECIES[c.species].name} gained ${amt} XP! ${c.level>before?`Level up! Lv.${before} → Lv.${c.level}! 🎉`:`XP ${c.xp}/${c.level*22} to Lv.${c.level+1}`}`,5200)}
   });
 }
 function buy(key,price,label){
@@ -2973,6 +3057,7 @@ function finishTest(feedback){
 $('classesBtn').onclick=openAcademy;
 let lastInteract=0;
 function doInteract(){
+  {const nr=nearestTeraRaid();if(nr.raid&&nr.dist<620){openTeraRaid(nr.raid);return}}
   const now=Date.now();if(now-lastInteract<350)return;lastInteract=now;
   if(battle){toast('⚔️ You are already in a battle!');return}
   if(Math.hypot(state.x-144000,state.y-69000)<210){
