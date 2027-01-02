@@ -86,7 +86,7 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V91 · monster adventure</small></div>
+  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V92 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="card" id="trainPill" title="Your training level: creatures above it will disobey">🎓 Training Lv.<b id="trainCount">10</b></div>
@@ -196,7 +196,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V91';
+const BUILD = 'V92';
 const WORLD = {w:288000,h:192000}; // HUGE map: each section is about 100,000 steps across
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -1212,7 +1212,7 @@ function spawnWilds(){
   ];
   for(const z of zones){z.x=z.x.map(v=>v*120);z.y=z.y.map(v=>v*120);const g=GEN_BY_HABITAT[z.name];if(g){z.common.push(...g.common);z.uncommon.push(...g.uncommon);z.rare.push(...g.rare)}z.common=z.common.filter(k=>!MORPHKIT_EVOS.includes(k));z.uncommon=z.uncommon.filter(k=>!MORPHKIT_EVOS.includes(k));z.rare=z.rare.filter(k=>!MORPHKIT_EVOS.includes(k))}
   wilds=[];
-  for(const z of zones)for(let i=0;i<140;i++){
+  for(const z of zones)for(let i=0;i<(z.name==='Plains'?520:140);i++){
     let x,y,tries=0;
     do{x=rand(z.x[0],z.x[1]);y=rand(z.y[0],z.y[1]);tries++}while(blocked(x,y)&&tries<40);
     const roll=Math.random();
