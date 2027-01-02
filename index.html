@@ -86,7 +86,7 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V108 · monster adventure</small></div>
+  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V109 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="card" id="trainPill" title="Your training level: creatures above it will disobey">🎓 Training Lv.<b id="trainCount">10</b></div>
@@ -195,7 +195,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V108';
+const BUILD = 'V109';
 const WORLD = {w:288000,h:192000}; // HUGE map: each section is about 100,000 steps across
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -1970,6 +1970,7 @@ function drawMinimapSmall(){
   for(const h of HEAL_CENTERS)ctx.fillText('✚',mx+h.x/WORLD.w*mw,my+h.y/WORLD.h*mh+4);
   ctx.font='900 13px system-ui';for(const r of TERA_RAIDS)if(!(state.raidsDone||[]).includes(r.id))ctx.fillText('💎',mx+r.x/WORLD.w*mw,my+r.y/WORLD.h*mh+4);
   ctx.fillStyle='#7c2d12';ctx.font='900 11px system-ui';for(const t of TITANS)if(!state.story.herbas[t.id])ctx.fillText('◆',mx+t.x/WORLD.w*mw,my+t.y/WORLD.h*mh+4);
+  ctx.font='12px system-ui';for(const t of TRAINERS)if(t.badge)ctx.fillText('🏟️',mx+t.x/WORLD.w*mw,my+t.y/WORLD.h*mh+4);
   if(state.destination){const fx=mx+state.destination.x/WORLD.w*mw,fy=my+state.destination.y/WORLD.h*mh;
     ctx.font='16px system-ui';ctx.fillText('🚩',fx,fy+5);
     ctx.strokeStyle='rgba(220,38,38,.8)';ctx.setLineDash([4,3]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(mx+state.x/WORLD.w*mw,my+state.y/WORLD.h*mh);ctx.lineTo(fx,fy);ctx.stroke();ctx.setLineDash([])}
@@ -2873,12 +2874,16 @@ function valeMapSVG(){
 $('mapBtn').onclick=()=>{
   const rows=HEAL_CENTERS.map(h=>{const v=state.visitedCenters.includes(h.name);
     return `<div class="row"><span style="flex:1"><b>${v?'🏥':'🔒'} ${h.name}</b><br><small class="muted">${v?'Visited — you can fly here':'Not reached yet — walk there first to unlock flying'}</small></span><button data-fly="${h.name}" ${v?'':'disabled'}>🪽 Fly</button></div>`}).join('');
-  openPanel('🗺 Legends of Vale — fly to a Pokemon Center',`<div id="destMap" style="position:relative;height:340px;cursor:pointer;border-radius:16px;overflow:hidden;background:#5b8fa8;border:3px solid #4c1d95">${valeMapSVG()}
-    ${HEAL_CENTERS.map(h=>`<span style="position:absolute;left:${h.x/WORLD.w*100}%;top:${h.y/WORLD.h*100}%;transform:translate(-50%,-50%);font-size:20px" title="${h.name}">${state.visitedCenters.includes(h.name)?'🏥':'🔒'}</span>`).join('')}
+  openPanel('🗺 Ledgends of Vale — every gym, center, raid, outbreak & Titan',`<div id="destMap" style="position:relative;height:340px;cursor:pointer;border-radius:16px;overflow:hidden;background:#5b8fa8;border:3px solid #4c1d95">${valeMapSVG()}
+    ${HEAL_CENTERS.map(h=>`<span style="position:absolute;left:${h.x/WORLD.w*100}%;top:${h.y/WORLD.h*100}%;transform:translate(-50%,-50%);font-size:20px;text-align:center" title="${h.name}">${state.visitedCenters.includes(h.name)?'🏥':'🔒'}<span style="display:block;font-size:9px;font-weight:900;color:#fff;text-shadow:0 1px 3px #000;white-space:nowrap;text-align:center">${h.name.replace(' Pokemon Center','')}</span></span>`).join('')}
+    ${TRAINERS.filter(t=>t.badge).map(t=>`<span style="position:absolute;left:${t.x/WORLD.w*100}%;top:${t.y/WORLD.h*100}%;transform:translate(-50%,-50%);font-size:22px;text-align:center" title="${t.name} — ${t.badgeName}">🏟️<span style="display:block;font-size:10px;font-weight:900;color:#fff;text-shadow:0 1px 3px #000;white-space:nowrap">${t.name.replace('Gym Leader ','')} Gym</span></span>`).join('')}
+    ${TERA_RAIDS.filter(r=>!(state.raidsDone||[]).includes(r.id)).map(r=>`<span style="position:absolute;left:${r.x/WORLD.w*100}%;top:${r.y/WORLD.h*100}%;transform:translate(-50%,-50%);font-size:19px;text-align:center" title="Tera Raid ${r.type} Lv.${r.level}">💎<span style="display:block;font-size:9px;font-weight:900;color:#fff;text-shadow:0 1px 3px #000;white-space:nowrap">${'⭐'.repeat(raidStars(r))} ${r.type}</span></span>`).join('')}
+    ${TITANS.map(t=>`<span style="position:absolute;left:${t.x/WORLD.w*100}%;top:${t.y/WORLD.h*100}%;transform:translate(-50%,-50%);font-size:20px;text-align:center;opacity:${state.story.herbas[t.id]?.45:1}" title="Titan ${t.name}">${state.story.herbas[t.id]?'✅':'◆'}<span style="display:block;font-size:10px;font-weight:900;color:#fff;text-shadow:0 1px 3px #000;white-space:nowrap">${t.name}</span></span>`).join('')}
+    <span style="position:absolute;left:${121370/WORLD.w*100}%;top:${65000/WORLD.h*100}%;transform:translate(-50%,-50%);font-size:22px;text-align:center" title="Academy">🎓<span style="display:block;font-size:10px;font-weight:900;color:#fff;text-shadow:0 1px 3px #000">Academy</span></span>
     ${outbreak?`<span style="position:absolute;left:${outbreak.x/WORLD.w*100}%;top:${outbreak.y/WORLD.h*100}%;transform:translate(-50%,-50%);width:74px;height:74px" title="Outbreak: ${SPECIES[outbreak.species].name} in ${outbreak.zone}"><svg viewBox="0 0 100 100" style="position:absolute;inset:0;width:100%;height:100%;opacity:.5"><circle cx="50" cy="50" r="46" fill="#dc2626"/><path d="M28 14 Q40 50 26 86 M50 10 Q62 50 48 90 M72 14 Q84 50 70 86" stroke="#7f1d1d" stroke-width="9" fill="none" stroke-linecap="round"/></svg><span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)">${creatureSVG(outbreak.species,54)}</span><span style="position:absolute;left:50%;top:100%;transform:translateX(-50%);white-space:nowrap;font-weight:900;font-size:12px;color:#7f1d1d;text-shadow:0 1px 0 #fff">⚠️ ${SPECIES[outbreak.species].name} outbreak</span></span>`:''}
     ${state.destination?`<span style="position:absolute;left:${state.destination.x/WORLD.w*100}%;top:${state.destination.y/WORLD.h*100}%;transform:translate(-50%,-90%);font-size:30px" title="Destination">🚩</span>`:''}
     <span style="position:absolute;left:${state.x/WORLD.w*100}%;top:${state.y/WORLD.h*100}%;transform:translate(-50%,-50%);font-size:22px" title="You">🧑</span>
-  </div><p class="muted">🚩 <b>Tap anywhere on the map</b> to set your destination flag — it shows on this map and the corner map with a dotted path. ${state.destination?`<button id="clearDest" class="secondary">Remove flag</button>`:''}</p><p class="muted">The whole map is huge — about <b>10,000 steps</b> across each section! Reach a Pokemon Center once, then fly back to it anytime.</p>${rows}`);
+  </div><p><b>🏟️ Gyms · 🏥 Pokemon Centers · 💎 Tera Raids · ◆ Titans · ⚠️ Outbreak · 🎓 Academy · 🧑 You</b></p><p class="muted">🚩 <b>Tap anywhere on the map</b> to set your destination flag — it shows on this map and the corner map with a dotted path. ${state.destination?`<button id="clearDest" class="secondary">Remove flag</button>`:''}</p><p class="muted">The whole map is huge — about <b>10,000 steps</b> across each section! Reach a Pokemon Center once, then fly back to it anytime.</p>${rows}`);
   const dm=$('destMap');if(dm)dm.onclick=e=>{const r=dm.getBoundingClientRect();
     state.destination={x:Math.round((e.clientX-r.left)/r.width*WORLD.w),y:Math.round((e.clientY-r.top)/r.height*WORLD.h)};save();
     const d=Math.round(Math.hypot(state.destination.x-state.x,state.destination.y-state.y));
