@@ -86,15 +86,15 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V78 · monster adventure</small></div>
+  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V81 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="card" id="trainPill" title="Your training level: creatures above it will disobey">🎓 Training Lv.<b id="trainCount">10</b></div>
   <div class="btns">
     <button id="teamBtn" class="secondary">Team</button>
     <button id="dexBtn" class="secondary">Dex</button>
-    <button id="shopBtn" class="secondary">Bag / Shop</button>
-    <button id="healBtn" class="secondary" disabled>Heal Center</button>
+    <button id="shopBtn" class="secondary">Bag / Buy</button>
+    <button id="healBtn" class="secondary" disabled>Pokemon Center</button>
     <button id="viewBtn" class="secondary">View: 3D Person</button>
   </div>
 </div>
@@ -196,7 +196,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V78';
+const BUILD = 'V81';
 const WORLD = {w:288000,h:192000}; // HUGE map: each section is about 100,000 steps across
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -678,7 +678,7 @@ const TOWNS=[
 for(const t of TRAINERS){t.x*=120;t.y*=120}for(const t of TOWNS){t.x*=120;t.y*=120}
 const STORES=[{name:'Vale Shop',x:163400,y:91400},...TOWNS.map(t=>({name:t.name+' Store',x:t.x+15,y:t.y+235}))];
 function nearestStore(){let best=STORES[0],bd=1e9;for(const h of STORES){const d=Math.hypot(state.x-h.x,state.y-h.y);if(d<bd){bd=d;best=h}}return{...best,dist:bd}}
-const HEAL_CENTERS=[{name:'Academy Heal Center',x:99700,y:91400},...TOWNS.map(t=>({name:t.name+' Heal Center',x:t.x-95,y:t.y+105}))];
+const HEAL_CENTERS=[{name:'Academy Pokemon Center',x:99700,y:91400},...TOWNS.map(t=>({name:t.name+' Pokemon Center',x:t.x-95,y:t.y+105}))];
 function nearestHeal(){let best=HEAL_CENTERS[0],bd=1e9;for(const h of HEAL_CENTERS){const d=Math.hypot(state.x-h.x,state.y-h.y);if(d<bd){bd=d;best=h}}return{...best,dist:bd}}
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
@@ -701,9 +701,9 @@ function maxHp(c){return Math.floor(SPECIES[c.species].hp + c.level*3.2)}
 function stat(c,key){let v=SPECIES[c.species][key]+c.level*1.7;if(typeof battle!=='undefined'&&battle&&battle.crystalized&&c===battle.crystalized)v*=1.3;return Math.floor(v)}
 
 let state = load() || {
-  started:false,x:141600,y:91200,bigMap:true,hugeMap:true,visitedCenters:['Academy Heal Center'],team:[],box:[],coins:500,orbs:8,potions:3,badges:0,defeated:{},active:0,dex:{},mythical:{},items:{},repelUntil:0
+  started:false,x:141600,y:91200,bigMap:true,hugeMap:true,visitedCenters:['Academy Pokemon Center'],team:[],box:[],coins:500,orbs:8,potions:3,badges:0,defeated:{},active:0,dex:{},mythical:{},items:{},repelUntil:0
 };
-if(state.started&&!state.bigMap){state.x*=60;state.y*=60;state.bigMap=true;state.hugeMap=true}else if(state.started&&!state.hugeMap){state.x*=10;state.y*=10;state.hugeMap=true}state.visitedCenters=state.visitedCenters||['Academy Heal Center'];if(state.story&&state.story.gameComplete&&!state.masterBallGiven){state.items=state.items||{};state.items.masterBall=(state.items.masterBall||0)+1;state.masterBallGiven=true}
+if(state.started&&!state.bigMap){state.x*=60;state.y*=60;state.bigMap=true;state.hugeMap=true}else if(state.started&&!state.hugeMap){state.x*=10;state.y*=10;state.hugeMap=true}state.visitedCenters=(state.visitedCenters||['Academy Pokemon Center']).map(n=>n.replace('Heal Center','Pokemon Center'));if(state.story&&state.story.gameComplete&&!state.masterBallGiven){state.items=state.items||{};state.items.masterBall=(state.items.masterBall||0)+1;state.masterBallGiven=true}
 state.dex=state.dex||{};state.ride=state.ride||null;state.riding=!!state.riding;state.story=state.story||{seenIntro:false,herbas:{},powers:{},battleMode:false,finalDone:false};state.story.companion=state.story.companion||null;state.story.star=state.story.star||{};state.story.pennyDone=!!state.story.pennyDone;state.story.areaZero=!!state.story.areaZero;state.story.gameComplete=!!state.story.gameComplete;state.mythical=state.mythical||{};state.items=state.items||{};state.repelUntil=state.repelUntil||0;
 (state.team||[]).concat(state.box||[]).forEach(c=>{if(c&&SPECIES[c.species])markDex(c.species,true)});
 function markDex(id,caught,shiny){const d=state.dex[id]=state.dex[id]||{};d.seen=true;if(caught)d.caught=true;if(shiny)d.shiny=true;checkShinyCharm()}
@@ -739,7 +739,7 @@ function objective(){
   if(!state.started) text='Choose your first partner.';
   else if(state.team.length<3) text=`Catch ${3-state.team.length} more creature${state.team.length===2?'':'s'} in the meadow, lake, or forest.`;
   else if(!state.defeated.mia) text='Battle Student Mia west of the academy, then visit Meadowbrook Town (northwest) for your first gym badge.';
-  else if((state.badges||0)<6) text=`Earn gym badges in every town (${state.badges||0}/6): Meadowbrook, Lakeside, Savanna, Dunehaven, Crystal, Frostpeak. Heal free at each town Heal Center.`;
+  else if((state.badges||0)<6) text=`Earn gym badges in every town (${state.badges||0}/6): Meadowbrook, Lakeside, Savanna, Dunehaven, Crystal, Frostpeak. Heal free at each town Pokemon Center.`;
   else if(!state.champion) text='Six badges! Go to the Academy (🎓 Classes) and challenge the ELITE FOUR, then Champion Geeta!';
   else text='Champion! Hunt the 4 legendaries in their habitats and the 2 mythicals at the Mythic Shrine in the northeast.';
   $('objectiveText').textContent=text;
@@ -1179,13 +1179,11 @@ const mountains=[];for(let i=0;i<900;i++){mountains.push({x:189600+seeded(i+3100
 const cacti=[];for(let i=0;i<1600;i++){cacti.push({x:180000+seeded(i+4100)*98400,y:110400+seeded(i+4400)*72000,s:.7+seeded(i+4700)*.7})}
 const buildings=[
   {x:121200,y:62400,w:340,h:150,name:'Violet Academy',roof:'#6d28d9'},
-  {x:99600,y:91200,w:190,h:110,name:'Heal Center',roof:'#db2777'},
-  {x:163200,y:91200,w:190,h:110,name:'Vale Shop',roof:'#2563eb'},
+  {x:99600,y:91200,w:190,h:110,name:'Pokemon Center',roof:'#db2777'},
   ...TOWNS.flatMap(t=>[
-    {x:t.x-190,y:t.y-40,w:190,h:110,name:'Heal Center',roof:'#db2777'},
+    {x:t.x-190,y:t.y-40,w:190,h:110,name:'Pokemon Center',roof:'#db2777'},
     {x:t.x+30,y:t.y-40,w:190,h:110,name:t.gym,roof:'#6d28d9'},
-    {x:t.x-150,y:t.y+130,w:120,h:80,name:'',roof:'#b45309'},
-    {x:t.x-80,y:t.y+190,w:190,h:100,name:'Store',roof:'#2563eb'}
+    {x:t.x-150,y:t.y+130,w:120,h:80,name:'',roof:'#b45309'}
   ])
 ];
 function inIsland(x,y){const dx=Math.abs((x-WORLD.w/2)/(WORLD.w*.495)),dy=Math.abs((y-WORLD.h/2)/(WORLD.h*.49));return Math.pow(dx,3)+Math.pow(dy,3)<1}
@@ -1767,7 +1765,7 @@ function drawObjectSide(o,sx,gy,sc){
   }else if(o.kind==='mountain'){
     ctx.fillStyle='#94a3b8';ctx.beginPath();ctx.moveTo(sx-o.r*1.5*sc,gy);ctx.lineTo(sx,gy-o.r*2.1*sc);ctx.lineTo(sx+o.r*1.5*sc,gy);ctx.closePath();ctx.fill();
     ctx.fillStyle='#f8fafc';ctx.beginPath();ctx.moveTo(sx-o.r*.42*sc,gy-o.r*1.52*sc);ctx.lineTo(sx,gy-o.r*2.1*sc);ctx.lineTo(sx+o.r*.42*sc,gy-o.r*1.52*sc);ctx.lineTo(sx+o.r*.18*sc,gy-o.r*1.34*sc);ctx.lineTo(sx,gy-o.r*1.48*sc);ctx.lineTo(sx-o.r*.2*sc,gy-o.r*1.32*sc);ctx.closePath();ctx.fill();
-  }else if(o.kind==='building'&&o.b.name==='Heal Center'){
+  }else if(o.kind==='building'&&o.b.name==='Pokemon Center'){
     // Pokémon Center like the picture: giant red ball-disc roof, banner, glass center, Nurse Joy inside
     const b=o.b,cw=300*sc;
     ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(sx,gy,cw*.62,14*sc,0,0,7);ctx.fill();
@@ -1777,7 +1775,7 @@ function drawObjectSide(o,sx,gy,sc){
     // colorful banner strip
     const cols=['#ef4444','#f59e0b','#22c55e','#3b82f6','#a855f7','#ec4899'];
     cols.forEach((c,i)=>{ctx.fillStyle=c;ctx.fillRect(sx-105*sc+i*35*sc,gy-150*sc,35*sc,34*sc)});
-    ctx.fillStyle='#fff';ctx.font=`900 ${17*sc}px system-ui`;ctx.textAlign='center';ctx.fillText('✚ HEAL CENTER ✚',sx,gy-127*sc);
+    ctx.fillStyle='#fff';ctx.font=`900 ${17*sc}px system-ui`;ctx.textAlign='center';ctx.fillText('✚ POKEMON CENTER ✚',sx,gy-127*sc);
     // counter + Nurse Joy inside
     ctx.fillStyle='#f8fafc';ctx.fillRect(sx-80*sc,gy-52*sc,160*sc,52*sc);ctx.strokeRect(sx-80*sc,gy-52*sc,160*sc,52*sc);
     ctx.font=`${44*sc}px system-ui`;ctx.fillText('👩‍⚕️',sx,gy-58*sc);
@@ -1793,7 +1791,7 @@ function drawObjectSide(o,sx,gy,sc){
     // ball button logo on the side
     ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(sx+cw*.52,ry-6*sc,30*sc,0,7);ctx.fill();ctx.strokeStyle='#dc2626';ctx.lineWidth=7*sc;ctx.stroke();
     ctx.fillStyle='#dc2626';ctx.beginPath();ctx.arc(sx+cw*.52,ry-6*sc,13*sc,0,7);ctx.fill();
-    ctx.font=`900 ${Math.max(13,19*sc)}px system-ui`;ctx.fillStyle='#b91c1c';ctx.fillText('✚ Heal Center',sx,ry-92*sc);
+    ctx.font=`900 ${Math.max(13,19*sc)}px system-ui`;ctx.fillStyle='#b91c1c';ctx.fillText('✚ Pokemon Center',sx,ry-92*sc);
   }else if(o.kind==='building'&&b_isGym(o.b)){
     // GYM tower like the picture: tall white glass tower, huge ball logo, type-color flags
     const b=o.b,gc=gymColor(b.name),tw=150*sc,th=430*sc;
@@ -1872,7 +1870,7 @@ function drawObjectSide(o,sx,gy,sc){
   }
 }
 function drawMinimapSmall(){
-  const mw=168,mh=112,mx=W-mw-14,my=H-mh-14;
+  const mw=210,mh=140,mx=14,my=92; // 🗺️ picture map in the LEFT corner
   ctx.fillStyle='rgba(23,16,43,.72)';ctx.beginPath();ctx.roundRect(mx-6,my-6,mw+12,mh+12,16);ctx.fill();
   ctx.fillStyle='#5b8fa8';ctx.fillRect(mx,my,mw,mh);
   ctx.save();ctx.beginPath();ctx.ellipse(mx+mw/2,my+mh/2,mw*.46,mh*.46,0,0,7);ctx.clip();
@@ -1893,8 +1891,17 @@ function drawMinimapSmall(){
     for(const dx of[-9,0,9]){ctx.beginPath();ctx.moveTo(ox+dx-4,oy-13);ctx.quadraticCurveTo(ox+dx+3,oy,ox+dx-3,oy+13);ctx.stroke()}
     ctx.restore();
     drawCreatureMap(outbreak.species,ox,oy,.42)}
-  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(mx+state.x/WORLD.w*mw,my+state.y/WORLD.h*mh,5,0,7);ctx.fill();
-  ctx.strokeStyle='#31235c';ctx.lineWidth=2;ctx.stroke();
+  // Pokemon Centers + Titan caves
+  ctx.fillStyle='#dc2626';ctx.font='900 11px system-ui';ctx.textAlign='center';
+  for(const h of HEAL_CENTERS)ctx.fillText('✚',mx+h.x/WORLD.w*mw,my+h.y/WORLD.h*mh+4);
+  ctx.fillStyle='#7c2d12';for(const t of TITANS)if(!state.story.herbas[t.id])ctx.fillText('◆',mx+t.x/WORLD.w*mw,my+t.y/WORLD.h*mh+4);
+  // YOU are here — pulsing red marker
+  const px=mx+state.x/WORLD.w*mw,py=my+state.y/WORLD.h*mh,pulse=7+Math.sin(performance.now()/280)*2.5;
+  ctx.strokeStyle='rgba(220,38,38,.75)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(px,py,pulse+5,0,7);ctx.stroke();
+  ctx.fillStyle='#dc2626';ctx.beginPath();ctx.arc(px,py,6,0,7);ctx.fill();
+  ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.stroke();
+  ctx.fillStyle='#fff';ctx.font='900 11px system-ui';ctx.strokeStyle='rgba(0,0,0,.65)';ctx.lineWidth=3;
+  ctx.strokeText('YOU',px,py-13);ctx.fillText('YOU',px,py-13);
 }
 function drawSide(){
   drawSky();
@@ -2282,7 +2289,7 @@ function setBattleScene(opts={}){
 }
 function startBattle(enemy,opts={}){
   const player=activeCreature();
-  if(!player){toast('Your whole team fainted. Head to the Heal Center!');return}
+  if(!player){toast('Your whole team fainted. Head to the Pokemon Center!');return}
   state.active=state.team.indexOf(player);markDex(enemy.species,false);
   state.riding=false;updateRideBtn();
   battle={enemy,player,wild:opts.wild||null,trainer:opts.trainer||null,trainerQueue:opts.trainerQueue||[],canCatch:!!opts.canCatch,busy:false,titan:opts.titan||null,finalRide:!!opts.finalRide,raid:opts.raid||null,starBase:opts.starBase||null,penny:!!opts.penny,psygen:!!opts.psygen,tournament:opts.tournament||null,elite:opts.elite||null};
@@ -2585,7 +2592,7 @@ function grantDisc(from){
   const pool=TRAINER_ONLY_MOVES.filter(m=>!state.discs.includes(m));
   const m=pool.length?pool[Math.floor(Math.random()*pool.length)]:TRAINER_ONLY_MOVES[Math.floor(Math.random()*TRAINER_ONLY_MOVES.length)];
   if(!state.discs.includes(m))state.discs.push(m);
-  return ` 💿 ${from} gave you a move disc: ${m} (${MOVES[m].type} · power ${MOVES[m].power})! Teach it free at a Heal Center 💿 Buy Moves.`;
+  return ` 💿 ${from} gave you a move disc: ${m} (${MOVES[m].type} · power ${MOVES[m].power})! Teach it free at a Pokemon Center 💿 Buy Moves.`;
 }
 // move discs lying on the ground around the world
 const GROUND_DISCS=[];{let seed=7;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
@@ -2596,7 +2603,7 @@ const GROUND_ITEMS=[];{let seed=99;const rnd=()=>{seed=(seed*1103515245+12345)%2
 let moveShopTarget=0,pendingMove=null;
 function openMoveShop(){
   const nh=nearestHeal();
-  if(nh.dist>200){toast(`💿 You can ONLY buy move discs at a Heal Center (Pokémon Center)! Nearest: ${nh.name}, about ${Math.round(nh.dist)} steps away — go inside, then press 💿 Buy Moves.`,5200);return}
+  if(nh.dist>200){toast(`💿 You can ONLY buy move discs at a Pokemon Center (Pokémon Center)! Nearest: ${nh.name}, about ${Math.round(nh.dist)} steps away — go inside, then press 💿 Buy Moves.`,5200);return}
   if(!state.team.length){toast('Pick a starter first!');return}
   const c=state.team[moveShopTarget]||state.team[0];moveShopTarget=state.team.indexOf(c);
   const known=creatureMoves(c);
@@ -2614,13 +2621,13 @@ function openMoveShop(){
     body+='<p class="muted">Some strong discs are not sold here — beat trainers or find them shining on the ground!</p>';
     body+='<div class="teamGrid">'+buyable.map(m=>`<div class="member"><b>${m}</b><br><small>${MOVES[m].type} · power ${MOVES[m].power} · acc ${MOVES[m].acc}</small><br><button data-buy-move="${m}" ${state.coins<movePrice(m)?'disabled':''}>Buy 🪙 ${movePrice(m)}</button></div>`).join('')+'</div>';
   }
-  openPanel('💿 Buy Moves at the Heal Center',body);
+  openPanel('💿 Buy Moves at the Pokemon Center',body);
   document.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{moveShopTarget=+b.dataset.mt;pendingMove=null;openMoveShop()});
   document.querySelectorAll('[data-buy-move]').forEach(b=>b.onclick=()=>{pendingMove=b.dataset.buyMove;openMoveShop()});
   document.querySelectorAll('[data-disc-move]').forEach(b=>b.onclick=()=>{pendingMove=b.dataset.discMove;openMoveShop()});
   document.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>{
     const price=(state.discs||[]).includes(pendingMove)?0:movePrice(pendingMove);
-    if(price>0&&nearestHeal().dist>200){toast('💿 Discs can ONLY be bought at a Heal Center! Come back inside to buy.',5200);pendingMove=null;closePanel();return}
+    if(price>0&&nearestHeal().dist>200){toast('💿 Discs can ONLY be bought at a Pokemon Center! Come back inside to buy.',5200);pendingMove=null;closePanel();return}
     if(state.coins<price){toast('Not enough coins!');return}
     state.coins-=price;
     if(!c.moves)c.moves=[...SPECIES[c.species].moves];
@@ -2662,7 +2669,7 @@ function doPickup(){const now=Date.now();if(now-lastPickup<350)return;lastPickup
   if(n.type==='disc'){
     state.collectedDiscs=state.collectedDiscs||[];state.collectedDiscs.push(n.d.id);
     state.discs=state.discs||[];if(!state.discs.includes(n.d.move))state.discs.push(n.d.move);
-    save();toast(`💿 You picked up a move disc: ${n.d.move} (${MOVES[n.d.move].type} · power ${MOVES[n.d.move].power})! Teach it free at a Heal Center.`,6000);
+    save();toast(`💿 You picked up a move disc: ${n.d.move} (${MOVES[n.d.move].type} · power ${MOVES[n.d.move].power})! Teach it free at a Pokemon Center.`,6000);
   }else{
     state.collectedItems=state.collectedItems||[];state.collectedItems.push(n.g.id);
     if(n.g.kind==='potion')state.potions++;
@@ -2716,11 +2723,11 @@ function valeMapSVG(){
 $('mapBtn').onclick=()=>{
   const rows=HEAL_CENTERS.map(h=>{const v=state.visitedCenters.includes(h.name);
     return `<div class="row"><span style="flex:1"><b>${v?'🏥':'🔒'} ${h.name}</b><br><small class="muted">${v?'Visited — you can fly here':'Not reached yet — walk there first to unlock flying'}</small></span><button data-fly="${h.name}" ${v?'':'disabled'}>🪽 Fly</button></div>`}).join('');
-  openPanel('🗺 Legends of Vale — fly to a Heal Center',`<div style="position:relative;height:340px;border-radius:16px;overflow:hidden;background:#5b8fa8;border:3px solid #4c1d95">${valeMapSVG()}
+  openPanel('🗺 Legends of Vale — fly to a Pokemon Center',`<div style="position:relative;height:340px;border-radius:16px;overflow:hidden;background:#5b8fa8;border:3px solid #4c1d95">${valeMapSVG()}
     ${HEAL_CENTERS.map(h=>`<span style="position:absolute;left:${h.x/WORLD.w*100}%;top:${h.y/WORLD.h*100}%;transform:translate(-50%,-50%);font-size:20px" title="${h.name}">${state.visitedCenters.includes(h.name)?'🏥':'🔒'}</span>`).join('')}
     ${outbreak?`<span style="position:absolute;left:${outbreak.x/WORLD.w*100}%;top:${outbreak.y/WORLD.h*100}%;transform:translate(-50%,-50%);width:74px;height:74px" title="Outbreak: ${SPECIES[outbreak.species].name} in ${outbreak.zone}"><svg viewBox="0 0 100 100" style="position:absolute;inset:0;width:100%;height:100%;opacity:.5"><circle cx="50" cy="50" r="46" fill="#dc2626"/><path d="M28 14 Q40 50 26 86 M50 10 Q62 50 48 90 M72 14 Q84 50 70 86" stroke="#7f1d1d" stroke-width="9" fill="none" stroke-linecap="round"/></svg><span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)">${creatureSVG(outbreak.species,54)}</span><span style="position:absolute;left:50%;top:100%;transform:translateX(-50%);white-space:nowrap;font-weight:900;font-size:12px;color:#7f1d1d;text-shadow:0 1px 0 #fff">⚠️ ${SPECIES[outbreak.species].name} outbreak</span></span>`:''}
     <span style="position:absolute;left:${state.x/WORLD.w*100}%;top:${state.y/WORLD.h*100}%;transform:translate(-50%,-50%);font-size:22px" title="You">🧑</span>
-  </div><p class="muted">The whole map is huge — about <b>10,000 steps</b> across each section! Reach a Heal Center once, then fly back to it anytime.</p>${rows}`);
+  </div><p class="muted">The whole map is huge — about <b>10,000 steps</b> across each section! Reach a Pokemon Center once, then fly back to it anytime.</p>${rows}`);
   document.querySelectorAll('[data-fly]').forEach(b=>b.onclick=()=>{const h=HEAL_CENTERS.find(x=>x.name===b.dataset.fly);
     state.x=h.x;state.y=h.y+190;cam.x=null;save();closePanel();toast(`🪽 You flew to the ${h.name}!`,5200);objective();});
 };
@@ -2753,12 +2760,12 @@ canvas.addEventListener('mouseup',e=>{
   else{setView('3d');toast('🧍 Back to 3D person view.',2600)}
 });
 $('shopBtn').onclick=()=>{
-  const store=nearestStore();const atStore=store.dist<210;
+  const store=nearestHeal();const atStore=store.dist<340;
   const inv=Object.keys(ITEMS).filter(k=>(state.items[k]||0)>0);
   const buyRows=Object.entries(ITEMS).filter(([k])=>k!=='masterBall').map(([k,it])=>`<div class="row"><span style="flex:1"><b>${it.name}</b> — ${it.price} coins<br><small class="muted">${it.desc} · owned: ${state.items[k]||0}</small></span><button data-buy="${k}" ${atStore&&state.coins>=it.price?'':'disabled'}>Buy</button></div>`).join('');
   const useRows=inv.map(k=>`<div class="row"><span style="flex:1"><b>${ITEMS[k].name}</b> × ${state.items[k]}<br><small class="muted">${ITEMS[k].desc}</small></span><button data-use="${k}" class="secondary">Use</button></div>`).join('');
   openPanel(atStore?store.name:'Bag',`<p class="muted">🪙 Coins: <b>${state.coins}</b> · Violet Orbs: <b>${state.orbs}</b> · Potions: <b>${state.potions}</b></p>
-  ${atStore?`<h3>Buy items</h3><div class="row"><button id="buyOrb">Violet Orb — 80 coins</button><button id="buyPotion">Potion — 60 coins</button></div>${buyRows}`:`<p class="muted">Stores are in every town (blue roof, gold dot on minimap). Nearest: <b>${store.name}</b>. You can still use items from your bag anywhere.</p>`}
+  ${atStore?`<h3>Buy items</h3><div class="row"><button id="buyOrb">Violet Orb — 80 coins</button><button id="buyPotion">Potion — 60 coins</button></div>${buyRows}`:`<p class="muted">You buy stuff at the Pokemon Center (red roof, Nurse Joy inside). Nearest: <b>${store.name}</b>, about ${Math.round(store.dist)} steps away. You can still use items from your bag anywhere.</p>`}
   <h3>Your bag</h3>${useRows||'<p class="muted">No special items yet. Buy evolution stones and more at a town store!</p>'}`);
   const bo=$('buyOrb');if(bo)bo.onclick=()=>buy('orbs',80,'Violet Orb');
   const bp=$('buyPotion');if(bp)bp.onclick=()=>buy('potions',60,'Potion');
@@ -2811,7 +2818,7 @@ const TEACHERS=[
    ['What is 20 − 9?',['9','11','12'],1],['Which is biggest?',['0.5','0.25','0.75'],2],['A team has 6 creatures. Half faint. How many are left standing?',['2','3','4'],1]]},
  {id:'nurse',icon:'🩺',name:'Ms. Mend',subject:'Nursing & Health',room:'Nurse Room',greet:'A good trainer keeps every partner healthy!',prize:'superPotion',qs:[
    ['Your creature is 🔥 BURNED. What happens each turn?',['It heals','It loses HP','It gets faster'],1],
-   ['Where do you heal your whole team for free?',['The shop','A Heal Center','The lake'],1],
+   ['Where do you heal your whole team for free?',['The shop','A Pokemon Center','The lake'],1],
    ['A ⚡ PARALYZED creature might…',['fall asleep','be unable to move','evolve'],1],
    ['What cures burn, poison and paralysis?',['Nurse Joy','Running away','A Rare Candy'],0],
    ['Before a big battle, a smart trainer…',['heals the team','throws away potions','sleeps in'],0],
@@ -2916,7 +2923,7 @@ function openAcademy(){
   const ns=nearestStaff();
   if(ns.id==='principal'&&ns.dist<=260){/* at Principal Cleve: hall below */}
   else if(ns.dist<=260){enterRoom(ns.id);return}
-  else{toast(`🎓 Classes: walk up to a teacher at Legends of Vale Academy! Staff stand in front of the big violet building (fly to Academy Heal Center, walk north). Nearest staff: ${ns.label}, about ${Math.round(ns.dist)} steps away. Talk to Principal Cleve for the tournament / Elite Four.`,7000);return}
+  else{toast(`🎓 Classes: walk up to a teacher at Legends of Vale Academy! Staff stand in front of the big violet building (fly to Academy Pokemon Center, walk north). Nearest staff: ${ns.label}, about ${Math.round(ns.dist)} steps away. Talk to Principal Cleve for the tournament / Elite Four.`,7000);return}
   state.classTests=state.classTests||{};
   const cards=TEACHERS.map(t=>{const r=state.classTests[t.id];return `<div class="card" style="margin:8px 0;padding:10px"><b>${t.icon} ${t.room}</b> — ${t.name}, ${t.subject} teacher<br><small>${r?`Best score: ${r.best}/3 · passed ${r.passes} time${r.passes===1?'':'s'}`:'Not tested yet'} · Prize: 🪙 coins + perfect score wins ${ITEMS[t.prize].name}</small><br><small>🚶 Walk up to ${t.name} in front of the Academy to take this class.</small></div>`}).join('');
   openPanel('🎓 Legends of Vale Academy — Teacher Rooms',`<p>Welcome inside the Academy! Visit a teacher's room and take their <b>3-question test</b>. Earn <b>🪙 40 coins per correct answer</b> — a perfect 3/3 also wins a prize!</p>${principalCard()}${eliteCard()}${tournamentCard()}${cards}`);
