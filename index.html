@@ -86,7 +86,7 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V87 · monster adventure</small></div>
+  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V88 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="card" id="trainPill" title="Your training level: creatures above it will disobey">🎓 Training Lv.<b id="trainCount">10</b></div>
@@ -196,7 +196,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V87';
+const BUILD = 'V88';
 const WORLD = {w:288000,h:192000}; // HUGE map: each section is about 100,000 steps across
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -1706,8 +1706,8 @@ function drawRideBack(cx,gy){
 }
 const TERA_RAIDS=(()=>{let seed=4242;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
 const types=['fire','water','grass','electric','ice','ground','flying','rock','ghost','fairy','normal','fire'];
-return types.map((type,i)=>({id:i,type,x:30000+rnd()*228000,y:24000+rnd()*144000,level:18+i*3}))})();
-function raidStars(r){return Math.max(1,Math.min(6,Math.ceil((r.level-11)/7)))}
+return types.map((type,i)=>({id:i,type,x:30000+rnd()*228000,y:24000+rnd()*144000,level:[20,35,45,55,60,75][i%6]}))})();
+function raidStars(r){return {20:1,35:2,45:3,55:4,60:5,75:6}[r.level]||1}
 function raidStarText(r){const n=raidStars(r);return '⭐'.repeat(n)+'☆'.repeat(6-n)+' '+n+'-star'}
 function nearestTeraRaid(){let best=null,bd=1e9;for(const r of TERA_RAIDS){if((state.raidsDone||[]).includes(r.id))continue;const d=Math.hypot(state.x-r.x,state.y-r.y);if(d<bd){bd=d;best=r}}return{raid:best,dist:bd}}
 function openTeraRaid(r){
@@ -2466,10 +2466,22 @@ async function winBattle(){
     if(stoneKey){state.items[stoneKey]=(state.items[stoneKey]||0)+1;loot.push(['💎',(ITEMS[stoneKey]?ITEMS[stoneKey].name:stoneKey)+' ×1'])}
     if(discMsg)loot.push(['💿',discMsg.replace(/^💿 /,'')]);
     updateCoins();save();
-    const enemyName=SPECIES[enemy.species].name;
-    endBattle(`💎 TERA RAID CLEAR! The crystal shatters!`);
-    setTimeout(()=>{openPanel('🎁 Tera Raid Rewards',`<p>You defeated the teralized <b>${enemyName}</b> (Lv.${r.level} ${r.type.toUpperCase()}) with Computer Mia, Leo and Nemo! 🎉</p><p><b>You got:</b></p>${loot.map(([ic,tx])=>`<div class="row"><span style="font-size:26px">${ic}</span><span style="flex:1"><b>${tx}</b></span><span>✅</span></div>`).join('')}<div class="row"><button id="raidLootOk">🎉 Collect!</button></div>`);
-      const ok=$('raidLootOk');if(ok)ok.onclick=closePanel;},600);
+    const enemyName=SPECIES[enemy.species].name,enemySpecies=enemy.species,enemyShiny=enemy.shiny;
+    endBattle(`💎 TERA RAID CLEAR! The crystal shatters! ${enemyName} returns to its original form!`);
+    const showLoot=(extra)=>{openPanel('🎁 Tera Raid Rewards',`<p>You defeated the ${raidStarText(r)} teralized <b>${enemyName}</b> (Lv.${r.level} ${r.type.toUpperCase()}) with Computer Mia, Leo and Nemo! 🎉</p>${extra||''}<p><b>You got:</b></p>${loot.map(([ic,tx])=>`<div class="row"><span style="font-size:26px">${ic}</span><span style="flex:1"><b>${tx}</b></span><span>✅</span></div>`).join('')}<div class="row"><button id="raidLootOk">🎉 Collect!</button></div>`);
+      const ok=$('raidLootOk');if(ok)ok.onclick=closePanel};
+    setTimeout(()=>{
+      const balls=[['orbs','violet','Violet Ball',state.orbs||0],['greatOrb','greatOrb','Great Ball',state.items.greatOrb||0],['ultraOrb','ultraOrb','Ultra Ball',state.items.ultraOrb||0],['masterBall','masterBall','Master Ball',state.items.masterBall||0]].filter(([, , ,n])=>n>0);
+      openPanel('🎯 Catch it?',`<div style="text-align:center">${creatureSVG(enemySpecies,150)}<p>The crystal is gone — <b>${enemyShiny?'✨ shiny ':''}${enemyName}</b> Lv.${r.level} is back to its <b>original form</b>!</p><p>Select a ball to catch it — <b>100% catch</b>, no matter which ball! Or don't catch it. You get all the reward items either way.</p></div>
+      ${balls.map(([k,art,nm,n])=>`<div class="row"><span>${ballSVG(art,52)}</span><span style="flex:1"><b>${nm}</b> × ${n}<br><small class="muted">100% catch!</small></span><button data-raidball="${k}">Throw!</button></div>`).join('')||'<p class="muted">You have no balls! Buy balls at a Pokemon Center next time.</p>'}
+      <div class="row"><button id="raidNoCatch" class="secondary" style="flex:1">🚶 Don't catch it</button></div>`);
+      document.querySelectorAll('[data-raidball]').forEach(b=>b.onclick=()=>{
+        if(b.dataset.raidball==='orbs')state.orbs--;else state.items[b.dataset.raidball]--;
+        const caught=makeCreature(enemySpecies,r.level,enemyShiny);caught.hp=caught.maxHp;markDex(enemySpecies,true,enemyShiny);
+        let where='your battle team';if(state.team.length<6)state.team.push(caught);else{state.box.push(caught);where='your boxes'}
+        save();showLoot(`<p>🎉 <b>Gotcha! ${enemyShiny?'✨ shiny ':''}${enemyName} was caught</b> and joined ${where} at Lv.${r.level}!</p>`)});
+      const no=$('raidNoCatch');if(no)no.onclick=()=>showLoot(`<p>🚶 You let ${enemyName} go free. You still get all the items!</p>`);
+    },600);
     return;
   }
   if(battle.raid){
