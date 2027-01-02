@@ -86,7 +86,7 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V65 · monster adventure</small></div>
+  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V66 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="card" id="trainPill" title="Your training level: creatures above it will disobey">🎓 Training Lv.<b id="trainCount">10</b></div>
@@ -196,7 +196,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V65';
+const BUILD = 'V66';
 const WORLD = {w:28800,h:19200}; // huge map: each section is about 10,000 steps across
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -1573,25 +1573,39 @@ function drawRideSide(cx,gy,dir,lift){
     drawLeg(-38,-56,-24-gallop*24,-24,-8-gallop*32,-7,body2);
     drawLeg(34,-56,24+gallop*24,-26,38+gallop*32,-8,body2);
   }
-  // neck + head
-  ctx.strokeStyle=body2;ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(58,-94);ctx.quadraticCurveTo(88,-116,104,-104);ctx.stroke();
-  ctx.fillStyle=body2;ctx.beginPath();ctx.ellipse(114,-102,27,11,.25,0,7);ctx.fill();
-  ctx.beginPath();ctx.moveTo(132,-92);ctx.lineTo(156,-82);ctx.lineTo(130,-76);ctx.closePath();ctx.fill();
-  ctx.strokeStyle=accent;ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(94,-118);ctx.quadraticCurveTo(84,-142,70,-148);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(108,-120);ctx.quadraticCurveTo(106,-146,94,-156);ctx.stroke();
-  ctx.fillStyle=accent;ctx.beginPath();ctx.arc(70,-148,6,0,7);ctx.arc(94,-156,6,0,7);ctx.fill();
-  ctx.strokeStyle='#fff';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(96,-116);ctx.quadraticCurveTo(130,-132,158,-118+gallop*4);ctx.stroke();
-  ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(118,-106,8,9,0,0,7);ctx.fill();
-  ctx.fillStyle=pyro?'#f59e0b':'#22d3ee';ctx.beginPath();ctx.arc(120,-105,4.5,0,7);ctx.fill();
-  ctx.fillStyle='#111827';ctx.beginPath();ctx.arc(121,-105,2.2,0,7);ctx.fill();
-  if(!pyro){ // subtle tech: glowing eye stripe + soft antenna lights, like the game
-    ctx.strokeStyle='#67e8f9';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(104,-112);ctx.lineTo(138,-106);ctx.stroke();
-    ctx.fillStyle='rgba(253,224,71,.9)';ctx.beginPath();ctx.arc(70,-148,5,0,7);ctx.fill();
-    ctx.fillStyle='rgba(103,232,249,.9)';ctx.beginPath();ctx.arc(94,-156,5,0,7);ctx.fill();
-  }else{ // ancient face paint
-    ctx.strokeStyle='#fff7ed';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(104,-114);ctx.lineTo(132,-110);ctx.moveTo(106,-96);ctx.lineTo(130,-94);ctx.stroke();
+  // neck + head like the picture: sleek dark crest helmet, two long silver antenna blades, grey face, big eye
+  ctx.strokeStyle=body2;ctx.lineWidth=13;ctx.beginPath();ctx.moveTo(58,-94);ctx.quadraticCurveTo(88,-116,104,-104);ctx.stroke();
+  if(pyro){
+    ctx.fillStyle=body2;ctx.beginPath();ctx.ellipse(114,-102,27,11,.25,0,7);ctx.fill();
+    ctx.beginPath();ctx.moveTo(132,-92);ctx.lineTo(156,-82);ctx.lineTo(130,-76);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='#fff7ed';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(104,-114);ctx.lineTo(132,-110);ctx.moveTo(106,-96);ctx.lineTo(130,-94);ctx.stroke();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(118,-106,8,9,0,0,7);ctx.fill();
+    ctx.fillStyle='#f59e0b';ctx.beginPath();ctx.arc(120,-105,4.5,0,7);ctx.fill();
+    ctx.fillStyle='#111827';ctx.beginPath();ctx.arc(121,-105,2.2,0,7);ctx.fill();
+  }else{
+    // grey sleek face + pointed snout
+    ctx.fillStyle='#cbd5e1';ctx.beginPath();ctx.moveTo(88,-116);ctx.quadraticCurveTo(132,-124,158,-96);ctx.quadraticCurveTo(162,-84,146,-80);ctx.quadraticCurveTo(112,-76,92,-90);ctx.quadraticCurveTo(82,-104,88,-116);ctx.closePath();ctx.fill();
+    // dark purple crest helmet sweeping back over the head
+    const cg=ctx.createLinearGradient(70,-150,160,-90);cg.addColorStop(0,'#7c3aed');cg.addColorStop(.55,'#4c1d95');cg.addColorStop(1,'#2e1065');
+    ctx.fillStyle=cg;ctx.beginPath();ctx.moveTo(66,-112);ctx.quadraticCurveTo(78,-152,118,-150);ctx.quadraticCurveTo(152,-146,160,-104);ctx.quadraticCurveTo(150,-122,118,-124);ctx.quadraticCurveTo(88,-124,66,-112);ctx.closePath();ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.ellipse(112,-140,30,7,-.18,0,7);ctx.fill();
+    // round purple ear disc
+    ctx.fillStyle='#5b21b6';ctx.beginPath();ctx.arc(102,-102,11,0,7);ctx.fill();
+    ctx.fillStyle='#7c3aed';ctx.beginPath();ctx.arc(102,-102,6,0,7);ctx.fill();
+    // two LONG silver antenna blades
+    ctx.strokeStyle='#e5e7eb';ctx.lineWidth=4;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(104,-118);ctx.lineTo(58,-196);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(118,-122);ctx.lineTo(96,-208);ctx.stroke();
+    ctx.strokeStyle='rgba(148,163,184,.8)';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(106,-118);ctx.lineTo(62,-192);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(120,-122);ctx.lineTo(100,-204);ctx.stroke();
+    // big black eye with cyan iris, like the picture
+    ctx.fillStyle='#0f172a';ctx.beginPath();ctx.ellipse(136,-98,11,9,-.3,0,7);ctx.fill();
+    ctx.fillStyle='#22d3ee';ctx.beginPath();ctx.ellipse(141,-96,5,6,-.3,0,7);ctx.fill();
+    ctx.fillStyle='#ecfeff';ctx.beginPath();ctx.arc(143,-100,2,0,7);ctx.fill();
+    // smile line
+    ctx.strokeStyle='rgba(15,23,42,.55)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(142,-84,11,.15,2.2);ctx.stroke();
   }
-  ctx.strokeStyle='rgba(0,0,0,.45)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(138,-84,10,.2,2.4);ctx.stroke();
   // big saddle with backrest, seat and strap (user picture)
   ctx.strokeStyle='#451a03';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(-8,-112);ctx.lineTo(-4,-58);ctx.stroke();
   ctx.fillStyle=pyro?'#fef3c7':'#164e63';ctx.beginPath();ctx.roundRect(-42,-138,20,34,9);ctx.fill(); // backrest (bone / tech)
@@ -1699,7 +1713,8 @@ function drawRideBack(cx,gy){
   ctx.strokeStyle=accent;ctx.lineWidth=8;ctx.lineCap='round';
   ctx.beginPath();ctx.moveTo(-22,-112);ctx.quadraticCurveTo(-44,-132,-54,-128);ctx.stroke();
   ctx.beginPath();ctx.moveTo(22,-112);ctx.quadraticCurveTo(44,-132,54,-128);ctx.stroke();
-  ctx.fillStyle=body2;ctx.beginPath();ctx.ellipse(0,-126,30,24,0,0,7);ctx.fill();
+  ctx.fillStyle=pyro?body2:'#4c1d95';ctx.beginPath();ctx.ellipse(0,-126,30,24,0,0,7);ctx.fill();
+  if(!pyro){ctx.strokeStyle='#e5e7eb';ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-12,-142);ctx.lineTo(-38,-216);ctx.moveTo(12,-142);ctx.lineTo(38,-216);ctx.stroke()}
   ctx.fillStyle=accent;ctx.beginPath();ctx.ellipse(0,-148,10,7,0,0,7);ctx.fill();
   // thick legs tucked at the sides with white claw feet (rolling, not walking)
   ctx.strokeStyle=body;ctx.lineWidth=17;
