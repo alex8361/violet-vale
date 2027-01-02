@@ -86,7 +86,7 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V68 · monster adventure</small></div>
+  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V70 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="card" id="trainPill" title="Your training level: creatures above it will disobey">🎓 Training Lv.<b id="trainCount">10</b></div>
@@ -196,7 +196,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V68';
+const BUILD = 'V70';
 const WORLD = {w:28800,h:19200}; // huge map: each section is about 10,000 steps across
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -1401,23 +1401,24 @@ function drawHumanSide(cx,groundY,scale,dir,isPlayer){
 }
 function drawHumanBack(cx,groundY,scale,isPlayer){
   // realistic stride cycle, like running away from the camera in the picture
-  const run=(keys.sprint||sprintTouch)?1.45:1;
-  const ph=walkPhase;
-  const bob=moving?Math.abs(Math.sin(ph))*7*run:Math.sin(performance.now()/700)*1.2;
-  const sway=moving?Math.sin(ph)*3.2:0;
+  const seated=isPlayer&&state.riding; // riding: just sitting, the dragon drives — no walking
+  const run=seated?0:((keys.sprint||sprintTouch)?1.45:1);
+  const ph=seated?0:walkPhase;
+  const bob=seated?(moving?Math.abs(Math.sin(walkPhase*2.2))*2.5:0):(moving?Math.abs(Math.sin(ph))*7*run:Math.sin(performance.now()/700)*1.2);
+  const sway=seated?0:(moving?Math.sin(ph)*3.2:0);
   const U=isPlayer?uniformColors():{main:'#6d28d9',dark:'#4c1d95',hat:'#f8fafc',hatBand:'#6d28d9',shorts:'#4b5563',sock:'#f8fafc',shoe:'#6b4226',pack:'#7c3aed'};
   ctx.save();ctx.translate(cx,groundY);ctx.scale(scale,scale);
   ctx.fillStyle='rgba(0,0,0,.30)';ctx.beginPath();ctx.ellipse(0,3,moving?26:32,7,0,0,7);ctx.fill();
-  if(moving){ctx.fillStyle='rgba(255,255,255,.5)';for(let i=0;i<3;i++){ctx.beginPath();ctx.ellipse((i-1)*13,2-i*3,9,4,0,0,7);ctx.fill()}}
+  if(moving&&!seated){ctx.fillStyle='rgba(255,255,255,.5)';for(let i=0;i<3;i++){ctx.beginPath();ctx.ellipse((i-1)*13,2-i*3,9,4,0,0,7);ctx.fill()}}
   const skin='#e8b48c',hair='#3b2a20';ctx.lineCap='round';
   // legs: thigh + shin with knee bend, feet lift and show soles mid-stride
   for(const side of[-1,1]){
     const p=ph+(side<0?0:Math.PI);
-    const lift=moving?Math.max(0,Math.sin(p))*20*run:0;
-    const fwd=moving?Math.cos(p)*13*run:0;
-    const hipX=side*8+sway*.4,hipY=-46-bob;
-    const kneeX=side*10+fwd*.55,kneeY=-26-bob*.55-lift*.45;
-    const footX=side*10+fwd,footY=-3-lift;
+    const lift=seated?0:(moving?Math.max(0,Math.sin(p))*20*run:0);
+    const fwd=seated?0:(moving?Math.cos(p)*13*run:0);
+    const hipX=side*(seated?14:8)+sway*.4,hipY=-46-bob;
+    const kneeX=side*(seated?30:10)+fwd*.55,kneeY=(seated?-34:-26)-bob*.55-lift*.45;
+    const footX=side*(seated?32:10)+fwd,footY=(seated?-8:-3)-lift;
     ctx.strokeStyle=U.shorts;ctx.lineWidth=12;
     ctx.beginPath();ctx.moveTo(hipX,hipY);ctx.lineTo(kneeX,kneeY);ctx.stroke();
     ctx.strokeStyle=skin;ctx.lineWidth=9;
@@ -1429,12 +1430,12 @@ function drawHumanBack(cx,groundY,scale,isPlayer){
     if(lift>9){ctx.fillStyle=U.shoe;ctx.beginPath();ctx.ellipse(footX,footY-2,5,4,0,0,7);ctx.fill()}
   }
   // hips sway opposite the shoulders
-  ctx.save();ctx.translate(sway,-bob);ctx.rotate(moving?Math.sin(ph)*.045:0);
+  ctx.save();ctx.translate(sway,-bob);ctx.rotate(seated?0:(moving?Math.sin(ph)*.045:0));
   ctx.fillStyle=U.shorts;ctx.beginPath();ctx.roundRect(-16,-62,32,24,7);ctx.fill();
   // arms pump with bent elbows, opposite to the legs
   for(const side of[-1,1]){
     const p=ph+(side<0?Math.PI:0);
-    const pump=moving?Math.sin(p)*15*run:0;
+    const pump=seated?0:(moving?Math.sin(p)*15*run:0);
     const shX=side*17,shY=-88;
     const elX=side*25,elY=-66+pump*.35;
     const handX=side*21,handY=-52-pump;
@@ -1445,7 +1446,7 @@ function drawHumanBack(cx,groundY,scale,isPlayer){
     ctx.fillStyle=skin;ctx.beginPath();ctx.arc(handX,handY,4.5,0,7);ctx.fill();
   }
   // torso + backpack bouncing a beat behind the body
-  const packBob=moving?Math.sin(ph*2-1.1)*2.4:0;
+  const packBob=seated?0:(moving?Math.sin(ph*2-1.1)*2.4:0);
   ctx.fillStyle='#ffffff';ctx.beginPath();ctx.roundRect(-18,-100,36,46,11);ctx.fill();
   ctx.fillStyle=U.pack;ctx.beginPath();ctx.roundRect(-24,-96+packBob,48,44,12);ctx.fill();
   ctx.fillStyle=U.dark;ctx.beginPath();ctx.roundRect(-24,-96+packBob,48,14,7);ctx.fill();
@@ -1454,7 +1455,7 @@ function drawHumanBack(cx,groundY,scale,isPlayer){
   // head, ears, hair, hat; braid swings while running
   ctx.fillStyle=skin;ctx.beginPath();ctx.arc(-16,-114,4,0,7);ctx.arc(16,-114,4,0,7);ctx.fill();
   ctx.fillStyle=hair;ctx.beginPath();ctx.ellipse(0,-116,16,18,0,0,7);ctx.fill();
-  if(isPlayer&&state.gender==='girl'){const bs=moving?Math.sin(ph)*7:0;ctx.strokeStyle=hair;ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(-13,-120);ctx.quadraticCurveTo(-26+bs,-96,-19+bs*1.4,-72);ctx.stroke();ctx.fillStyle='#dc2626';ctx.beginPath();ctx.arc(-19+bs*1.4,-70,4.5,0,7);ctx.fill()}
+  if(isPlayer&&state.gender==='girl'){const bs=seated?0:(moving?Math.sin(ph)*7:0);ctx.strokeStyle=hair;ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(-13,-120);ctx.quadraticCurveTo(-26+bs,-96,-19+bs*1.4,-72);ctx.stroke();ctx.fillStyle='#dc2626';ctx.beginPath();ctx.arc(-19+bs*1.4,-70,4.5,0,7);ctx.fill()}
   ctx.fillStyle=U.hat;ctx.beginPath();ctx.ellipse(0,-132,17,8.5,0,Math.PI,0);ctx.fill();
   ctx.fillStyle=U.hatBand;ctx.fillRect(-17,-134,34,6);
   ctx.restore();
@@ -1665,10 +1666,10 @@ function drawRideBack(cx,gy){
   ctx.fillStyle='#0f172a';ctx.beginPath();ctx.moveTo(-46,-96);ctx.quadraticCurveTo(-52,-156,0,-162);ctx.quadraticCurveTo(52,-156,46,-96);ctx.quadraticCurveTo(24,-78,0,-78);ctx.quadraticCurveTo(-24,-78,-46,-96);ctx.closePath();ctx.fill();
   ctx.fillStyle=pyro?'#9a3412':'#4c1d95';ctx.beginPath();ctx.ellipse(0,-92,40,14,0,0,7);ctx.fill();
   // two HUGE round dark haunch-wheels left + right, yellow/white hub circles, spinning arc
-  [-78,78].forEach(hx=>{
+  [-70,70].forEach(hx=>{
     const hg=ctx.createRadialGradient(hx-16,-78,10,hx,-48,58);
     hg.addColorStop(0,pyro?'#ea580c':'#3730a3');hg.addColorStop(.65,mid);hg.addColorStop(1,dark);
-    ctx.fillStyle=hg;ctx.beginPath();ctx.ellipse(hx,-48,52,58,0,0,7);ctx.fill();
+    ctx.fillStyle=hg;ctx.beginPath();ctx.ellipse(hx,-48,46,56,0,0,7);ctx.fill();
     ctx.strokeStyle=light;ctx.lineWidth=6;ctx.beginPath();ctx.arc(hx,-52,44,Math.PI*1.05,Math.PI*1.95);ctx.stroke();
     ctx.strokeStyle=pyro?'#fde68a':'#67e8f9';ctx.lineWidth=5;
     ctx.beginPath();ctx.arc(hx,-48,38,t*(moving?7:1),t*(moving?7:1)+1.8);ctx.stroke();
@@ -1687,9 +1688,9 @@ function drawRideBack(cx,gy){
   if(pyro){tg.addColorStop(0,'#c2410c');tg.addColorStop(.5,'#fb923c');tg.addColorStop(1,'#c2410c')}
   else{tg.addColorStop(0,'#818cf8');tg.addColorStop(.5,'#c7d2fe');tg.addColorStop(1,'#818cf8')}
   ctx.fillStyle=tg;ctx.beginPath();
-  ctx.moveTo(-36+sway*.3,-92);ctx.quadraticCurveTo(-40+sway,-20,-30+sway,34);
+  ctx.moveTo(-30+sway*.3,-92);ctx.quadraticCurveTo(-34+sway,-20,-25+sway,34);
   ctx.quadraticCurveTo(-24+sway,58,0+sway,58);ctx.quadraticCurveTo(24+sway,58,30+sway,34);
-  ctx.quadraticCurveTo(40+sway,-20,36+sway*.3,-92);ctx.quadraticCurveTo(0,-104,-36+sway*.3,-92);ctx.closePath();ctx.fill();
+  ctx.quadraticCurveTo(34+sway,-20,30+sway*.3,-92);ctx.quadraticCurveTo(0,-104,-30+sway*.3,-92);ctx.closePath();ctx.fill();
   ctx.strokeStyle='rgba(255,255,255,.92)';ctx.lineWidth=8;ctx.lineCap='round';
   [-58,-14,30].forEach(ay=>{ctx.beginPath();ctx.arc(sway,ay+22,30,Math.PI*1.12,Math.PI*1.88);ctx.stroke()});
   ctx.fillStyle='rgba(255,255,255,.85)';
