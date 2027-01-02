@@ -1,4 +1,4 @@
-# Violet Vale — Monster Adventure
+# Legends of Vale — Monster Adventure
 
 A static browser game for GitHub Pages, in the same spirit as the Battleship / soccer / VerySmart games: plain HTML, CSS, and JavaScript, no server and no build step.
 
@@ -8,7 +8,7 @@ Visuals: smooth follow camera, sunlight and drifting cloud shadows, animated lak
 
 The Dex holds 400 species with search, and your trainer wears a violet academy uniform (white shirt, violet tie and blazer trim, grey shorts, hat and backpack) with a walking animation.
 
-Views: Behind-the-person 3D Person view by default, with Side and top-down Map views from the View button. The map is 28800x19200 (each section about 10,000 steps across) with 84+ roaming creatures. Rare outbreaks gather a group of one species in a biome (gold star on the minimap); every wild creature has a 1-in-400 chance to be shiny with alternate colors and sparkles.
+Views: Behind-the-person 3D Person view by default, with Side and top-down Map views from the View button. The map is 28800x19200 (each section about 10,000 steps across) with 84+ roaming creatures. Rare outbreaks gather a group of one species in a biome (creature picture with a faint red beast sign on the minimap and whole map); every wild creature has a 1-in-400 chance to be shiny with alternate colors and sparkles.
 
 31 hand-designed valley favorites roam the biomes — Leafmew, Embercroc, Quacklet, Voltil, Grinshade, Sylphine, Prismwing, Bubblebun and legendaries Pyrodrake, Voltisaur and Moonwing — alongside the generated species.
 
@@ -16,13 +16,13 @@ Page two favorites include Violetknight and Emberknight, Serpental, Aurawolf, Il
 
 Final-page legends include Mossnail, Snowleopard, Vesseldeer and Flamefish. At the start you also choose a ride partner, Pyrodrake or Voltisaur, and can mount it anytime with the Ride button for a speed boost.
 
-Story mode: the day before the academy a mysterious dragon loses its powers, eats your mom's sandwich and becomes your ride partner. Principal Cleve starts the adventure, Professor Turo calls your floating phone, and with Aven you defeat five Titan bosses for the Herba Mystica to restore Sprint, Glide, Climb, Swim and High Jump — then battle the opposite dragon to unlock Battle Mode.
+Story mode: the day before the academy a mysterious dragon loses its powers, eats your mom's sandwich and becomes your ride partner. Principal Cleve starts the adventure, Professor Turo calls your floating phone, and with Aven you defeat seven Titan bosses for the 7 Herba Mystica to restore Sprint, Glide, Climb, Swim, High Jump, Ice Skate and Lightning Dash — then battle the opposite dragon to unlock Battle Mode.
 
 After Principal Cleve's speech you choose to adventure first with Aven (Titan/Herba Mystica story) or Nemo (gym battle story) — both stories stay playable either way.
 
 Battle Mode also grants flying: jump off anywhere and never land, soaring over everything. Each Herba Mystica, Aven makes a sandwich picnic that restores a power and heals your team.
 
-Aven shares every sandwich with his sick partner Bramblefang, who recovers a little with each Herba Mystica and is fully healed after all five. Nemo asks you for a battle every time you meet her, and her team levels up with your badges.
+Aven shares every sandwich with his sick partner Bramblefang, who recovers a little with each Herba Mystica and is fully healed after all seven. Nemo asks you for a battle every time you meet her, and her team levels up with your badges.
 
 Your training level starts at 10 and rises by 10 for every gym leader you beat, all the way to 100. A creature above your training level shakes its head and refuses to attack. Max creature level is 100.
 
@@ -75,3 +75,5 @@ MIT — see `LICENSE`.
 - **Recoil + status conditions**: Brave Bird/Flare Blitz/Double-Edge recoil 1/3, Takedown Rush/Wild Charge 1/4. Burn/poison chip HP each turn, paralysis can stop a move, confusion can cause self-hits; Nurse Joy cures all.
 
 - **Academy teacher rooms** (🎓 Classes at Violet Academy): Math (Ms. Digit), Nursing (Ms. Mend), Biology (Dr. Fern), Art (Ms. Palette), Physical Training (Coach Dash), Cooking (Chef Basil), History (Mr. Chronicle), Music (Ms. Melody). Each room has a 3-question test: 40 coins per correct answer, perfect score wins a prize item.
+
+Academy: inside Legends of Vale Academy (🎓 Classes) are eight teacher rooms (Math, Nurse, Biology, Art, Physical Training, Cooking with Chef Basil, History, Music) with 3-question tests paying coins and prizes, an Academy Tournament battling all eight teachers for lots of coins, and — after earning all 6 gym badges — the Elite Four (Rika, Poppy, Larry, Hassel) and Champion Geeta; beat her to be named Champion. Area Zero unlocks only after finishing every story: Aven (7 Titans + Battle Mode), Nemo (Champion), and Penny.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Violet Vale — Monster Adventure</title>
+<title>Legends of Vale — Monster Adventure</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#17102b;color:#fff}
@@ -86,7 +86,7 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">VIOLET VALE<small>BUILD V43 · monster adventure</small></div>
+  <div class="card" id="title">VIOLET VALE<small>BUILD V44 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="card" id="trainPill" title="Your training level: creatures above it will disobey">🎓 Training Lv.<b id="trainCount">10</b></div>
@@ -119,7 +119,7 @@
 
 <div class="modal" id="starterModal">
   <div class="sheet">
-    <h1>Welcome to Violet Vale Academy</h1>
+    <h1>Welcome to Legends of Vale Academy</h1>
     <p class="muted">Explore a violet-crystal valley, meet wild creatures roaming in the open, battle, catch a team of six, and challenge the Academy Leader. This is an original creature-collecting adventure inspired by open-world monster RPGs — all creatures and art here are new.</p>
     <p><b>Choose your first partner:</b></p>
     <div class="starters" id="starters"></div>
@@ -147,7 +147,7 @@
     <h1>Who will you adventure with first?</h1>
     <p class="muted">Principal Cleve’s speech is over. Three friends are waiting — and don’t worry, you get to play <b>all three</b> stories. This just picks who you go with first.</p>
     <div class="starters" style="grid-template-columns:repeat(2,1fr)">
-      <div class="starter" data-companion="aven"><div style="font-size:64px">🧑‍🍳</div><h3>Go with Aven</h3><span class="type">Titan / Herba Mystica story</span><p class="muted">Aven loves cooking and exploring caverns. Defeat the five Titan bosses, collect the Herba Mystica, and give your ride partner its powers back.</p></div>
+      <div class="starter" data-companion="aven"><div style="font-size:64px">🧑‍🍳</div><h3>Go with Aven</h3><span class="type">Titan / Herba Mystica story</span><p class="muted">Aven loves cooking and exploring caverns. Defeat the seven Titan bosses, collect the Herba Mystica, and give your ride partner its powers back.</p></div>
       <div class="starter" data-companion="penny"><div style="font-size:64px">🎒</div><h3>Go with Penny</h3><span class="type">Team Star raid story</span><p class="muted">Penny is a shy girl who hides behind her backpack, with her Morphkit and all its evolutions. She whispers a secret mission: raid all nine Team Star bases!</p></div>
       <div class="starter" data-companion="nemo"><div style="font-size:64px">⚔️</div><h3>Go with Nemo</h3><span class="type">Gym battle story</span><p class="muted">Nemo LOVES battling! She’ll cheer you on to every town and city gym to battle the gym leaders and earn all six badges.</p></div>
     </div>
@@ -194,7 +194,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V43';
+const BUILD = 'V44';
 const WORLD = {w:28800,h:19200}; // huge map: each section is about 10,000 steps across
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -649,7 +649,7 @@ const TRAINERS = [
   {id:'mia',name:'Student Mia',x:760,y:520,color:'#ec4899',species:'voltrix',level:7,reward:180,line:'My Voltrix has been practicing all morning!'},
   {id:'leo',name:'Ranger Leo',x:1510,y:980,color:'#0ea5e9',species:'pebblit',level:10,reward:260,line:'The lake path is safer if your team is strong.'},
   {id:'sage',name:'Crystal Sage',x:1990,y:430,color:'#8b5cf6',species:'shadimp',level:13,reward:380,line:'The crystals hum when a brave trainer approaches.'},
-  {id:'leader',name:'Academy Leader Vera',x:1180,y:250,color:'#6d28d9',species:'ferrolet',level:26,reward:1200,badge:true,badgeName:'Violet Badge',team:[['ferrolet',26],['lunamoth',27],['crystail',28]],line:'Six badges brought you here. Show me the bond you built across Violet Vale!'},
+  {id:'leader',name:'Academy Leader Vera',x:1180,y:250,color:'#6d28d9',species:'ferrolet',level:26,reward:1200,badge:true,badgeName:'Violet Badge',team:[['ferrolet',26],['lunamoth',27],['crystail',28]],line:'Six badges brought you here. Show me the bond you built across Legends of Vale!'},
   {id:'gym-meadow',name:'Gym Leader Fern',x:520,y:470,color:'#16a34a',species:'mossprite',level:9,reward:320,badge:true,badgeName:'Leaf Badge',team:[['mossprite',9],['thistlehog',10],['bloomhorn',12]],line:'Meadowbrook Gym! My grass team grows stronger every sunny day.'},
   {id:'gym-lake',name:'Gym Leader Marina',x:520,y:1410,color:'#0284c7',species:'puddlet',level:12,reward:420,badge:true,badgeName:'Wave Badge',team:[['puddlet',12],['coralisk',13],['tidalune',15]],line:'Lakeside Gym! Ride the wave or get washed away.'},
   {id:'gym-plains',name:'Gym Leader Dusty',x:1280,y:1370,color:'#ca8a04',species:'voltrix',level:15,reward:520,badge:true,badgeName:'Storm Badge',team:[['voltrix',15],['dunepup',16],['thornback',18]],line:'Savanna Gym! Out here, speed and grit win badges.'},
@@ -717,7 +717,7 @@ function objective(){
   let text='Explore the valley. Walk into a wild creature to battle and catch it.';
   if(state.started&&state.ride){checkAreaZero();
     const n=herbaCount();const g=nextGym();
-    const titanPart=state.story.finalDone?'🏆 Battle Mode unlocked':n<5?`🧑‍🍳 Aven: ${TITANS.find(t=>!state.story.herbas[t.id]).name} ◆ (${n}/5 Herba)`:`🐲 Finale: battle ${SPECIES[oppositeRide()].name} at the Mythic Shrine`;
+    const titanPart=state.story.finalDone?'🏆 Battle Mode unlocked':n<7?`🧑‍🍳 Aven: ${TITANS.find(t=>!state.story.herbas[t.id]).name} ◆ (${n}/7 Herba)`:`🐲 Finale: battle ${SPECIES[oppositeRide()].name} at the Mythic Shrine`;
     const gymPart=g?`⚔️ Nemo: ${g[2]} in ${g[1]} (${state.badges||0}/6 badges)`:'⚔️ Nemo: all gyms beaten!';
     const sb=nextStarBase();
     const starPart=state.story.pennyDone?'🎒 Penny: Team Star saved!':starCount()>=9?'🎒 Penny: talk to Penny by the academy… she has a secret':`🎒 Penny: raid ${sb.name} ★ (${starCount()}/9 bases)`;
@@ -730,7 +730,7 @@ function objective(){
   else if(state.team.length<3) text=`Catch ${3-state.team.length} more creature${state.team.length===2?'':'s'} in the meadow, lake, or forest.`;
   else if(!state.defeated.mia) text='Battle Student Mia west of the academy, then visit Meadowbrook Town (northwest) for your first gym badge.';
   else if((state.badges||0)<6) text=`Earn gym badges in every town (${state.badges||0}/6): Meadowbrook, Lakeside, Savanna, Dunehaven, Crystal, Frostpeak. Heal free at each town Heal Center.`;
-  else if(!state.defeated.leader) text='Six badges! Challenge Academy Leader Vera at the north arena (Lv.26-28 team).';
+  else if(!state.champion) text='Six badges! Go to the Academy (🎓 Classes) and challenge the ELITE FOUR, then Champion Geeta!';
   else text='Champion! Hunt the 4 legendaries in their habitats and the 2 mythicals at the Mythic Shrine in the northeast.';
   $('objectiveText').textContent=text;
 }
@@ -1035,10 +1035,12 @@ const TITANS=[
  {id:'titan2',name:'Open Sky Titan',species:'skydrake',level:20,x:4050,y:420,power:'glide',powerName:'🪽 Glide',herba:'Bitter Herba Mystica',place:'Icy Mountains cavern (northeast)'},
  {id:'titan3',name:'Lurking Steel Titan',species:'chessking',level:24,x:3950,y:1500,power:'climb',powerName:'🧗 Climb',herba:'Salty Herba Mystica',place:'Crystal Forest cavern (east)'},
  {id:'titan4',name:'False Dragon Titan',species:'serpental',level:28,x:760,y:2050,power:'swim',powerName:'🏊 Swim',herba:'Sour Herba Mystica',place:'Lake cavern (southwest shore)'},
- {id:'titan5',name:'Quaking Earth Titan',species:'tuskelephant',level:32,x:3850,y:2750,power:'jump',powerName:'🦘 High Jump',herba:'Spicy Herba Mystica',place:'Desert cavern (southeast)'}
+ {id:'titan5',name:'Quaking Earth Titan',species:'tuskelephant',level:32,x:3850,y:2750,power:'jump',powerName:'🦘 High Jump',herba:'Spicy Herba Mystica',place:'Desert cavern (southeast)'},
+ {id:'titan6',name:'Frozen Peak Titan',species:'frostwhale',level:36,x:4300,y:800,power:'skate',powerName:'❄️ Ice Skate',herba:'Minty Herba Mystica',place:'deep Icy Mountains cavern (far northeast)'},
+ {id:'titan7',name:'Storm Titan',species:'tempestrix',level:40,x:4400,y:1700,power:'dash',powerName:'⚡ Lightning Dash',herba:'Golden Herba Mystica',place:'Storm cavern past the Crystal Forest (far east)'}
 ];
 for(const t of TITANS){t.x*=6;t.y*=6}
-function trainingLevel(){return Math.min(100,10+10*(state.badges||0)+(state.defeated&&state.defeated.vera?10:0)+(herbaCount()>=5?10:0)+(state.story&&state.story.battleMode?10:0))}
+function trainingLevel(){return Math.min(100,10+10*(state.badges||0)+(state.champion?10:0)+(herbaCount()>=7?10:0)+(state.story&&state.story.battleMode?10:0))}
 function herbaCount(){return TITANS.filter(t=>state.story.herbas[t.id]).length}
 function rideName(){return state.ride?SPECIES[state.ride].name:'your ride partner'}
 function oppositeRide(){return state.ride==='pyrodrake'?'voltisaur':'pyrodrake'}
@@ -1059,16 +1061,16 @@ $('storyNext').onclick=()=>{
 };
 function introPages(){
   return [
-   {art:'🌅🐲',title:'The day before the academy',text:'Tomorrow is your first day at Violet Vale Academy. But today, on the path home, something crashes out of the sky — a mysterious dragon, weak and hurt. It has lost ALL of its powers.'},
+   {art:'🌅🐲',title:'The day before the academy',text:'Tomorrow is your first day at Legends of Vale Academy. But today, on the path home, something crashes out of the sky — a mysterious dragon, weak and hurt. It has lost ALL of its powers.'},
    {art:'🥪',title:'Mom’s sandwich',text:'You remember the sandwich your mom packed for you. You hold it out… CHOMP! The dragon eats the whole thing, wags its tail, and decides you are its best friend forever.'},
-   {art:'🔮',title:'A new friend',text:'You catch the mysterious dragon. It cannot fight yet — it is too weak — but it can carry you. Tomorrow, you both head to Violet Vale Academy together!'}
+   {art:'🔮',title:'A new friend',text:'You catch the mysterious dragon. It cannot fight yet — it is too weak — but it can carry you. Tomorrow, you both head to Legends of Vale Academy together!'}
   ];
 }
 function academyPages(){
   return [
-   {art:'🎓',title:'Principal Cleve',text:'“Welcome to Violet Vale Academy!” says Principal Cleve. “Today begins your great adventure: explore the whole map, battle trainers, train your creatures, earn gym badges — and learn something wonderful.”'},
-   {art:'📱',title:'A call on your floating phone',text:'Brrring! Your little floating phone hovers up. “Hello, I am Professor Turo,” says the voice. “Your ride partner lost its powers. Travel with Aven to the five caverns. Defeat each Titan boss and find the Herba Mystica — each herb will give your partner one power back.”'},
-   {art:'🧑‍🤝‍🧑',title:'Aven joins you',text:'Aven waves from the academy steps, gently carrying his partner Bramblefang, a big hound who is very sick and too weak to walk. “The Herba Mystica can heal him,” Aven says. “Every sandwich I make, I’ll share with Bramblefang. Please… help me find all five.” The five powers are: Sprint, Glide, Climb, Swim, and High Jump. Follow the 📖 Story objective and the red ◆ marks on your minimap.'}
+   {art:'🎓',title:'Principal Cleve',text:'“Welcome to Legends of Vale Academy!” says Principal Cleve. “Today begins your great adventure: explore the whole map, battle trainers, train your creatures, earn gym badges — and learn something wonderful.”'},
+   {art:'📱',title:'A call on your floating phone',text:'Brrring! Your little floating phone hovers up. “Hello, I am Professor Turo,” says the voice. “Your ride partner lost its powers. Travel with Aven to the seven caverns. Defeat each Titan boss and find the Herba Mystica — each herb will give your partner one power back.”'},
+   {art:'🧑‍🤝‍🧑',title:'Aven joins you',text:'Aven waves from the academy steps, gently carrying his partner Bramblefang, a big hound who is very sick and too weak to walk. “The Herba Mystica can heal him,” Aven says. “Every sandwich I make, I’ll share with Bramblefang. Please… help me find all seven.” The seven powers are: Sprint, Glide, Climb, Swim, High Jump, Ice Skate, and Lightning Dash. Follow the 📖 Story objective and the red ◆ marks on your minimap.'}
   ];
 }
 
@@ -1095,7 +1097,7 @@ function pennyMessage(){
   const b=nextStarBase();
   return `Penny (whispering): “Um… Team Star has nine bases. You have raided ${n}/9. Next is the ${b.name} ★ on your minimap. Defeat 20 of their creatures in 5 minutes, then the boss will fight you. I-I’ll be cheering… quietly.”`;
 }
-function allStoriesDone(){return !!(state.story.finalDone&&state.defeated.leader&&state.story.pennyDone)}
+function allStoriesDone(){return !!(state.story.finalDone&&state.champion&&state.story.pennyDone)}
 function checkAreaZero(){
   if(state.story.areaZero||!allStoriesDone())return;
   state.story.areaZero=true;save();spawnWilds();
@@ -1111,7 +1113,7 @@ function startRaid(base){
 }
 function nemoMessage(){
   const g=nextGym();
-  if(!g)return state.defeated.leader?'Nemo: “You beat every gym AND Academy Leader Vera. You are officially the strongest battler I know!”':'Nemo: “Six badges!! Now challenge Academy Leader Vera at the north arena. I’ll be screaming the loudest!”';
+  if(!g)return state.champion?'Nemo: “You beat the Elite Four AND Champion Geeta — you ARE the Champion now!! Strongest battler I know!”':'Nemo: “Six badges!! Now the ELITE FOUR at the Academy, then Champion Geeta herself. I’ll be screaming the loudest!”';
   return `Nemo: “Battling is the BEST! Next gym: ${g[2]} in ${g[1]} for the ${g[3]} (${state.badges||0}/6 badges). Train a little, heal up, then let’s GO!”`;
 }
 function showCompanionChoice(){
@@ -1125,18 +1127,18 @@ function showCompanionChoice(){
 function turoMessage(){
   const n=herbaCount();
   if(state.story.finalDone)return 'Professor Turo: “Amazing. Your partner has every power back — and Battle Mode too. The vale is yours to explore!”';
-  if(n>=5)return `Professor Turo: “All five Herba Mystica! But wait — the opposite dragon, ${SPECIES[oppositeRide()].name}, is waiting at the Mythic Shrine in the northeast. Battle it with ${rideName()} beside you to unlock Battle Mode. Remember: you cannot ride while it fights!”`;
+  if(n>=7)return `Professor Turo: “All seven Herba Mystica! But wait — the opposite dragon, ${SPECIES[oppositeRide()].name}, is waiting at the Mythic Shrine in the northeast. Battle it with ${rideName()} beside you to unlock Battle Mode. Remember: you cannot ride while it fights!”`;
   const next=TITANS.find(t=>!state.story.herbas[t.id]);
-  return `Professor Turo: “You have ${n}/5 Herba Mystica. Next: the ${next.name} guards the ${next.herba} in the ${next.place}. Aven marked it ◆ on your minimap. Winning gives ${rideName()} the ${next.powerName} power!”`;
+  return `Professor Turo: “You have ${n}/7 Herba Mystica. Next: the ${next.name} guards the ${next.herba} in the ${next.place}. Aven marked it ◆ on your minimap. Winning gives ${rideName()} the ${next.powerName} power!”`;
 }
 $('phoneBtn').onclick=()=>{toast('📱 '+turoMessage(),9000)};
 $('storyBtn').onclick=()=>{
   const n=herbaCount();
   const powers=TITANS.filter(t=>state.story.powers[t.power]).map(t=>t.powerName).join(', ')||'none yet';
   openPanel('📖 Story — The Herba Mystica Quest',`
-    <p>One day before the academy, a mysterious dragon fell from the sky, lost all its powers, ate your mom’s sandwich, and became your friend. Principal Cleve started the great adventure, and Professor Turo called your floating phone: travel with Aven, defeat the five Titan bosses in their caverns, and collect the Herba Mystica.</p>
-    <p><b>Ride partner:</b> ${rideName()}<br><b>Herba Mystica:</b> ${n}/5<br><b>Powers back:</b> ${powers}<br><b>Battle Mode:</b> ${state.story.battleMode?'✅ unlocked — your ride partner can fight (dismount first!) and grants 🪽 FLYING: jump off anywhere, never land, soar over everything':'🔒 locked — beat all 5 Titans, then battle the opposite dragon at the Mythic Shrine (also grants flying!)'}</p>
-    <p><b>🎓 Your training level: Lv.${trainingLevel()}/100</b> — starts at 10, +10 for every gym leader you beat (and Vera, healing Bramblefang, and Battle Mode take you to 100). A creature above your training level shakes its head and refuses to attack! Max creature level is 100.<br><b>🐕 Bramblefang (Aven’s sick partner):</b> ${herbaCount()>=5?'✅ fully recovered after all 5 Herba Mystica sandwiches!':herbaCount()+'/5 sandwiches — getting better with every one'}<br><b>🧑‍🍳 Aven’s story:</b> ${herbaCount()}/5 Herba Mystica · <b>⚔️ Nemo’s story:</b> ${state.badges||0}/6 gym badges · <b>🎒 Penny’s story:</b> ${starCount()}/9 Team Star bases raided${state.story.pennyDone?' — Penny defeated, Team Star saved!':''}<br><b>Adventuring first with:</b> ${state.story.companion==='nemo'?'Nemo':state.story.companion==='penny'?'Penny':'Aven'} (you can play all three stories anytime)</p><p class="muted">${turoMessage()}</p><p class="muted">${nemoMessage()}</p><p class="muted">${pennyMessage()}</p><p><b>🕳️ Area Zero:</b> ${state.story.gameComplete?'🏆 completed — shiny Psygen auto-caught!':state.story.areaZero?'unlocked at the center of the map ◎ — legendaries only found there, and the shiny Psygen waits at the core':'🔒 locked — complete every story (Aven, Nemo and Penny) to unlock the crater at the center of the map'}</p><button id="switchCompanion">Switch who I adventure with first</button>
+    <p>One day before the academy, a mysterious dragon fell from the sky, lost all its powers, ate your mom’s sandwich, and became your friend. Principal Cleve started the great adventure, and Professor Turo called your floating phone: travel with Aven, defeat the seven Titan bosses in their caverns, and collect the Herba Mystica.</p>
+    <p><b>Ride partner:</b> ${rideName()}<br><b>Herba Mystica:</b> ${n}/7<br><b>Powers back:</b> ${powers}<br><b>Battle Mode:</b> ${state.story.battleMode?'✅ unlocked — your ride partner can fight (dismount first!) and grants 🪽 FLYING: jump off anywhere, never land, soar over everything':'🔒 locked — beat all 7 Titans, then battle the opposite dragon at the Mythic Shrine (also grants flying!)'}</p>
+    <p><b>🎓 Your training level: Lv.${trainingLevel()}/100</b> — starts at 10, +10 for every gym leader you beat (and becoming Champion, healing Bramblefang, and Battle Mode take you to 100). A creature above your training level shakes its head and refuses to attack! Max creature level is 100.<br><b>🐕 Bramblefang (Aven’s sick partner):</b> ${herbaCount()>=7?'✅ fully recovered after all 7 Herba Mystica sandwiches!':herbaCount()+'/7 sandwiches — getting better with every one'}<br><b>🧑‍🍳 Aven’s story:</b> ${herbaCount()}/7 Herba Mystica · <b>⚔️ Nemo’s story:</b> ${state.badges||0}/6 gym badges · <b>🎒 Penny’s story:</b> ${starCount()}/9 Team Star bases raided${state.story.pennyDone?' — Penny defeated, Team Star saved!':''}<br><b>Adventuring first with:</b> ${state.story.companion==='nemo'?'Nemo':state.story.companion==='penny'?'Penny':'Aven'} (you can play all three stories anytime)</p><p class="muted">${turoMessage()}</p><p class="muted">${nemoMessage()}</p><p class="muted">${pennyMessage()}</p><p><b>🕳️ Area Zero:</b> ${state.story.gameComplete?'🏆 completed — shiny Psygen auto-caught!':state.story.areaZero?'unlocked at the center of the map ◎ — legendaries only found there, and the shiny Psygen waits at the core':'🔒 locked — complete every story (Aven, Nemo and Penny) to unlock the crater at the center of the map'}</p><button id="switchCompanion">Switch who I adventure with first</button>
     <button id="replayIntro">▶ Replay the intro story</button>`);
   $('switchCompanion').onclick=()=>{closePanel();showCompanionChoice()};
   $('replayIntro').onclick=()=>{closePanel();showStory(introPages().concat(academyPages()))};
@@ -1493,7 +1495,14 @@ function drawMinimapSmall(){
   ctx.fillStyle='#5da85f';ctx.fillRect(mx,my+mh/2,mw/2,mh/2);
   ctx.fillStyle='#ecd29a';ctx.fillRect(mx+mw/2,my+mh/2,mw/2,mh/2);
   ctx.fillStyle='#ec4899';for(const t of TOWNS){ctx.beginPath();ctx.arc(mx+t.x/WORLD.w*mw,my+t.y/WORLD.h*mh,3.4,0,7);ctx.fill()}
-  if(outbreak){ctx.fillStyle='#facc15';ctx.font='900 15px system-ui';ctx.textAlign='center';ctx.fillText('★',mx+outbreak.x/WORLD.w*mw,my+outbreak.y/WORLD.h*mh+5)}
+  if(outbreak){const ox=mx+outbreak.x/WORLD.w*mw,oy=my+outbreak.y/WORLD.h*mh;
+    // faint red beast sign behind the outbreak creature's picture
+    ctx.save();ctx.globalAlpha=.55;ctx.fillStyle='#dc2626';
+    ctx.beginPath();ctx.arc(ox,oy,15,0,7);ctx.fill();
+    ctx.globalAlpha=.85;ctx.strokeStyle='#991b1b';ctx.lineWidth=3;ctx.lineCap='round';
+    for(const dx of[-9,0,9]){ctx.beginPath();ctx.moveTo(ox+dx-4,oy-13);ctx.quadraticCurveTo(ox+dx+3,oy,ox+dx-3,oy+13);ctx.stroke()}
+    ctx.restore();
+    drawCreatureMap(outbreak.species,ox,oy,.42)}
   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(mx+state.x/WORLD.w*mw,my+state.y/WORLD.h*mh,5,0,7);ctx.fill();
   ctx.strokeStyle='#31235c';ctx.lineWidth=2;ctx.stroke();
 }
@@ -1791,7 +1800,7 @@ function update(dt){
     if(keys.left)dx-=1;if(keys.right)dx+=1;if(keys.up)dy-=1;if(keys.down)dy+=1;
     if(dx||dy)yaw=Math.atan2(dy,dx);
   }
-  const speed=((keys.sprint||sprintTouch)?190:105) /* way slower walk (user request) */*(state.riding?(state.story.battleMode?3.4:state.story.powers.sprint?2.7:1.9):1);
+  const speed=((keys.sprint||sprintTouch)?190:105) /* way slower walk (user request) */*(state.riding?(state.story.battleMode?3.4:state.story.powers.dash?3.2:state.story.powers.skate?3.0:state.story.powers.sprint?2.7:1.9):1);
   moving=!!(dx||dy);if(dx)facing=dx>0?1:-1;if(dy)facingY=dy>0?1:-1;if(moving)walkPhase+=dt*11;
   if(dx||dy){const len=Math.hypot(dx,dy);const nx=state.x+dx/len*speed*dt,ny=state.y+dy/len*speed*dt;
     if(!blocked(nx,state.y))state.x=nx;if(!blocked(state.x,ny))state.y=ny;}
@@ -1873,7 +1882,7 @@ function startBattle(enemy,opts={}){
   if(!player){toast('Your whole team fainted. Head to the Heal Center!');return}
   state.active=state.team.indexOf(player);markDex(enemy.species,false);
   state.riding=false;updateRideBtn();
-  battle={enemy,player,wild:opts.wild||null,trainer:opts.trainer||null,trainerQueue:opts.trainerQueue||[],canCatch:!!opts.canCatch,busy:false,titan:opts.titan||null,finalRide:!!opts.finalRide,raid:opts.raid||null,starBase:opts.starBase||null,penny:!!opts.penny,psygen:!!opts.psygen};
+  battle={enemy,player,wild:opts.wild||null,trainer:opts.trainer||null,trainerQueue:opts.trainerQueue||[],canCatch:!!opts.canCatch,busy:false,titan:opts.titan||null,finalRide:!!opts.finalRide,raid:opts.raid||null,starBase:opts.starBase||null,penny:!!opts.penny,psygen:!!opts.psygen,tournament:opts.tournament||null,elite:opts.elite||null};
   battleMenuState='main';$('battle').classList.add('open');setBattleScene(opts);
   const rar=rarityOf(enemy.species);
   renderBattle(opts.trainer?`${opts.trainer.name}: “${opts.trainer.line}”`:rar==='legendary'?`★ A LEGENDARY ${SPECIES[enemy.species].name} appeared! Weaken it carefully — it is very hard to catch!`:rar==='mythical'?`✦ A MYTHICAL ${SPECIES[enemy.species].name} appeared at the shrine!`:enemy.shiny?`✨ A SHINY ${SPECIES[enemy.species].name} appeared! (${state.shinyCharm?'1 in 300 with your Shiny Charm':'1 in 400'}!) Catch it!`:rar==='rare'?`★ A rare ${SPECIES[enemy.species].name} appeared!`:`A wild ${SPECIES[enemy.species].name} appeared!`);
@@ -1887,8 +1896,8 @@ function endBattle(msg){
     state.team.forEach(c=>{c.hp=c.maxHp;c.status=null;c.confused=0});
     setTimeout(()=>showStory([
       {art:'🧑‍🍳🥪',title:`Aven makes a sandwich!`,text:`“We found the ${t.herba}!” Aven sets up his picnic table right in the cavern and makes a giant sandwich with the herb. He makes one for you too — your whole team is fully healed!`},
-      {art:'🐕🥪',title:`Aven shares with Bramblefang`,text:`Aven kneels beside his sick partner. “Here, Bramblefang. Eat slowly.” The big hound takes a tiny bite… then another. ${['His tail thumps once. “He ate it! He really ate it!” Aven cries.','His eyes open a little brighter. He lifts his head by himself!','He sits up and licks Aven’s hand. Aven laughs through happy tears.','He stands on shaky legs and takes three whole steps!','He gobbles the last sandwich, BARK BARK! Bramblefang is FULLY RECOVERED — running in happy circles around Aven!'][herbaCount()-1]} (Bramblefang’s recovery: ${herbaCount()}/5 sandwiches)`},
-      {art:'🐲✨',title:`${rideName()} eats the sandwich!`,text:`CHOMP! Just like the sandwich your mom packed on the first day. ${rideName()} glows with light… Power restored: ${t.powerName}! (${herbaCount()}/5) ${herbaCount()>=5?'Bramblefang is healed, and Professor Turo is calling… the opposite dragon waits at the Mythic Shrine!':'Aven grins: “Next Titan, next sandwich — for Bramblefang and your partner!” Professor Turo marked it ◆ on your minimap.'}`}
+      {art:'🐕🥪',title:`Aven shares with Bramblefang`,text:`Aven kneels beside his sick partner. “Here, Bramblefang. Eat slowly.” The big hound takes a tiny bite… then another. ${['His tail thumps once. “He ate it! He really ate it!” Aven cries.','His eyes open a little brighter. He lifts his head by himself!','He sits up and licks Aven’s hand. Aven laughs through happy tears.','He stands on shaky legs and takes three whole steps!','He gobbles it and runs a whole lap around the picnic table!','He chases his tail, strong and wagging — almost back to his old self!','He gobbles the last sandwich, BARK BARK! Bramblefang is FULLY RECOVERED — running in happy circles around Aven!'][Math.min(6,herbaCount()-1)]} (Bramblefang’s recovery: ${herbaCount()}/7 sandwiches)`},
+      {art:'🐲✨',title:`${rideName()} eats the sandwich!`,text:`CHOMP! Just like the sandwich your mom packed on the first day. ${rideName()} glows with light… Power restored: ${t.powerName}! (${herbaCount()}/7) ${herbaCount()>=7?'Bramblefang is healed, and Professor Turo is calling… the opposite dragon waits at the Mythic Shrine!':'Aven grins: “Next Titan, next sandwich — for Bramblefang and your partner!” Professor Turo marked it ◆ on your minimap.'}`}
     ],()=>objective()),700);
   }
   if(battle&&battle.enemy.hp<=0&&battle.finalRide&&!state.story.finalDone){
@@ -1916,7 +1925,7 @@ function endBattle(msg){
     save();updateCoins();
     setTimeout(()=>showStory([
       {art:'✨🐱💚',title:'AUTO-CAUGHT!',text:`The shiny Psygen bows its head. Your orb flies by itself — CLICK! The ✨ shiny Psygen (white fur, green tail, green eyes) joined ${where} at Lv.70!`},
-      {art:'🏆🎉',title:'GAME COMPLETE!',text:'Aven, Nemo and Penny cheer at the edge of Area Zero. Bramblefang barks happily. Your ride partner roars at the sky. Principal Cleve was right: you explored, battled, trained — and learned something wonderful. Thank you for playing Violet Vale! +5000 coins and one very rare 🟣 MASTER BALL — it catches any creature with 100% chance. Use it wisely! You can keep exploring, catching and battling forever.'}
+      {art:'🏆🎉',title:'GAME COMPLETE!',text:'Aven, Nemo and Penny cheer at the edge of Area Zero. Bramblefang barks happily. Your ride partner roars at the sky. Principal Cleve was right: you explored, battled, trained — and learned something wonderful. Thank you for playing Legends of Vale! +5000 coins and one very rare 🟣 MASTER BALL — it catches any creature with 100% chance. Use it wisely! You can keep exploring, catching and battling forever.'}
     ],()=>objective()),700);
   }
   battle=null;$('battle').classList.remove('open');
@@ -2007,10 +2016,42 @@ async function winBattle(){
     renderBattle(`${battle.trainer.name} sent out ${SPECIES[next[0]].name} Lv.${next[1]}! (${battle.trainerQueue.length+1} left)`);
     return;
   }
+  if(battle.elite){
+    const e=battle.elite;const round=state.elite?state.elite.round:0;
+    const reward=e.champion?3000:1000+round*250;state.coins+=reward;const discMsg=grantDisc(e.name);
+    state.team.forEach(c=>{c.hp=c.maxHp;c.status=null;c.confused=0});
+    if(e.champion){
+      state.champion=true;state.elite=null;save();updateCoins();checkAreaZero();
+      endBattle(`👑 YOU DEFEATED CHAMPION GEETA! 🪙 +${reward} coins! Geeta: “Magnificent. From this day, YOU are named the CHAMPION of Legends of Vale!” 🎓 Training level up! Now Lv.${trainingLevel()}! ⚔️ Nemo: “CHAMPION!!! I knew it!!!”`+discMsg);
+    }else if(round>=ELITE_FOUR.length-1){
+      state.elite={round:ELITE_FOUR.length};save();updateCoins();
+      endBattle(`⭐ You defeated ${e.name}! 🪙 +${reward} coins. That's the whole ELITE FOUR! Your team was healed. One battle left: 👑 CHAMPION GEETA — press 🎓 Classes at the Academy when you're ready!`+discMsg);
+    }else{
+      state.elite={round:round+1};save();updateCoins();
+      const next=ELITE_FOUR[round+1];
+      endBattle(`⭐ Elite Four ${round+1}/4 won — you defeated ${e.name}! 🪙 +${reward} coins. Your team was healed. Next: ${next.icon} ${next.name} — press 🎓 Classes at the Academy to continue!`+discMsg);
+    }
+    return;
+  }
+  if(battle.tournament){
+    const t=battle.tournament;const round=state.tournament?state.tournament.round:0;
+    const reward=300+round*100;state.coins+=reward;const discMsg=grantDisc(t.name);
+    state.team.forEach(c=>{c.hp=c.maxHp;c.status=null;c.confused=0});
+    if(round>=TEACHERS.length-1){
+      state.coins+=2000;state.items.ultraOrb=(state.items.ultraOrb||0)+3;state.items.rareCandy=(state.items.rareCandy||0)+1;
+      state.tournament=null;state.tournamentWins=(state.tournamentWins||0)+1;save();updateCoins();
+      endBattle(`🏆 ACADEMY TOURNAMENT CHAMPION! You beat all ${TEACHERS.length} teachers, including Chef Basil! 🪙 +${reward} coins for the final + 🪙 2000 champion bonus + 3 Ultra Balls + 1 Rare Candy! Principal Cleve: “Outstanding!”`+discMsg);
+    }else{
+      state.tournament={round:round+1};save();updateCoins();
+      const next=TEACHERS[round+1];
+      endBattle(`🏆 Tournament round ${round+1}/${TEACHERS.length} won! You beat ${t.name}! 🪙 +${reward} coins. Ms. Mend healed your team. Next: ${next.icon} ${next.name} (${next.subject}) — press 🎓 Classes at the Academy to continue!`+discMsg);
+    }
+    return;
+  }
   if(battle.trainer){
     const tr=battle.trainer;const first=!state.defeated[tr.id];
     if(first){state.defeated[tr.id]=true;state.coins+=tr.reward;if(tr.badge)state.badges=(state.badges||0)+1;const discMsg=grantDisc(tr.name);
-      endBattle((tr.badge?`🪙 +${tr.reward} coins! You defeated ${tr.name} and earned the ${tr.badgeName||'Badge'}! (${state.badges} badge${state.badges===1?'':'s'}) 🎓 Training level up! Now Lv.${trainingLevel()} — creatures up to Lv.${trainingLevel()} will obey you. ⚔️ Nemo: “${state.badges>=6?'SIX BADGES! Vera is next!':'Amazing battle! Next gym, let’s go!'}”`:tr.id==='nemo'?`🪙 +${tr.reward} coins! ⚔️ Nemo: “You beat me! Amazing! Now go battle ${nextGym()?nextGym()[2]+' in '+nextGym()[1]:'Academy Leader Vera'}!”`:`🪙 +${tr.reward} coins! You defeated ${tr.name}!`)+discMsg);}
+      endBattle((tr.badge?`🪙 +${tr.reward} coins! You defeated ${tr.name} and earned the ${tr.badgeName||'Badge'}! (${state.badges} badge${state.badges===1?'':'s'}) 🎓 Training level up! Now Lv.${trainingLevel()} — creatures up to Lv.${trainingLevel()} will obey you. ⚔️ Nemo: “${state.badges>=6?'SIX BADGES! The Elite Four are next!':'Amazing battle! Next gym, let’s go!'}”`:tr.id==='nemo'?`🪙 +${tr.reward} coins! ⚔️ Nemo: “You beat me! Amazing! Now go battle ${nextGym()?nextGym()[2]+' in '+nextGym()[1]:'the Elite Four at the Academy'}!”`:`🪙 +${tr.reward} coins! You defeated ${tr.name}!`)+discMsg);}
     else{const rematch=Math.floor(tr.reward*0.4);state.coins+=rematch;const discMsg2=Math.random()<.3?grantDisc(tr.name):'';endBattle((tr.id==='nemo'?`🪙 +${rematch} coins! ⚔️ Nemo: “What a battle!! ${nextGym()?'Next gym: '+nextGym()[2]+' in '+nextGym()[1]+' — let’s gooo!':'You beat every gym. Champion energy!'}”`:`🪙 +${rematch} coins! You defeated ${tr.name} again.`)+discMsg2)}
   }else{
     const rarBonus=rarityOf(enemy.species)==='legendary'?500:rarityOf(enemy.species)==='mythical'?800:rarityOf(enemy.species)==='rare'?80:0;const coins=12+enemy.level*3+rarBonus;state.coins+=coins;endBattle(`🪙 +${coins} coins! Victory over the wild ${SPECIES[enemy.species].name}!`);
@@ -2102,7 +2143,7 @@ $('teamBtn').onclick=()=>{
   const members=state.team.map((c,i)=>`<div class="member">${creatureSVG(c.species,92)}<br><b>${SPECIES[c.species].name}</b> Lv.${c.level}<br><span class="type">${SPECIES[c.species].type}</span><div class="hpbar"><div class="hpfill ${c.hp/c.maxHp<.3?'low':''}" style="width:${c.hp/c.maxHp*100}%"></div></div>HP ${Math.ceil(c.hp)}/${c.maxHp}<br><button data-lead="${i}" ${i===state.active?'disabled':''}>${i===state.active?'Leading':'Make leader'}</button></div>`).join('');
   openPanel('⚔️ Battle Team — the six you battle with',`<p class="muted">Coins: <b>${state.coins}</b> · Violet Orbs: <b>${state.orbs}</b> · Potions: <b>${state.potions}</b> · Badges: <b>${state.badges}</b>${state.box.length?` · In storage: <b>${state.box.length}</b>`:''}</p><div class="teamGrid">${members||'<p>No partner yet.</p>'}</div><p class="muted">Progress is saved in this browser on this device.</p><button class="secondary" id="resetBtn">Reset adventure</button>`);
   document.querySelectorAll('[data-lead]').forEach(b=>b.onclick=()=>{state.active=+b.dataset.lead;save();closePanel();toast(`${SPECIES[state.team[state.active].species].name} is now leading.`)});
-  const reset=$('resetBtn');if(reset)reset.onclick=()=>{if(confirm('Reset Violet Vale and start over?')){localStorage.removeItem('violet-vale-save-v1');location.reload()}};
+  const reset=$('resetBtn');if(reset)reset.onclick=()=>{if(confirm('Reset Legends of Vale and start over?')){localStorage.removeItem('violet-vale-save-v1');location.reload()}};
 };
 $('dexBtn').onclick=()=>renderDex('');
 function renderDex(query){
@@ -2113,7 +2154,7 @@ function renderDex(query){
   const filtered=ids.filter(id=>!q||SPECIES[id].name.toLowerCase().includes(q)||SPECIES[id].type.includes(q)||(HABITAT[id]||'').toLowerCase().includes(q));
   const shown=filtered.slice(0,120);
   const cards=shown.map(id=>{const sp=SPECIES[id];const d=state.dex[id]||{};
-    return `<div class="member"><div style="${d.seen?'':'filter:brightness(0);opacity:.35'}">${creatureSVG(id,84)}</div><b>${d.seen?sp.name:'???'}</b><br><span class="type">${rarityLabel(id)}</span> <span class="type">${sp.type}</span><br><small>${d.caught?'✓ Caught':'Not seen yet'}${d.shiny?' · ✨ Shiny caught':d.seen?' · Seen':''}</small><br><small>Habitat: ${HABITAT[id]||'Violet Vale'}</small>${d.seen?`<br><small class="muted">${sp.desc}</small>`:''}</div>`}).join('');
+    return `<div class="member"><div style="${d.seen?'':'filter:brightness(0);opacity:.35'}">${creatureSVG(id,84)}</div><b>${d.seen?sp.name:'???'}</b><br><span class="type">${rarityLabel(id)}</span> <span class="type">${sp.type}</span><br><small>${d.caught?'✓ Caught':'Not seen yet'}${d.shiny?' · ✨ Shiny caught':d.seen?' · Seen':''}</small><br><small>Habitat: ${HABITAT[id]||'Legends of Vale'}</small>${d.seen?`<br><small class="muted">${sp.desc}</small>`:''}</div>`}).join('');
   openPanel('📖 Pokédex — every creature in the game',`<p class="muted">${state.shinyCharm?'✨🏅 <b>Shiny Charm earned!</b> Shinies are 1 in 300.':`✨ Catch <b>every</b> creature (${caught}/${ids.length}) — including the Area Zero legendaries — to earn the <b>Shiny Charm</b> (shinies 1 in 300 instead of 1 in 400)!`}</p><p class="muted">Seen <b>${seen}/${ids.length}</b> · Caught <b>${caught}/${ids.length}</b>. Legendaries roam rarely in each zone (gold ring). Mythicals wait at the ✦ Mythic Shrine in the northeast — stand by it and tap Talk / Battle.</p><div class="row"><input id="dexSearch" placeholder="Search name, type or habitat…" value="${query||''}" style="flex:1;padding:12px;border-radius:14px;border:1px solid #c4b5fd;font-size:16px"><button id="dexGo">Search</button></div><p class="muted">Showing ${shown.length} of ${filtered.length} matches.</p><div class="teamGrid">${cards}</div>`);
   const go=()=>renderDex($('dexSearch').value);
   $('dexGo').onclick=go;
@@ -2198,6 +2239,7 @@ $('mapBtn').onclick=()=>{
     <span style="position:absolute;right:8%;top:42%;font-weight:900">🔮 Crystal Forest</span>
     <span style="position:absolute;left:47%;top:40%;font-size:22px" title="Area Zero">◎</span>
     ${HEAL_CENTERS.map(h=>`<span style="position:absolute;left:${h.x/WORLD.w*100}%;top:${h.y/WORLD.h*100}%;transform:translate(-50%,-50%);font-size:20px" title="${h.name}">${state.visitedCenters.includes(h.name)?'🏥':'🔒'}</span>`).join('')}
+    ${outbreak?`<span style="position:absolute;left:${outbreak.x/WORLD.w*100}%;top:${outbreak.y/WORLD.h*100}%;transform:translate(-50%,-50%);width:74px;height:74px" title="Outbreak: ${SPECIES[outbreak.species].name} in ${outbreak.zone}"><svg viewBox="0 0 100 100" style="position:absolute;inset:0;width:100%;height:100%;opacity:.5"><circle cx="50" cy="50" r="46" fill="#dc2626"/><path d="M28 14 Q40 50 26 86 M50 10 Q62 50 48 90 M72 14 Q84 50 70 86" stroke="#7f1d1d" stroke-width="9" fill="none" stroke-linecap="round"/></svg><span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)">${creatureSVG(outbreak.species,54)}</span><span style="position:absolute;left:50%;top:100%;transform:translateX(-50%);white-space:nowrap;font-weight:900;font-size:12px;color:#7f1d1d;text-shadow:0 1px 0 #fff">⚠️ ${SPECIES[outbreak.species].name} outbreak</span></span>`:''}
     <span style="position:absolute;left:${state.x/WORLD.w*100}%;top:${state.y/WORLD.h*100}%;transform:translate(-50%,-50%);font-size:22px" title="You">🧑</span>
   </div><p class="muted">The whole map is huge — about <b>10,000 steps</b> across each section! Reach a Heal Center once, then fly back to it anytime.</p>${rows}`);
   document.querySelectorAll('[data-fly]').forEach(b=>b.onclick=()=>{const h=HEAL_CENTERS.find(x=>x.name===b.dataset.fly);
@@ -2282,7 +2324,7 @@ const TEACHERS=[
  {id:'art',icon:'🎨',name:'Ms. Palette',subject:'Art',room:'Art Room',greet:'Color is courage you can see!',prize:'fairyStone',qs:[
    ['Red + blue makes…',['green','purple','orange'],1],['Yellow + blue makes…',['green','pink','brown'],0],
    ['Which is a warm color?',['Blue','Orange','Green'],1],['How many colors in a rainbow?',['5','7','9'],1],
-   ['White + red makes…',['pink','grey','purple'],0],['Violet Vale Academy color is…',['red','violet','black'],1]]},
+   ['White + red makes…',['pink','grey','purple'],0],['Legends of Vale Academy color is…',['red','violet','black'],1]]},
  {id:'pe',icon:'🏃',name:'Coach Dash',subject:'Physical Training',room:'Training Gym',greet:'Strong legs, strong heart, strong trainer!',prize:'repel',qs:[
    ['Before running fast, you should…',['warm up','eat 10 cakes','take a nap'],0],
    ['How many legs does a spider have?',['6','8','10'],1],
@@ -2292,13 +2334,13 @@ const TEACHERS=[
    ['Stretching helps your muscles…',['get ready','fall asleep','turn violet'],0]]},
  {id:'cooking',icon:'🍳',name:'Chef Basil',subject:'Cooking',room:'Cooking Classroom',greet:'Aven learned sandwiches from me, you know!',prize:'superPotion',qs:[
    ['What goes in a sandwich?',['Bread and filling','Rocks','Orbs'],0],
-   ['How many Herba Mystica did Aven need?',['3','5','9'],1],
+   ['How many Herba Mystica did Aven need?',['5','7','9'],1],
    ['Which fruit is yellow and curved?',['Apple','Banana','Grape'],1],
    ['Before cooking, always…',['wash your hands','run a lap','catch a creature'],0],
    ['Ice cream melts when it is…',['cold','warm','violet'],1],
    ['A baker uses an oven to…',['bake bread','wash dishes','freeze soup'],0]]},
  {id:'history',icon:'📜',name:'Mr. Chronicle',subject:'History',room:'History Room',greet:'The past is a map. Let us explore it!',prize:'escapeRope',qs:[
-   ['Who is the principal of Violet Vale Academy?',['Professor Turo','Principal Cleve','Coach Dash'],1],
+   ['Who is the principal of Legends of Vale Academy?',['Professor Turo','Principal Cleve','Coach Dash'],1],
    ['How many gym badges must you earn?',['4','6','8'],1],
    ['Team Star has how many bases?',['5','9','12'],1],
    ['The Academy Leader is…',['Vera','Nemo','Penny'],0],
@@ -2312,14 +2354,54 @@ const TEACHERS=[
    ['Nurse Joy healing machine goes…',['ding ding ding!','roar!','splash!'],0],
    ['Singing together in a group is a…',['choir','race','battle'],0]]},
 ];
+
+
+const ELITE_FOUR=[
+ {id:'rika',name:'Elite Four Rika',icon:'🌵',type:'Ground',line:'Hey hey! Rika of the Elite Four — ground types, coming right at you!',team:[['dunecroc',38],['dunemane',39],['tuskelephant',40]]},
+ {id:'poppy',name:'Elite Four Poppy',icon:'🔩',type:'Steel',line:'Hi hi! I’m Poppy! My steel buddies are super duper strong!',team:[['ferrolet',40],['magnetlet',41],['chessking',42]]},
+ {id:'larry',name:'Elite Four Larry',icon:'💼',type:'Normal',line:'…Larry. Elite Four. Let’s get this over with, I have paperwork.',team:[['ringbear',42],['arcanemane',43],['regalpuma',44]]},
+ {id:'hassel',name:'Elite Four Hassel',icon:'🐉',type:'Dragon',line:'Hassel, Elite Four! Feel the fiery passion of dragon types!',team:[['skydrake',44],['wingdrake',45],['hydrabyte',46]]}
+];
+const CHAMPION_GEETA={id:'geeta',name:'Champion Geeta',icon:'👑',type:'Champion',champion:true,line:'I am Geeta, Champion of the Paldea League. Show me everything you have learned!',team:[['raivolt',47],['crystail',48],['lunamoth',49],['violetknight',50]]};
+function eliteCard(){
+  if(state.champion)return `<div class="card" style="margin:8px 0;padding:10px;border:2px solid #f59e0b"><b>👑 YOU ARE THE CHAMPION!</b><br><small>You defeated Rika, Poppy, Larry, Hassel and Champion Geeta. Nemo tells everyone.</small></div>`;
+  if((state.badges||0)<6)return `<div class="card" style="margin:8px 0;padding:10px"><b>⭐ ELITE FOUR & CHAMPION</b><br><small>Locked 🔒 — earn all <b>6 gym badges</b> first (${state.badges||0}/6). Then battle <b>Rika, Poppy, Larry and Hassel</b>, and finally <b>👑 Champion Geeta</b> to be named Champion!</small></div>`;
+  const round=state.elite?state.elite.round:0;
+  const next=round>=ELITE_FOUR.length?CHAMPION_GEETA:ELITE_FOUR[round];
+  return `<div class="card" style="margin:8px 0;padding:10px;border:2px solid #7c3aed"><b>⭐ ELITE FOUR & CHAMPION GEETA</b><br><small>All 6 badges earned! Battle <b>Rika 🌵 → Poppy 🔩 → Larry 💼 → Hassel 🐉</b>, then <b>👑 Champion Geeta</b>. 🪙 1000+ coins each, team healed between battles. Beat Geeta and you are named <b>CHAMPION</b>!</small><br><small>${round>0?'In progress — ':''}Next: ${next.icon} <b>${next.name}</b> (${next.type}), Lv.${next.team[0][1]}–${next.team[next.team.length-1][1]}</small><br><button id="eliteBtn" style="margin-top:6px">${round>=ELITE_FOUR.length?'👑 Challenge Champion Geeta!':'⭐ Battle '+next.name}</button></div>`;
+}
+function startEliteBattle(){
+  const round=state.elite?state.elite.round:0;
+  const e=round>=ELITE_FOUR.length?CHAMPION_GEETA:ELITE_FOUR[round];
+  closePanel();
+  toast(`${e.icon} ${e.name} — ${e.champion?'the final battle!':'Elite Four '+(round+1)+'/4'}`,4200);
+  startBattle(makeCreature(e.team[0][0],e.team[0][1]),{trainer:{id:'elite-'+e.id,name:e.name,reward:0,badge:false,line:e.line},trainerQueue:e.team.slice(1),canCatch:false,elite:e});
+}
+const TOURNEY_TEAMS={math:['magnetlet','voltorblet'],nurse:['petalune','bubblebun'],biology:['sproutle','florabelle'],art:['prismwing','illufox'],pe:['growlpup','luchahawk'],cooking:['trufflet','embercroc'],history:['chessking','tombhound'],music:['lullipuff','sonibat']};
+function tournamentLevel(round){return 12+(state.badges||0)*3+round*2}
+function startTournamentBattle(){
+  const round=state.tournament?state.tournament.round:0;
+  const t=TEACHERS[round];const lv=tournamentLevel(round);
+  const team=TOURNEY_TEAMS[t.id].map(sp=>[sp,lv]);
+  closePanel();
+  toast(`🏆 Academy Tournament — Round ${round+1}/${TEACHERS.length}: ${t.icon} ${t.name} (${t.subject})!`,4200);
+  startBattle(makeCreature(team[0][0],team[0][1]),{trainer:{id:'tourney-'+t.id,name:t.name,reward:0,badge:false,line:`Tournament round ${round+1}! ${t.greet}`},trainerQueue:team.slice(1),canCatch:false,tournament:t});
+}
+function tournamentCard(){
+  const round=state.tournament?state.tournament.round:0;
+  const next=TEACHERS[round];
+  return `<div class="card" style="margin:8px 0;padding:10px;border:2px solid #f59e0b"><b>🏆 ACADEMY TOURNAMENT</b>${state.tournamentWins?` · Champion ×${state.tournamentWins}`:''}<br><small>Battle <b>all ${TEACHERS.length} teachers</b> one by one — including 🍳 Chef Basil! Win 🪙 300–1000 coins per round, team healed between rounds. Beat everyone for a <b>🪙 2000 champion bonus + 3 Ultra Balls + Rare Candy</b>!</small><br><small>${round>0?`In progress: round ${round+1}/${TEACHERS.length} — next is ${next.icon} ${next.name} (${next.subject}), Lv.${tournamentLevel(round)}`:`First opponent: ${next.icon} ${next.name} (${next.subject}), Lv.${tournamentLevel(0)}`}</small><br><button id="tourneyBtn" style="margin-top:6px">${round>0?'🏆 Continue tournament':'🏆 Enter the tournament'}</button>${round>0?' <button id="tourneyQuitBtn" class="secondary" style="margin-top:6px">Quit tournament</button>':''}</div>`;
+}
 let currentTest=null;
 function academyDist(){return Math.hypot(state.x-12290,state.y-6500)}
 function openAcademy(){
-  if(academyDist()>1100){toast(`🎓 Violet Vale Academy is about ${Math.round(academyDist())} steps away — fly to Academy Heal Center, then walk north to the big violet building and press 🎓 Classes!`,6400);return}
+  if(academyDist()>1100){toast(`🎓 Legends of Vale Academy is about ${Math.round(academyDist())} steps away — fly to Academy Heal Center, then walk north to the big violet building and press 🎓 Classes!`,6400);return}
   state.classTests=state.classTests||{};
   const cards=TEACHERS.map(t=>{const r=state.classTests[t.id];return `<div class="card" style="margin:8px 0;padding:10px"><b>${t.icon} ${t.room}</b> — ${t.name}, ${t.subject} teacher<br><small>${r?`Best score: ${r.best}/3 · passed ${r.passes} time${r.passes===1?'':'s'}`:'Not tested yet'} · Prize: 🪙 coins + perfect score wins ${ITEMS[t.prize].name}</small><br><button data-teacher="${t.id}" style="margin-top:6px">🚪 Enter ${t.room}</button></div>`}).join('');
-  openPanel('🎓 Violet Vale Academy — Teacher Rooms',`<p>Welcome inside the Academy! Visit a teacher's room and take their <b>3-question test</b>. Earn <b>🪙 40 coins per correct answer</b> — a perfect 3/3 also wins a prize!</p>${cards}`);
+  openPanel('🎓 Legends of Vale Academy — Teacher Rooms',`<p>Welcome inside the Academy! Visit a teacher's room and take their <b>3-question test</b>. Earn <b>🪙 40 coins per correct answer</b> — a perfect 3/3 also wins a prize!</p>${eliteCard()}${tournamentCard()}${cards}`);
   document.querySelectorAll('[data-teacher]').forEach(b=>b.onclick=()=>enterRoom(b.dataset.teacher));
+  const eb=$('eliteBtn');if(eb)eb.onclick=startEliteBattle;
+  $('tourneyBtn').onclick=startTournamentBattle;const tq=$('tourneyQuitBtn');if(tq)tq.onclick=()=>{state.tournament=null;save();openAcademy()};
 }
 function enterRoom(id){
   const t=TEACHERS.find(x=>x.id===id);
@@ -2366,7 +2448,7 @@ $('interactBtn').onclick=()=>{
   if(Math.hypot(state.x-14400,state.y-6900)<210){
     checkAreaZero();
     if(!state.story.areaZero){
-      toast(`🔒 Area Zero is sealed. Complete every story first: Aven ${state.story.finalDone?'✅':'⬜'} · Nemo/Vera ${state.defeated.leader?'✅':'⬜'} · Penny ${state.story.pennyDone?'✅':'⬜'}`,6400);return;
+      toast(`🔒 Area Zero is sealed. Complete every story first: Aven ${state.story.finalDone?'✅':'⬜'} · Nemo/Champion ${state.champion?'✅':'⬜'} · Penny ${state.story.pennyDone?'✅':'⬜'}`,6400);return;
     }
     if(state.story.gameComplete){toast('🏆 Area Zero: shiny Psygen is yours. The crater legendaries still roam here!',5200);return}
     showStory([{art:'🕳️✨🐱',title:'The crater core',text:'Deep in Area Zero, crystals hum. A white cat-like creature with a long green tail and green eyes floats above the core — a ✨ SHINY Psygen, Lv.70! Defeat it and it will be auto-caught. This is the final battle!'}],()=>{
@@ -2389,14 +2471,14 @@ $('interactBtn').onclick=()=>{
   }
   const titan=TITANS.find(t=>!state.story.herbas[t.id]&&Math.hypot(state.x-t.x,state.y-t.y)<190);
   if(titan){startTitanBattle(titan);return}
-  if(herbaCount()>=5&&!state.story.finalDone&&Math.hypot(state.x-24600,state.y-3840)<260){startFinalBattle();return}
+  if(herbaCount()>=7&&!state.story.finalDone&&Math.hypot(state.x-24600,state.y-3840)<260){startFinalBattle();return}
   if(Math.hypot(state.x-13320,state.y-9960)<120){
     const b=state.badges||0;
     const nemoTeam=[['voltil',8+b*4],['emberhawk',10+b*4],['raivolt',12+b*4]];
     toast(`⚔️ Nemo: “There you are! Battle me — right now! I never say no to a battle!”`,3600);
     startBattle(makeCreature(nemoTeam[0][0],nemoTeam[0][1]),{trainer:{id:'nemo',name:'Nemo',reward:200+b*120,badge:false,line:'Battling is the BEST! Show me what you learned at the gyms!'},trainerQueue:nemoTeam.slice(1),canCatch:false});
     return}
-  if(Math.hypot(state.x-15120,state.y-9960)<120){toast('🧑 Aven: “'+(herbaCount()>=5?'The opposite dragon is at the Mythic Shrine, northeast! I believe in you two!':'Bramblefang is counting on the next sandwich. The Titan is marked ◆ on your minimap — heal up, then let’s go!')+'”',5200);return}
+  if(Math.hypot(state.x-15120,state.y-9960)<120){toast('🧑 Aven: “'+(herbaCount()>=7?'The opposite dragon is at the Mythic Shrine, northeast! I believe in you two!':'Bramblefang is counting on the next sandwich. The Titan is marked ◆ on your minimap — heal up, then let’s go!')+'”',5200);return}
   if(Math.hypot(state.x-24600,state.y-3840)<220){
     const mythic=!state.mythical.prismira?'prismira':!state.mythical.chronowisp?'chronowisp':choice(['prismira','chronowisp']);
     toast('The shrine crystals sing… a mythical creature appears!');
@@ -2421,7 +2503,7 @@ $('sprintBtn').addEventListener('pointerdown',e=>{e.preventDefault();sprintTouch
 addEventListener('pointerup',()=>sprintTouch=false);
 
 objective();spawnWilds();updateCoins();
-if(!state.started)showStory(introPages(),()=>showStarters());else toast('Welcome back to Violet Vale! Tap 📖 Story or 📱 for your quest.');
+if(!state.started)showStory(introPages(),()=>showStarters());else toast('Welcome back to Legends of Vale! Tap 📖 Story or 📱 for your quest.');
 requestAnimationFrame(loop);
 </script>
 </body>
