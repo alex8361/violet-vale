@@ -86,7 +86,7 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V93 · monster adventure</small></div>
+  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V95 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="card" id="trainPill" title="Your training level: creatures above it will disobey">🎓 Training Lv.<b id="trainCount">10</b></div>
@@ -196,7 +196,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V93';
+const BUILD = 'V95';
 const WORLD = {w:288000,h:192000}; // HUGE map: each section is about 100,000 steps across
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -1932,6 +1932,9 @@ function drawMinimapSmall(){
   for(const h of HEAL_CENTERS)ctx.fillText('✚',mx+h.x/WORLD.w*mw,my+h.y/WORLD.h*mh+4);
   ctx.font='900 13px system-ui';for(const r of TERA_RAIDS)if(!(state.raidsDone||[]).includes(r.id))ctx.fillText('💎',mx+r.x/WORLD.w*mw,my+r.y/WORLD.h*mh+4);
   ctx.fillStyle='#7c2d12';ctx.font='900 11px system-ui';for(const t of TITANS)if(!state.story.herbas[t.id])ctx.fillText('◆',mx+t.x/WORLD.w*mw,my+t.y/WORLD.h*mh+4);
+  if(state.destination){const fx=mx+state.destination.x/WORLD.w*mw,fy=my+state.destination.y/WORLD.h*mh;
+    ctx.font='16px system-ui';ctx.fillText('🚩',fx,fy+5);
+    ctx.strokeStyle='rgba(220,38,38,.8)';ctx.setLineDash([4,3]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(mx+state.x/WORLD.w*mw,my+state.y/WORLD.h*mh);ctx.lineTo(fx,fy);ctx.stroke();ctx.setLineDash([])}
   // 🎓 Academy marker
   const ax=mx+121370/WORLD.w*mw,ay=my+65000/WORLD.h*mh;
   ctx.fillStyle='rgba(124,58,237,.9)';ctx.beginPath();ctx.arc(ax,ay,11,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
@@ -2298,7 +2301,7 @@ function renderBattle(log){
   const moves=battle.player.moves||SPECIES[battle.player.species].moves;
   $('moves').style.gridTemplateColumns='1fr';
   $('moves').innerHTML=moves.map(m=>{const mv=MOVES[m];const eff=effectiveness(mv.type,SPECIES[battle.enemy.species].type);const st=TYPE_STYLE[mv.type]||['⭐','#64748b'];
-    return `<button data-move="${m}" ${battle.busy?'disabled':''} style="display:flex;align-items:center;gap:12px;text-align:left;background:linear-gradient(90deg,${st[1]} 0 64px,#334155 64px);border-radius:14px;padding:10px 14px"><span style="font-size:26px;width:44px;text-align:center">${st[0]}</span><span style="flex:1;font-size:21px">${m}<small style="display:block;font-size:14px;opacity:.92">${effLabel(eff)} · ${mv.type} type</small></span><span style="background:#0f172a;border-radius:8px;padding:4px 10px;font-size:16px">power ${mv.power}</span></button>`}).join('');
+    return `<button data-move="${m}" ${battle.busy?'disabled':''} style="display:flex;align-items:center;gap:12px;text-align:left;background:linear-gradient(90deg,${st[1]} 0 64px,#334155 64px);border-radius:14px;padding:10px 14px"><span style="font-size:26px;width:44px;text-align:center">${st[0]}</span><span style="flex:1;font-size:21px">${m}<small style="display:block;font-size:14px;opacity:.92">${effLabel(eff)} · 💥 about ${(()=>{const base=(((battle.player.level*2/5+2)*mv.power*stat(battle.player,'atk')/stat(battle.enemy,'def'))/50+2)*eff;return eff===0?'0':Math.max(1,Math.floor(base*.85))+'–'+Math.max(1,Math.floor(base))})()} damage · ${mv.type} type</small></span><span style="background:#0f172a;border-radius:8px;padding:4px 10px;font-size:16px">power ${mv.power}</span></button>`}).join('');
   document.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>playerMove(b.dataset.move));
   showBattleMenu(battle.busy?'none':battleMenuState);
   $('battleBtn').disabled=battle.busy;
@@ -2820,11 +2823,17 @@ function valeMapSVG(){
 $('mapBtn').onclick=()=>{
   const rows=HEAL_CENTERS.map(h=>{const v=state.visitedCenters.includes(h.name);
     return `<div class="row"><span style="flex:1"><b>${v?'🏥':'🔒'} ${h.name}</b><br><small class="muted">${v?'Visited — you can fly here':'Not reached yet — walk there first to unlock flying'}</small></span><button data-fly="${h.name}" ${v?'':'disabled'}>🪽 Fly</button></div>`}).join('');
-  openPanel('🗺 Legends of Vale — fly to a Pokemon Center',`<div style="position:relative;height:340px;border-radius:16px;overflow:hidden;background:#5b8fa8;border:3px solid #4c1d95">${valeMapSVG()}
+  openPanel('🗺 Legends of Vale — fly to a Pokemon Center',`<div id="destMap" style="position:relative;height:340px;cursor:pointer;border-radius:16px;overflow:hidden;background:#5b8fa8;border:3px solid #4c1d95">${valeMapSVG()}
     ${HEAL_CENTERS.map(h=>`<span style="position:absolute;left:${h.x/WORLD.w*100}%;top:${h.y/WORLD.h*100}%;transform:translate(-50%,-50%);font-size:20px" title="${h.name}">${state.visitedCenters.includes(h.name)?'🏥':'🔒'}</span>`).join('')}
     ${outbreak?`<span style="position:absolute;left:${outbreak.x/WORLD.w*100}%;top:${outbreak.y/WORLD.h*100}%;transform:translate(-50%,-50%);width:74px;height:74px" title="Outbreak: ${SPECIES[outbreak.species].name} in ${outbreak.zone}"><svg viewBox="0 0 100 100" style="position:absolute;inset:0;width:100%;height:100%;opacity:.5"><circle cx="50" cy="50" r="46" fill="#dc2626"/><path d="M28 14 Q40 50 26 86 M50 10 Q62 50 48 90 M72 14 Q84 50 70 86" stroke="#7f1d1d" stroke-width="9" fill="none" stroke-linecap="round"/></svg><span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)">${creatureSVG(outbreak.species,54)}</span><span style="position:absolute;left:50%;top:100%;transform:translateX(-50%);white-space:nowrap;font-weight:900;font-size:12px;color:#7f1d1d;text-shadow:0 1px 0 #fff">⚠️ ${SPECIES[outbreak.species].name} outbreak</span></span>`:''}
+    ${state.destination?`<span style="position:absolute;left:${state.destination.x/WORLD.w*100}%;top:${state.destination.y/WORLD.h*100}%;transform:translate(-50%,-90%);font-size:30px" title="Destination">🚩</span>`:''}
     <span style="position:absolute;left:${state.x/WORLD.w*100}%;top:${state.y/WORLD.h*100}%;transform:translate(-50%,-50%);font-size:22px" title="You">🧑</span>
-  </div><p class="muted">The whole map is huge — about <b>10,000 steps</b> across each section! Reach a Pokemon Center once, then fly back to it anytime.</p>${rows}`);
+  </div><p class="muted">🚩 <b>Tap anywhere on the map</b> to set your destination flag — it shows on this map and the corner map with a dotted path. ${state.destination?`<button id="clearDest" class="secondary">Remove flag</button>`:''}</p><p class="muted">The whole map is huge — about <b>10,000 steps</b> across each section! Reach a Pokemon Center once, then fly back to it anytime.</p>${rows}`);
+  const dm=$('destMap');if(dm)dm.onclick=e=>{const r=dm.getBoundingClientRect();
+    state.destination={x:Math.round((e.clientX-r.left)/r.width*WORLD.w),y:Math.round((e.clientY-r.top)/r.height*WORLD.h)};save();
+    const d=Math.round(Math.hypot(state.destination.x-state.x,state.destination.y-state.y));
+    toast(`🚩 Destination set! About ${d.toLocaleString()} steps away. Follow the dotted line on the corner map!`,5200);$('mapBtn').onclick()};
+  const cd=$('clearDest');if(cd)cd.onclick=()=>{state.destination=null;save();toast('🚩 Destination flag removed.');$('mapBtn').onclick()};
   document.querySelectorAll('[data-fly]').forEach(b=>b.onclick=()=>{const h=HEAL_CENTERS.find(x=>x.name===b.dataset.fly);
     state.x=h.x;state.y=h.y+190;cam.x=null;save();closePanel();toast(`🪽 You flew to the ${h.name}!`,5200);objective();});
 };
