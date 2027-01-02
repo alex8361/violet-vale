@@ -86,7 +86,7 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V66 · monster adventure</small></div>
+  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V67 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="card" id="trainPill" title="Your training level: creatures above it will disobey">🎓 Training Lv.<b id="trainCount">10</b></div>
@@ -196,7 +196,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V66';
+const BUILD = 'V67';
 const WORLD = {w:28800,h:19200}; // huge map: each section is about 10,000 steps across
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -1652,78 +1652,52 @@ function drawRideSide(cx,gy,dir,lift){
 }
 function drawRideBack(cx,gy){
   const pyro=state.ride==='pyrodrake';
-  const bob=moving?Math.abs(Math.sin(walkPhase*2.2))*6:0;
-  ctx.save();ctx.translate(cx,gy-bob);
-  ctx.fillStyle='rgba(0,0,0,.30)';ctx.beginPath();ctx.ellipse(0,6,56,11,0,0,7);ctx.fill();
-  const body=pyro?'#c2410c':'#5b21b6',body2=pyro?'#ea580c':'#7c3aed',accent=pyro?'#2563eb':'#22d3ee';
+  const bob=moving?Math.abs(Math.sin(walkPhase*2.2))*5:0;
   const t=performance.now()/1000;
-  const sway=moving?Math.sin(walkPhase*2.2)*10:Math.sin(t*1.4)*5;
-  // BACK of the big techy wheel, spinning (user request) — solid disc, glowing rim, rotating spokes/arcs
-  if(!pyro){
-    const wx=0,wy=-34,wr=52;
-    const wg=ctx.createRadialGradient(wx-14,wy-14,8,wx,wy,wr);
-    wg.addColorStop(0,'#312e81');wg.addColorStop(.7,'#1e1b4b');wg.addColorStop(1,'#0f172a');
-    ctx.fillStyle=wg;ctx.beginPath();ctx.arc(wx,wy,wr,0,7);ctx.fill();
-    ctx.strokeStyle='#22d3ee';ctx.lineWidth=8;ctx.shadowColor='#22d3ee';ctx.shadowBlur=14;
-    ctx.beginPath();ctx.arc(wx,wy,wr*.92,0,7);ctx.stroke();ctx.shadowBlur=0;
-    ctx.strokeStyle='#fde047';ctx.lineWidth=7;
-    ctx.beginPath();ctx.arc(wx,wy,wr*.74,t*(moving?7:1.2),t*(moving?7:1.2)+2.4);ctx.stroke();
-    ctx.strokeStyle='#67e8f9';ctx.lineWidth=6;
-    for(let i=0;i<6;i++){const a=i/6*6.283+t*(moving?7:0);ctx.beginPath();ctx.moveTo(wx+Math.cos(a)*12,wy+Math.sin(a)*12);ctx.lineTo(wx+Math.cos(a)*wr*.62,wy+Math.sin(a)*wr*.62);ctx.stroke();ctx.fillStyle='#a5f3fc';ctx.beginPath();ctx.arc(wx+Math.cos(a)*wr*.62,wy+Math.sin(a)*wr*.62,5,0,7);ctx.fill()}
-    ctx.fillStyle='#22d3ee';ctx.beginPath();ctx.arc(wx,wy,13,0,7);ctx.fill();
-    ctx.fillStyle='#ecfeff';ctx.beginPath();ctx.arc(wx,wy,6,0,7);ctx.fill();
-  }else{
-    ctx.fillStyle='#1f2937';ctx.beginPath();ctx.arc(0,-34,50,0,7);ctx.fill();
-    ctx.fillStyle='#f97316';ctx.beginPath();ctx.arc(0,-34,34,0,7);ctx.fill();
-    ctx.fillStyle='#fff7ed';for(let i=0;i<8;i++){const a=i/8*6.283+t*(moving?7:0);ctx.beginPath();ctx.moveTo(Math.cos(a)*10,-34+Math.sin(a)*10);ctx.lineTo(Math.cos(a+.32)*32,-34+Math.sin(a+.32)*32);ctx.lineTo(Math.cos(a+.64)*10,-34+Math.sin(a+.64)*10);ctx.closePath();ctx.fill()}
-  }
-  // tail like the picture: yellow curved segmented tail curling beside the wheel, lightning-bolt tip
-  ctx.lineCap='round';
-  if(pyro){
-    ctx.strokeStyle=body;ctx.lineWidth=16;ctx.beginPath();ctx.moveTo(0,-70);ctx.quadraticCurveTo(52+sway,-34,44+sway,12);ctx.stroke();
-    ctx.fillStyle=accent;ctx.beginPath();ctx.ellipse(44+sway,18,14,9,0,0,7);ctx.fill();
-  }else{
-    ctx.strokeStyle='#fde047';ctx.lineWidth=17;ctx.beginPath();ctx.moveTo(-8,-78);ctx.quadraticCurveTo(-62+sway,-58,-58+sway,-8);ctx.quadraticCurveTo(-55+sway,22,-22+sway,24);ctx.stroke();
-    ctx.strokeStyle='#e5e7eb';ctx.lineWidth=17;
-    ctx.beginPath();ctx.moveTo(-50+sway,-52);ctx.lineTo(-58+sway,-36);ctx.stroke();
-    ctx.beginPath();ctx.moveTo(-54+sway,4);ctx.lineTo(-42+sway,16);ctx.stroke();
-    const bx=-20+sway,by=24;
-    ctx.fillStyle='#93c5fd';ctx.beginPath();ctx.moveTo(bx,by-8);ctx.lineTo(bx+34,by-16);ctx.lineTo(bx+18,by-2);ctx.lineTo(bx+38,by-4);ctx.lineTo(bx+6,by+16);ctx.lineTo(bx+13,by+2);ctx.lineTo(bx-4,by+4);ctx.closePath();ctx.fill();
-    ctx.fillStyle='#fde047';ctx.beginPath();ctx.moveTo(bx+9,by-4);ctx.lineTo(bx+27,by-9);ctx.lineTo(bx+16,by);ctx.lineTo(bx+29,by-1);ctx.lineTo(bx+11,by+10);ctx.lineTo(bx+14,by+1);ctx.lineTo(bx+4,by+2);ctx.closePath();ctx.fill();
-  }
-  const bg=ctx.createLinearGradient(0,-120,0,-20);bg.addColorStop(0,body2);bg.addColorStop(1,body);
-  ctx.fillStyle=bg;ctx.beginPath();ctx.ellipse(0,-84,32,46,0,0,7);ctx.fill();
-  // big purple haunches like the picture, rider legs straddling down the sides
-  ctx.fillStyle=body2;
-  ctx.beginPath();ctx.ellipse(-38,-58,24,36,.25,0,7);ctx.fill();
-  ctx.beginPath();ctx.ellipse(38,-58,24,36,-.25,0,7);ctx.fill();
-  ctx.fillStyle='rgba(255,255,255,.28)';
-  ctx.beginPath();ctx.ellipse(-44,-76,10,18,.3,0,7);ctx.fill();
-  ctx.beginPath();ctx.ellipse(30,-76,10,18,-.3,0,7);ctx.fill();
-  const uni=uniformColors();
-  ctx.strokeStyle=uni.shorts;ctx.lineWidth=17;ctx.lineCap='round';
-  ctx.beginPath();ctx.moveTo(-24,-92);ctx.quadraticCurveTo(-52,-78,-54,-44);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(24,-92);ctx.quadraticCurveTo(52,-78,54,-44);ctx.stroke();
-  ctx.strokeStyle=uni.sock;ctx.lineWidth=11;
-  ctx.beginPath();ctx.moveTo(-54,-44);ctx.lineTo(-55,-26);ctx.moveTo(54,-44);ctx.lineTo(55,-26);ctx.stroke();
-  ctx.fillStyle=uni.shoe;
-  ctx.beginPath();ctx.ellipse(-56,-20,10,7,0,0,7);ctx.fill();
-  ctx.beginPath();ctx.ellipse(56,-20,10,7,0,0,7);ctx.fill();
-  // crest fins + head ahead
-  ctx.strokeStyle=accent;ctx.lineWidth=8;ctx.lineCap='round';
-  ctx.beginPath();ctx.moveTo(-22,-112);ctx.quadraticCurveTo(-44,-132,-54,-128);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(22,-112);ctx.quadraticCurveTo(44,-132,54,-128);ctx.stroke();
-  ctx.fillStyle=pyro?body2:'#4c1d95';ctx.beginPath();ctx.ellipse(0,-126,30,24,0,0,7);ctx.fill();
-  if(!pyro){ctx.strokeStyle='#e5e7eb';ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-12,-142);ctx.lineTo(-38,-216);ctx.moveTo(12,-142);ctx.lineTo(38,-216);ctx.stroke()}
-  ctx.fillStyle=accent;ctx.beginPath();ctx.ellipse(0,-148,10,7,0,0,7);ctx.fill();
-  // thick legs tucked at the sides with white claw feet (rolling, not walking)
-  ctx.strokeStyle=body;ctx.lineWidth=17;
-  ctx.beginPath();ctx.moveTo(-34,-62);ctx.lineTo(-52,-34);ctx.moveTo(34,-62);ctx.lineTo(52,-34);ctx.stroke();
-  ctx.fillStyle=pyro?'#fff7ed':'#e0e7ff';
-  [-52,52].forEach(fx=>{for(let i=-1;i<=1;i++){ctx.beginPath();ctx.moveTo(fx-4,-36);ctx.lineTo(fx+(fx<0?-16:16),-28+i*6);ctx.lineTo(fx+2,-22);ctx.closePath();ctx.fill()}});
+  ctx.save();ctx.translate(cx,gy-bob);
+  ctx.fillStyle='rgba(0,0,0,.30)';ctx.beginPath();ctx.ellipse(0,10,92,13,0,0,7);ctx.fill();
+  const dark=pyro?'#7c2d12':'#1e1b4b',mid=pyro?'#c2410c':'#312e81',light=pyro?'#fdba74':'#a5b4fc';
+  // head far ahead at top + long antennae
+  ctx.fillStyle=pyro?'#ea580c':'#111827';ctx.beginPath();ctx.ellipse(0,-158,34,24,0,0,7);ctx.fill();
+  ctx.strokeStyle='#cbd5e1';ctx.lineWidth=4;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(-14,-176);ctx.lineTo(-34,-224);ctx.moveTo(14,-176);ctx.lineTo(34,-224);ctx.stroke();
+  // black saddle seat the rider sits in
+  ctx.fillStyle='#0f172a';ctx.beginPath();ctx.moveTo(-46,-96);ctx.quadraticCurveTo(-52,-156,0,-162);ctx.quadraticCurveTo(52,-156,46,-96);ctx.quadraticCurveTo(24,-78,0,-78);ctx.quadraticCurveTo(-24,-78,-46,-96);ctx.closePath();ctx.fill();
+  ctx.fillStyle=pyro?'#9a3412':'#4c1d95';ctx.beginPath();ctx.ellipse(0,-92,40,14,0,0,7);ctx.fill();
+  // two HUGE round dark haunch-wheels left + right, yellow/white hub circles, spinning arc
+  [-78,78].forEach(hx=>{
+    const hg=ctx.createRadialGradient(hx-16,-78,10,hx,-48,58);
+    hg.addColorStop(0,pyro?'#ea580c':'#3730a3');hg.addColorStop(.65,mid);hg.addColorStop(1,dark);
+    ctx.fillStyle=hg;ctx.beginPath();ctx.ellipse(hx,-48,52,58,0,0,7);ctx.fill();
+    ctx.strokeStyle=light;ctx.lineWidth=6;ctx.beginPath();ctx.arc(hx,-52,44,Math.PI*1.05,Math.PI*1.95);ctx.stroke();
+    ctx.strokeStyle=pyro?'#fde68a':'#67e8f9';ctx.lineWidth=5;
+    ctx.beginPath();ctx.arc(hx,-48,38,t*(moving?7:1),t*(moving?7:1)+1.8);ctx.stroke();
+    // hub: grey ring, yellow ring, white center
+    ctx.fillStyle='#94a3b8';ctx.beginPath();ctx.arc(hx,-34,22,0,7);ctx.fill();
+    ctx.fillStyle='#fde047';ctx.beginPath();ctx.arc(hx,-34,17,0,7);ctx.fill();
+    ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(hx,-34,12,0,7);ctx.fill();
+    // grey claw foot under each haunch
+    ctx.fillStyle='#e5e7eb';
+    for(let i=-1;i<=1;i++){ctx.beginPath();ctx.moveTo(hx+i*14-7,4);ctx.lineTo(hx+i*16,22);ctx.lineTo(hx+i*14+8,4);ctx.closePath();ctx.fill()}
+    ctx.strokeStyle='#111827';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(hx,4);ctx.lineTo(hx,20);ctx.stroke();
+  });
+  // CENTER lavender tail column with white arcs + star dots, hanging down the middle
+  const sway=moving?Math.sin(walkPhase*2.2)*5:Math.sin(t*1.4)*3;
+  const tg=ctx.createLinearGradient(-36,0,36,0);
+  if(pyro){tg.addColorStop(0,'#c2410c');tg.addColorStop(.5,'#fb923c');tg.addColorStop(1,'#c2410c')}
+  else{tg.addColorStop(0,'#818cf8');tg.addColorStop(.5,'#c7d2fe');tg.addColorStop(1,'#818cf8')}
+  ctx.fillStyle=tg;ctx.beginPath();
+  ctx.moveTo(-36+sway*.3,-92);ctx.quadraticCurveTo(-40+sway,-20,-30+sway,34);
+  ctx.quadraticCurveTo(-24+sway,58,0+sway,58);ctx.quadraticCurveTo(24+sway,58,30+sway,34);
+  ctx.quadraticCurveTo(40+sway,-20,36+sway*.3,-92);ctx.quadraticCurveTo(0,-104,-36+sway*.3,-92);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,.92)';ctx.lineWidth=8;ctx.lineCap='round';
+  [-58,-14,30].forEach(ay=>{ctx.beginPath();ctx.arc(sway,ay+22,30,Math.PI*1.12,Math.PI*1.88);ctx.stroke()});
+  ctx.fillStyle='rgba(255,255,255,.85)';
+  [[-14,-70],[12,-44],[-8,-2],[16,14],[-16,40],[6,-82]].forEach(d=>{ctx.beginPath();ctx.arc(d[0]+sway,d[1],2.6,0,7);ctx.fill()});
+  ctx.strokeStyle='rgba(67,56,202,.45)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sway,-92);ctx.lineTo(sway,54);ctx.stroke();
   ctx.restore();
-  // rider sitting on its back, seen from behind
-  drawHumanBack(cx,gy-92-bob,0.72,true);
+  // rider sitting in the saddle, seen from behind (smaller, above the seat)
+  drawHumanBack(cx,gy-118-bob,0.62,true);
 }
 function collectObjects(){
   const objs=[];
