@@ -77,3 +77,7 @@ MIT — see `LICENSE`.
 - **Academy teacher rooms** (🎓 Classes at Violet Academy): Math (Ms. Digit), Nursing (Ms. Mend), Biology (Dr. Fern), Art (Ms. Palette), Physical Training (Coach Dash), Cooking (Chef Basil), History (Mr. Chronicle), Music (Ms. Melody). Each room has a 3-question test: 40 coins per correct answer, perfect score wins a prize item.
 
 Academy: inside Legends of Vale Academy (🎓 Classes) are eight teacher rooms (Math, Nurse, Biology, Art, Physical Training, Cooking with Chef Basil, History, Music) with 3-question tests paying coins and prizes, an Academy Tournament battling all eight teachers for lots of coins, and — after earning all 6 gym badges — the Elite Four (Rika, Poppy, Larry, Hassel) and Champion Geeta; beat her to be named Champion. Area Zero unlocks only after finishing every story: Aven (7 Titans + Battle Mode), Nemo (Champion), and Penny.
+
+The whole map and minimap are drawn as an island: ocean all around, snowy mountains in the north, a big lake in the northwest, desert in the west, the dark Area Zero crater in the center, and the Academy just south of the crater.
+
+Crystalize: visit Principal Cleve in his room at the Academy to receive the Tera Ball. Once per battle, press Crystalize and your creature becomes a crystal of its own type: +25% HP, higher Attack and Defence, and moves of its crystal type hit 20% harder.

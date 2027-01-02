@@ -86,7 +86,7 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">VIOLET VALE<small>BUILD V44 · monster adventure</small></div>
+  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V45 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="card" id="trainPill" title="Your training level: creatures above it will disobey">🎓 Training Lv.<b id="trainCount">10</b></div>
@@ -189,12 +189,13 @@
     <button id="backBtn" class="secondary" style="display:none">⬅ Back</button>
     <button id="potionBtn" class="secondary">Use Potion</button>
     <button id="switchBtn" class="secondary">Switch</button>
+    <button id="crystalBtn" class="secondary">💎 Crystalize</button>
   </div>
 </section>
 
 <script>
 'use strict';
-const BUILD = 'V44';
+const BUILD = 'V45';
 const WORLD = {w:28800,h:19200}; // huge map: each section is about 10,000 steps across
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -688,7 +689,7 @@ function makeCreature(speciesId,level,shiny=false){
   c.maxHp=maxHp(c); c.hp=c.maxHp; return c;
 }
 function maxHp(c){return Math.floor(SPECIES[c.species].hp + c.level*3.2)}
-function stat(c,key){return Math.floor(SPECIES[c.species][key] + c.level*1.7)}
+function stat(c,key){let v=SPECIES[c.species][key]+c.level*1.7;if(typeof battle!=='undefined'&&battle&&battle.crystalized&&c===battle.crystalized)v*=1.3;return Math.floor(v)}
 
 let state = load() || {
   started:false,x:14160,y:9120,bigMap:true,visitedCenters:['Academy Heal Center'],team:[],box:[],coins:500,orbs:8,potions:3,badges:0,defeated:{},active:0,dex:{},mythical:{},items:{},repelUntil:0
@@ -1490,10 +1491,16 @@ function drawObjectSide(o,sx,gy,sc){
 function drawMinimapSmall(){
   const mw=168,mh=112,mx=W-mw-14,my=H-mh-14;
   ctx.fillStyle='rgba(23,16,43,.72)';ctx.beginPath();ctx.roundRect(mx-6,my-6,mw+12,mh+12,16);ctx.fill();
-  ctx.fillStyle='#77b255';ctx.fillRect(mx,my,mw/2,mh/2);
-  ctx.fillStyle='#dbeafe';ctx.fillRect(mx+mw/2,my,mw/2,mh/2);
-  ctx.fillStyle='#5da85f';ctx.fillRect(mx,my+mh/2,mw/2,mh/2);
-  ctx.fillStyle='#ecd29a';ctx.fillRect(mx+mw/2,my+mh/2,mw/2,mh/2);
+  ctx.fillStyle='#5b8fa8';ctx.fillRect(mx,my,mw,mh);
+  ctx.save();ctx.beginPath();ctx.ellipse(mx+mw/2,my+mh/2,mw*.46,mh*.46,0,0,7);ctx.clip();
+  ctx.fillStyle='#8fbf6a';ctx.fillRect(mx,my,mw,mh);
+  ctx.fillStyle='#d7e6f2';ctx.beginPath();ctx.ellipse(mx+mw*.52,my+mh*.16,mw*.30,mh*.24,0,0,7);ctx.fill();
+  ctx.fillStyle='#5b8fa8';ctx.beginPath();ctx.ellipse(mx+mw*.20,my+mh*.28,mw*.15,mh*.17,0,0,7);ctx.fill();
+  ctx.fillStyle='#e8c07a';ctx.beginPath();ctx.ellipse(mx+mw*.16,my+mh*.55,mw*.17,mh*.18,0,0,7);ctx.fill();
+  ctx.fillStyle='#d9c08a';ctx.beginPath();ctx.ellipse(mx+mw*.82,my+mh*.55,mw*.18,mh*.20,0,0,7);ctx.fill();
+  ctx.fillStyle='#a9825a';ctx.beginPath();ctx.ellipse(mx+mw/2,my+mh*.56,mw*.20,mh*.26,0,0,7);ctx.fill();
+  ctx.fillStyle='#3f3f46';ctx.beginPath();ctx.ellipse(mx+mw/2,my+mh*.56,mw*.15,mh*.20,0,0,7);ctx.fill();
+  ctx.restore();
   ctx.fillStyle='#ec4899';for(const t of TOWNS){ctx.beginPath();ctx.arc(mx+t.x/WORLD.w*mw,my+t.y/WORLD.h*mh,3.4,0,7);ctx.fill()}
   if(outbreak){const ox=mx+outbreak.x/WORLD.w*mw,oy=my+outbreak.y/WORLD.h*mh;
     // faint red beast sign behind the outbreak creature's picture
@@ -1825,7 +1832,7 @@ function canFight(c){return c.hp>0&&(state.story.battleMode||!state.ride||c.spec
 function activeCreature(){return state.team[state.active]&&canFight(state.team[state.active])?state.team[state.active]:state.team.find(canFight)}
 function fighterHTML(c,label){
   const s=SPECIES[c.species];const pct=clamp(c.hp/c.maxHp*100,0,100);
-  return `<div class="info"><div class="type">${label} · ${s.type}</div><br><b style="font-size:20px">${c.shiny?'✨ Shiny ':''}${s.name}</b> Lv.${c.level}<div class="hpbar"><div class="hpfill ${pct<30?'low':''}" style="width:${pct}%;${pct<55&&pct>=30?'background:linear-gradient(90deg,#f59e0b,#facc15)':''}"></div></div><small>HP ${Math.ceil(c.hp)} / ${c.maxHp}${c.status?` · ${{burn:'🔥 BURNED',poison:'☠️ POISONED',paralyzed:'⚡ PARALYZED'}[c.status]}`:''}${c.confused>0?' · 💫 CONFUSED':''}</small>${label==='Your partner'?`<div class="hpbar" style="height:7px"><div class="hpfill" style="width:${c.level>=100?100:clamp(c.xp/(c.level*22)*100,0,100)}%;background:linear-gradient(90deg,#38bdf8,#818cf8)"></div></div><small>⭐ XP ${c.xp} / ${c.level>=100?'MAX':c.level*22} to Lv.${Math.min(100,c.level+1)}${nextEvolveLevel(c)?` · evolves at Lv.${nextEvolveLevel(c)}`:''}</small>`:''}</div><div class="art" style="${c.shiny?'filter:hue-rotate(140deg) saturate(1.5)':''}">${creatureSVG(c.species,168)}</div>`;
+  return `<div class="info"><div class="type">${label} · ${s.type}</div><br><b style="font-size:20px">${c.shiny?'✨ Shiny ':''}${s.name}</b> Lv.${c.level}<div class="hpbar"><div class="hpfill ${pct<30?'low':''}" style="width:${pct}%;${pct<55&&pct>=30?'background:linear-gradient(90deg,#f59e0b,#facc15)':''}"></div></div><small>HP ${Math.ceil(c.hp)} / ${c.maxHp}${c.status?` · ${{burn:'🔥 BURNED',poison:'☠️ POISONED',paralyzed:'⚡ PARALYZED'}[c.status]}`:''}${c.confused>0?' · 💫 CONFUSED':''}</small>${battle&&battle.crystalized===c?` · 💎 CRYSTAL ${s.type.toUpperCase()}`:''}${label==='Your partner'?`<div class="hpbar" style="height:7px"><div class="hpfill" style="width:${c.level>=100?100:clamp(c.xp/(c.level*22)*100,0,100)}%;background:linear-gradient(90deg,#38bdf8,#818cf8)"></div></div><small>⭐ XP ${c.xp} / ${c.level>=100?'MAX':c.level*22} to Lv.${Math.min(100,c.level+1)}${nextEvolveLevel(c)?` · evolves at Lv.${nextEvolveLevel(c)}`:''}</small>`:''}</div><div class="art" style="position:relative;${c.shiny?'filter:hue-rotate(140deg) saturate(1.5)':''}">${battle&&battle.crystalized===c?`<div style="position:absolute;left:50%;top:-6px;transform:translateX(-50%);font-size:44px;filter:drop-shadow(0 0 10px #67e8f9);z-index:2">💎</div><div style="position:absolute;inset:6px;border:4px solid rgba(103,232,249,.85);border-radius:24px;box-shadow:0 0 26px #67e8f9,inset 0 0 26px rgba(103,232,249,.55);pointer-events:none"></div>`:''}${creatureSVG(c.species,168)}</div>`;
 }
 function catchChance(type,e){
   if(type==='masterBall')return 1; // Master Ball: 100% catch
@@ -1861,6 +1868,8 @@ function renderBattle(log){
   $('potionBtn').disabled=battle.busy||(state.potions<=0&&!(state.items.superPotion>0))||battle.player.hp>=battle.player.maxHp;
   $('switchBtn').disabled=battle.busy||state.team.filter(c=>c.hp>0).length<2;
   $('runBtn').disabled=battle.busy;
+  const cb=$('crystalBtn');cb.disabled=battle.busy||!state.crystalOrb||!!battle.crystalized;
+  cb.innerHTML=battle.crystalized?'💎 Crystalized!':state.crystalOrb?'💎 Crystalize<small>Tera Ball ready</small>':'💎 Crystalize<small>visit Principal Cleve</small>';
   $('runBtn').innerHTML=battle.trainer?'🏃 Run<small>cannot run from a trainer!</small>':'🏃 Run<small>70% chance to escape</small>';
 }
 function setBattleScene(opts={}){
@@ -1928,6 +1937,7 @@ function endBattle(msg){
       {art:'🏆🎉',title:'GAME COMPLETE!',text:'Aven, Nemo and Penny cheer at the edge of Area Zero. Bramblefang barks happily. Your ride partner roars at the sky. Principal Cleve was right: you explored, battled, trained — and learned something wonderful. Thank you for playing Legends of Vale! +5000 coins and one very rare 🟣 MASTER BALL — it catches any creature with 100% chance. Use it wisely! You can keep exploring, catching and battling forever.'}
     ],()=>objective()),700);
   }
+  if(battle&&battle.crystalized){const c=battle.crystalized;c.maxHp-=battle.crystalBonus||0;c.hp=Math.min(c.hp,c.maxHp)}
   battle=null;$('battle').classList.remove('open');
   if(wasWild){wilds=wilds.filter(w=>w!==wasWild);setTimeout(spawnWilds,1200)}
   save();objective();if(msg)toast(msg);
@@ -1944,10 +1954,11 @@ async function doAttack(attacker,defender,moveName,attackerLabel){
   const eff=effectiveness(move.type,SPECIES[defender.species].type);
   if(eff===0){renderBattle(`${attackerLabel} used ${moveName}. It had no effect!`);await wait(750);return}
   const crit=Math.random()<.08?1.5:1;
-  let dmg=Math.floor((((attacker.level*2/5+2)*move.power*stat(attacker,'atk')/stat(defender,'def'))/50+2)*eff*crit*rand(.85,1));
+  const crystalBonus=(battle&&battle.crystalized===attacker&&move.type===SPECIES[attacker.species].type)?1.2:1;
+  let dmg=Math.floor((((attacker.level*2/5+2)*move.power*stat(attacker,'atk')/stat(defender,'def'))/50+2)*eff*crit*crystalBonus*rand(.85,1));
   dmg=Math.max(1,dmg);defender.hp=clamp(defender.hp-dmg,0,defender.maxHp);
   let recoil=0;if(RECOIL_MOVES[moveName]){recoil=Math.max(1,Math.floor(dmg*RECOIL_MOVES[moveName]));attacker.hp=clamp(attacker.hp-recoil,0,attacker.maxHp)}
-  let note=eff>1?' Super effective!':eff<1?' Not very effective…':'';if(recoil)note+=` ${attackerLabel} took ${recoil} recoil damage!`;
+  let note=(crystalBonus>1?' 💎 Crystal power +20%!':'')+(eff>1?' Super effective!':eff<1?' Not very effective…':'');if(recoil)note+=` ${attackerLabel} took ${recoil} recoil damage!`;
   const sm=STATUS_MOVES[moveName];
   if(sm&&defender.hp>0&&Math.random()*100<sm[1]){
     const defType=SPECIES[defender.species].type,defName=SPECIES[defender.species].name;
@@ -2080,6 +2091,15 @@ async function playerMove(moveName){
   }
   if(battle){battle.busy=false;renderBattle('What will your partner do?')}
 }
+
+$('crystalBtn').onclick=async()=>{
+  if(!battle||battle.busy||!state.crystalOrb||battle.crystalized)return;
+  battle.busy=true;const c=battle.player;const s=SPECIES[c.species];
+  const bonus=Math.max(1,Math.floor(c.maxHp*.25));
+  battle.crystalized=c;battle.crystalBonus=bonus;c.maxHp+=bonus;c.hp+=bonus;
+  renderBattle(`💎 You throw the Tera Ball! ${s.name} CRYSTALIZES into a shining ${s.type} crystal! +${bonus} HP, Attack and Defence up, and ${s.type} moves hit 20% harder!`);
+  await wait(1100);battle.busy=false;renderBattle('What will your partner do?');
+};
 $('battleBtn').onclick=()=>{battleMenuState='moves';if(battle)renderBattle()};
 $('catchMenuBtn').onclick=()=>{battleMenuState='catch';if(battle)renderBattle()};
 $('backBtn').onclick=()=>{battleMenuState='main';if(battle)renderBattle()};
@@ -2227,17 +2247,34 @@ function openBoxes(){
     else{const lead=state.team[state.active];state.team[state.active]=c;state.box[i]=lead;toast(`Swapped: ${SPECIES[c.species].name} is in your battle team, ${SPECIES[lead.species].name} went to the boxes.`)}
     save();openBoxes();});
 }
+
+function valeMapSVG(){
+ return `<svg viewBox="0 0 1000 667" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%">
+  <rect width="1000" height="667" fill="#5b8fa8"/>
+  <path d="M850 0 L1000 0 L1000 300 Q920 330 880 250 Q840 150 850 0Z" fill="#3d6a86" opacity=".65"/>
+  <path d="M180 90 Q300 30 470 45 Q650 25 760 110 Q880 180 900 300 Q930 430 830 520 Q760 630 560 640 Q360 660 220 600 Q90 550 80 420 Q60 300 110 200 Q130 120 180 90Z" fill="#8fbf6a" stroke="#b08954" stroke-width="14"/>
+  <path d="M300 60 Q470 20 650 55 Q740 90 720 190 Q680 280 560 270 Q430 300 360 220 Q290 140 300 60Z" fill="#d7e6f2"/>
+  <ellipse cx="255" cy="185" rx="125" ry="78" fill="#5b8fa8"/>
+  <ellipse cx="215" cy="175" rx="34" ry="16" fill="#8fbf6a"/><ellipse cx="300" cy="205" rx="42" ry="18" fill="#8fbf6a"/><ellipse cx="255" cy="150" rx="24" ry="12" fill="#8fbf6a"/>
+  <path d="M95 330 Q180 285 300 310 Q350 350 300 410 Q180 450 105 405 Q75 365 95 330Z" fill="#e8c07a"/>
+  <path d="M640 300 Q780 260 880 330 Q900 420 800 455 Q680 470 630 400 Q610 340 640 300Z" fill="#d9c08a"/>
+  <path d="M150 500 Q300 450 430 500 Q470 580 350 620 Q200 640 140 570Z" fill="#a8a06a" opacity=".8"/>
+  <path d="M120 260 Q300 300 470 275 Q700 250 880 300 M180 470 Q380 520 560 500 Q760 480 860 430 M500 270 Q520 420 500 560" stroke="#6aa6c4" stroke-width="7" fill="none" opacity=".8"/>
+  <path d="M360 330 Q500 275 635 330 Q690 430 600 505 Q500 560 400 505 Q310 430 360 330Z" fill="#a9825a"/>
+  <path d="M390 350 Q500 305 605 350 Q650 430 575 490 Q500 530 425 490 Q350 430 390 350Z" fill="#3f3f46"/>
+  <g fill="#c084fc"><circle cx="800" cy="380" r="9"/><circle cx="835" cy="410" r="7"/><circle cx="770" cy="425" r="6"/></g>
+  <g font-family="system-ui" font-weight="900" font-size="25" fill="#274b63">
+   <text x="430" y="130">🏔 Icy Mountains</text><text x="150" y="140">💧 Lake</text>
+   <text x="130" y="375">🏜 Desert</text><text x="700" y="365">🔮 Crystal Forest</text>
+   <text x="150" y="565">🌿 Grasslands</text><text x="650" y="575">🌾 Plains</text>
+   <text x="425" y="425" fill="#e9d5ff">◎ Area Zero</text>
+   <text x="430" y="565">🎓 Academy</text>
+  </g></svg>`;
+}
 $('mapBtn').onclick=()=>{
   const rows=HEAL_CENTERS.map(h=>{const v=state.visitedCenters.includes(h.name);
     return `<div class="row"><span style="flex:1"><b>${v?'🏥':'🔒'} ${h.name}</b><br><small class="muted">${v?'Visited — you can fly here':'Not reached yet — walk there first to unlock flying'}</small></span><button data-fly="${h.name}" ${v?'':'disabled'}>🪽 Fly</button></div>`}).join('');
-  openPanel('🗺 Whole Map — fly to a Heal Center',`<div style="position:relative;height:300px;border-radius:16px;overflow:hidden;background:linear-gradient(135deg,#77b255 0 38%,#dbeafe 38% 55%,#8b7bb8 55% 68%,#ecd29a 68% 100%);border:3px solid #4c1d95">
-    <span style="position:absolute;left:6%;top:8%;font-weight:900">🌿 Grasslands</span>
-    <span style="position:absolute;right:6%;top:8%;font-weight:900">🏔 Icy Mountains</span>
-    <span style="position:absolute;left:6%;bottom:8%;font-weight:900">💧 Lake</span>
-    <span style="position:absolute;left:42%;bottom:8%;font-weight:900">🌾 Plains</span>
-    <span style="position:absolute;right:6%;bottom:8%;font-weight:900">🏜 Desert</span>
-    <span style="position:absolute;right:8%;top:42%;font-weight:900">🔮 Crystal Forest</span>
-    <span style="position:absolute;left:47%;top:40%;font-size:22px" title="Area Zero">◎</span>
+  openPanel('🗺 Legends of Vale — fly to a Heal Center',`<div style="position:relative;height:340px;border-radius:16px;overflow:hidden;background:#5b8fa8;border:3px solid #4c1d95">${valeMapSVG()}
     ${HEAL_CENTERS.map(h=>`<span style="position:absolute;left:${h.x/WORLD.w*100}%;top:${h.y/WORLD.h*100}%;transform:translate(-50%,-50%);font-size:20px" title="${h.name}">${state.visitedCenters.includes(h.name)?'🏥':'🔒'}</span>`).join('')}
     ${outbreak?`<span style="position:absolute;left:${outbreak.x/WORLD.w*100}%;top:${outbreak.y/WORLD.h*100}%;transform:translate(-50%,-50%);width:74px;height:74px" title="Outbreak: ${SPECIES[outbreak.species].name} in ${outbreak.zone}"><svg viewBox="0 0 100 100" style="position:absolute;inset:0;width:100%;height:100%;opacity:.5"><circle cx="50" cy="50" r="46" fill="#dc2626"/><path d="M28 14 Q40 50 26 86 M50 10 Q62 50 48 90 M72 14 Q84 50 70 86" stroke="#7f1d1d" stroke-width="9" fill="none" stroke-linecap="round"/></svg><span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)">${creatureSVG(outbreak.species,54)}</span><span style="position:absolute;left:50%;top:100%;transform:translateX(-50%);white-space:nowrap;font-weight:900;font-size:12px;color:#7f1d1d;text-shadow:0 1px 0 #fff">⚠️ ${SPECIES[outbreak.species].name} outbreak</span></span>`:''}
     <span style="position:absolute;left:${state.x/WORLD.w*100}%;top:${state.y/WORLD.h*100}%;transform:translate(-50%,-50%);font-size:22px" title="You">🧑</span>
@@ -2356,6 +2393,18 @@ const TEACHERS=[
 ];
 
 
+
+function principalCard(){
+  return `<div class="card" style="margin:8px 0;padding:10px;border:2px solid #67e8f9"><b>🚪 Principal's Room — Principal Cleve</b><br><small>${state.crystalOrb?'You have the <b>💎 Tera Ball</b>! In battle, press <b>💎 Crystalize</b>: your creature becomes a crystal of its own type — more HP, higher Attack and Defence, and moves of its crystal type hit <b>20% harder</b>. Once per battle.':'Visit Principal Cleve to receive a <b>💎 Tera Ball</b> and learn <b>Crystalize</b>!'}</small><br><button id="principalBtn" style="margin-top:6px">${state.crystalOrb?'🚪 Visit Principal Cleve':'💎 Get the Tera Ball'}</button></div>`;
+}
+function visitPrincipal(){
+  if(!state.crystalOrb){
+    state.crystalOrb=true;save();
+    openPanel('🚪 Principal’s Room',`<p>🎓 <b>Principal Cleve:</b> “Ah, welcome! I have something special for a student who explores so bravely.”</p><p>He opens a shining case. Inside is a glittering orb.</p><p>💎 <b>You received the Tera Ball!</b></p><p>In battle, press <b>💎 Crystalize</b> and your creature becomes a crystal of its own type: <b>more HP, higher Attack, higher Defence</b>, and moves of its crystal type do <b>20% more damage</b>. You can crystalize once in every battle.</p><button onclick="closePanel()">Thank you, Principal Cleve!</button>`);
+  }else{
+    openPanel('🚪 Principal’s Room',`<p>🎓 <b>Principal Cleve:</b> “How is the Tera Ball shining for you? Remember: crystalize at the perfect moment — more HP, stronger Attack and Defence, and 20% harder hits with moves of your creature's crystal type.”</p><button onclick="closePanel()">Back to the Academy</button>`);
+  }
+}
 const ELITE_FOUR=[
  {id:'rika',name:'Elite Four Rika',icon:'🌵',type:'Ground',line:'Hey hey! Rika of the Elite Four — ground types, coming right at you!',team:[['dunecroc',38],['dunemane',39],['tuskelephant',40]]},
  {id:'poppy',name:'Elite Four Poppy',icon:'🔩',type:'Steel',line:'Hi hi! I’m Poppy! My steel buddies are super duper strong!',team:[['ferrolet',40],['magnetlet',41],['chessking',42]]},
@@ -2398,8 +2447,9 @@ function openAcademy(){
   if(academyDist()>1100){toast(`🎓 Legends of Vale Academy is about ${Math.round(academyDist())} steps away — fly to Academy Heal Center, then walk north to the big violet building and press 🎓 Classes!`,6400);return}
   state.classTests=state.classTests||{};
   const cards=TEACHERS.map(t=>{const r=state.classTests[t.id];return `<div class="card" style="margin:8px 0;padding:10px"><b>${t.icon} ${t.room}</b> — ${t.name}, ${t.subject} teacher<br><small>${r?`Best score: ${r.best}/3 · passed ${r.passes} time${r.passes===1?'':'s'}`:'Not tested yet'} · Prize: 🪙 coins + perfect score wins ${ITEMS[t.prize].name}</small><br><button data-teacher="${t.id}" style="margin-top:6px">🚪 Enter ${t.room}</button></div>`}).join('');
-  openPanel('🎓 Legends of Vale Academy — Teacher Rooms',`<p>Welcome inside the Academy! Visit a teacher's room and take their <b>3-question test</b>. Earn <b>🪙 40 coins per correct answer</b> — a perfect 3/3 also wins a prize!</p>${eliteCard()}${tournamentCard()}${cards}`);
+  openPanel('🎓 Legends of Vale Academy — Teacher Rooms',`<p>Welcome inside the Academy! Visit a teacher's room and take their <b>3-question test</b>. Earn <b>🪙 40 coins per correct answer</b> — a perfect 3/3 also wins a prize!</p>${principalCard()}${eliteCard()}${tournamentCard()}${cards}`);
   document.querySelectorAll('[data-teacher]').forEach(b=>b.onclick=()=>enterRoom(b.dataset.teacher));
+  $('principalBtn').onclick=visitPrincipal;
   const eb=$('eliteBtn');if(eb)eb.onclick=startEliteBattle;
   $('tourneyBtn').onclick=startTournamentBattle;const tq=$('tourneyQuitBtn');if(tq)tq.onclick=()=>{state.tournament=null;save();openAcademy()};
 }
