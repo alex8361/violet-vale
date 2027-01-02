@@ -19,11 +19,11 @@
   button:active{transform:translateY(2px);box-shadow:0 2px 0 #4c1d95}
   button.secondary{background:#31235c;box-shadow:0 4px 0 #1e153d}
   button:disabled{opacity:.45;cursor:not-allowed;transform:none}
-  #toast{position:fixed;left:50%;top:86px;transform:translateX(-50%);z-index:8;max-width:min(92vw,560px);text-align:center;display:none}
+  #toast{position:fixed;left:50%;top:86px;pointer-events:none;transform:translateX(-50%);z-index:8;max-width:min(92vw,560px);text-align:center;display:none}
   #dpad{position:fixed;left:14px;bottom:16px;z-index:6;display:grid;grid-template-columns:52px 52px 52px;grid-template-rows:52px 52px 52px;gap:4px}
   #dpad button{padding:0;font-size:22px;background:rgba(49,35,92,.88)}
   #dpad .blank{visibility:hidden}
-  #actions{position:fixed;right:14px;bottom:18px;z-index:6;display:flex;flex-direction:column;gap:8px}
+  #actions{position:fixed;right:14px;bottom:18px;z-index:40;display:flex;flex-direction:column;gap:8px}
   .modal{position:fixed;inset:0;background:rgba(10,6,24,.72);display:none;align-items:center;justify-content:center;z-index:20;padding:14px}
   .modal.open{display:flex}
   .sheet{width:min(920px,96vw);max-height:92vh;overflow:auto;background:linear-gradient(160deg,#2a1b52,#17102b);border:1px solid rgba(255,255,255,.25);border-radius:24px;padding:20px;box-shadow:0 24px 80px rgba(0,0,0,.55)}
@@ -86,7 +86,7 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V70 · monster adventure</small></div>
+  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V71 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="card" id="trainPill" title="Your training level: creatures above it will disobey">🎓 Training Lv.<b id="trainCount">10</b></div>
@@ -196,7 +196,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V70';
+const BUILD = 'V71';
 const WORLD = {w:28800,h:19200}; // huge map: each section is about 10,000 steps across
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -2869,8 +2869,10 @@ function finishTest(feedback){
   $('hallBtn').onclick=()=>{closePanel();toast('🚶 Walk up to a teacher in front of the Academy for another class!')};
 }
 $('classesBtn').onclick=openAcademy;
-$('interactBtn').onclick=()=>{
-  if(battle)return;
+let lastInteract=0;
+function doInteract(){
+  const now=Date.now();if(now-lastInteract<350)return;lastInteract=now;
+  if(battle){toast('⚔️ You are already in a battle!');return}
   if(Math.hypot(state.x-14400,state.y-6900)<210){
     checkAreaZero();
     if(!state.story.areaZero){
@@ -2920,8 +2922,10 @@ $('interactBtn').onclick=()=>{
   if(w&&dist(state,w)<460){startBattle(makeCreature(w.species,w.level,w.shiny),{canCatch:true});return}
   const spots=[['Nemo',13320,9960],['Penny',14220,9960],['Aven',15120,9960],['Academy staff',12290,6720],['Area Zero gate',14400,6900]];
   const near=spots.map(a=>[a[0],Math.round(Math.hypot(state.x-a[1],state.y-a[2]))]).sort((a,b)=>a[1]-b[1])[0];
-  toast(`💬 Nothing close enough to talk to. Nearest: ${near[0]} (${near[1]} steps)${w?` · nearest wild ${SPECIES[w.species].name} (${Math.round(dist(state,w))} steps)`:''}. Walk closer, then tap Talk / Battle!`,5600);
-};
+  openPanel('💬 Talk / Battle',`<p>Nothing close enough to talk to yet.</p><p>Nearest: <b>${near[0]}</b> (${near[1]} steps)${w?` · nearest wild <b>${SPECIES[w.species].name}</b> (${Math.round(dist(state,w))} steps)`:''}.</p><p>Walk closer — the button lights <b>orange</b> when someone is in range — then tap Talk / Battle again!</p>`);toast(`💬 Nothing close enough to talk to. Nearest: ${near[0]} (${near[1]} steps)${w?` · nearest wild ${SPECIES[w.species].name} (${Math.round(dist(state,w))} steps)`:''}. Walk closer, then tap Talk / Battle!`,5600);
+}
+$('interactBtn').addEventListener('pointerdown',e=>{e.preventDefault();doInteract()});
+$('interactBtn').addEventListener('click',e=>{e.preventDefault();doInteract()});
 
 const KEYMAP={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ShiftLeft:'sprint',ShiftRight:'sprint'};
 addEventListener('keydown',e=>{const k=KEYMAP[e.code];if(k){keys[k]=true;e.preventDefault()}if(e.code==='KeyE'||e.code==='Space')$('interactBtn').click();if(e.code==='KeyM'||e.code==='Tab'){e.preventDefault();toggleMenu()}if(e.code==='Escape'){toggleMenu(false);closePanel()}});
