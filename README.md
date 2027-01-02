@@ -81,3 +81,7 @@ Academy: inside Legends of Vale Academy (🎓 Classes) are eight teacher rooms (
 The whole map and minimap are drawn as an island: ocean all around, snowy mountains in the north, a big lake in the northwest, desert in the west, the dark Area Zero crater in the center, and the Academy just south of the crater.
 
 Crystalize: visit Principal Cleve in his room at the Academy to receive the Tera Ball. Once per battle, press Crystalize and your creature becomes a crystal of its own type: +25% HP, higher Attack and Defence, and moves of its crystal type hit 20% harder.
+
+Battle move buttons show the move's type icon and color plus how effective it is against the enemy: Super effective, Effective, Not very effective, or No effect, using the full type weakness chart.
+
+Choose boy or girl at the start (the girl has a braid); your uniform matches your ride: Pyrodrake = orange Scarlet uniform with blue hat, Voltisaur = violet uniform with grey hat. Morphkit's nine evolutions never appear in the wild or in outbreaks: catch Morphkit and use an evolution stone.
