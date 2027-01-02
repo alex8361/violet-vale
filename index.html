@@ -86,7 +86,7 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V95 · monster adventure</small></div>
+  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V96 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="card" id="trainPill" title="Your training level: creatures above it will disobey">🎓 Training Lv.<b id="trainCount">10</b></div>
@@ -196,7 +196,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V95';
+const BUILD = 'V96';
 const WORLD = {w:288000,h:192000}; // HUGE map: each section is about 100,000 steps across
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -679,6 +679,13 @@ const TOWNS=[
   {name:'Frostpeak Town',x:1750,y:470,gym:'Frost Gym'}
 ];
 for(const t of TRAINERS){t.x*=120;t.y*=120}for(const t of TOWNS){t.x*=120;t.y*=120}
+// many more trainers all over the island
+{const tnames=['Mia','Leo','Sofia','Kai','Luna','Ezra','Ivy','Noah','Aria','Felix','Nora','Omar','Tara','Jude','Mila','Rex','Sana','Cole','Wren','Hugo','Lena','Amos','Pia','Dario','Ines','Marco','Yuna','Silas','Rosa','Elio','Nina','Tobias','Alma','Ren','Cleo','Bodhi'];
+const titles=['Student','Ranger','Hiker','Camper','Artist','Fisher','Runner','Collector','Breeder','Explorer'];
+const tsp=['voltrix','sproutle','puddlet','dunepup','frostkit','shadimp','galeep','thistlehog','cindercub','brookfin','pebblit','mossprite','voltil','growlpup','zephyrel','umbraven'];
+for(let i=0;i<36;i++){const x=12000+seeded(i+41000)*264000,y=10000+seeded(i+42000)*172000;
+const lv=Math.max(5,Math.min(38,Math.round(5+Math.hypot(x-121370,y-65000)/6500)));
+TRAINERS.push({id:'roam'+i,name:titles[i%titles.length]+' '+tnames[i],x,y,color:['#ec4899','#0ea5e9','#22c55e','#f59e0b','#8b5cf6','#ef4444'][i%6],species:tsp[i%tsp.length],level:lv,reward:140+lv*22,team:[[tsp[i%tsp.length],lv],[tsp[(i+5)%tsp.length],lv+1]],line:'I have been training all over Ledgends of Vale. Battle me!'});}}
 const STORES=[{name:'Vale Shop',x:163400,y:91400},...TOWNS.map(t=>({name:t.name+' Store',x:t.x+15,y:t.y+235}))];
 function nearestStore(){let best=STORES[0],bd=1e9;for(const h of STORES){const d=Math.hypot(state.x-h.x,state.y-h.y);if(d<bd){bd=d;best=h}}return{...best,dist:bd}}
 const HEAL_CENTERS=[{name:'Academy Pokemon Center',x:99700,y:91400},...TOWNS.map(t=>({name:t.name+' Pokemon Center',x:t.x-95,y:t.y+105}))];
@@ -1178,6 +1185,7 @@ function startFinalBattle(){
 function seeded(n){let x=Math.sin(n*999.91)*10000;return x-Math.floor(x)}
 const trees=[];for(let i=0;i<9000;i++){const x=80+seeded(i+1)*286400,y=80+seeded(i+300)*190400;if(Math.hypot(x-141600,y-78000)<1500)continue;if(Math.hypot((x-50400)/39600,(y-134400)/25200)<1.15)continue;if(x>174000&&y>105600)continue;if(x>186000&&y<78000&&seeded(i+555)>.25)continue;trees.push({x,y,r:24+seeded(i+700)*22,hue:seeded(i+900)})}
 const flowers=[];for(let i=0;i<2500;i++)flowers.push({x:seeded(i+1200)*WORLD.w,y:seeded(i+1600)*WORLD.h,c:choice(['#f9a8d4','#fde68a','#c4b5fd','#ffffff'])});
+const hills=[];for(let i=0;i<800;i++){hills.push({x:4000+seeded(i+51000)*280000,y:4000+seeded(i+52000)*184000,r:180+seeded(i+53000)*420,h:seeded(i+54000)})}
 const mountains=[];for(let i=0;i<900;i++){mountains.push({x:189600+seeded(i+3100)*91200,y:1080+seeded(i+3400)*62400,r:55+seeded(i+3700)*70})}
 const cacti=[];for(let i=0;i<1600;i++){cacti.push({x:180000+seeded(i+4100)*98400,y:110400+seeded(i+4400)*72000,s:.7+seeded(i+4700)*.7})}
 const buildings=[
@@ -1212,7 +1220,7 @@ function spawnWilds(){
   ];
   for(const z of zones){z.x=z.x.map(v=>v*120);z.y=z.y.map(v=>v*120);const g=GEN_BY_HABITAT[z.name];if(g){z.common.push(...g.common);z.uncommon.push(...g.uncommon);z.rare.push(...g.rare)}z.common=z.common.filter(k=>!MORPHKIT_EVOS.includes(k));z.uncommon=z.uncommon.filter(k=>!MORPHKIT_EVOS.includes(k));z.rare=z.rare.filter(k=>!MORPHKIT_EVOS.includes(k))}
   wilds=[];
-  for(const z of zones)for(let i=0;i<(z.name==='Plains'?520:140);i++){
+  for(const z of zones)for(let i=0;i<(z.name==='Plains'?900:650);i++){
     let x,y,tries=0;
     do{x=rand(z.x[0],z.x[1]);y=rand(z.y[0],z.y[1]);tries++}while(blocked(x,y)&&tries<40);
     const roll=Math.random();
@@ -1223,6 +1231,13 @@ function spawnWilds(){
     else{species=choice(z.common);level=Math.floor(rand(z.lvl[0],z.lvl[1]+1))}
     wilds.push({x,y,vx:rand(-18,18),vy:rand(-18,18),species,level,phase:rand(0,6.28),zone:z,shiny:Math.random()<shinyChance()});
   }
+  // pokemon EVERYWHERE — no matter where you go, you see pokemon
+  {const pool=zones.flatMap(z=>[...z.common,...z.uncommon]);
+   for(let i=0;i<2600;i++){let x,y,tries=0;
+     do{x=rand(6000,WORLD.w-6000);y=rand(6000,WORLD.h-6000);tries++}while((blocked(x,y)||!inIsland(x,y))&&tries<30);
+     if(!inIsland(x,y))continue;
+     const lv=Math.max(4,Math.min(40,Math.round(4+Math.hypot(x-121370,y-65000)/7000+rand(0,4))));
+     wilds.push({x,y,vx:rand(-18,18),vy:rand(-18,18),species:choice(pool),level:lv,phase:rand(0,6.28),zone:{name:'Everywhere',x:[0,WORLD.w],y:[0,WORLD.h]},shiny:Math.random()<shinyChance()});}}
   maybeOutbreak(zones);
   if(state.story&&state.story.areaZero){
     const pool=['chronodrake','crystalstag','ironserpent','voidmoth','originova','abyssorca','terradon','eternadrake','ozonova'];
@@ -1728,6 +1743,7 @@ function openTeraRaid(r){
 }
 function collectObjects(){
   const objs=[];
+  for(const h of hills)if(Math.abs(h.x-state.x)<9000&&Math.abs(h.y-state.y)<9000)objs.push({kind:'hill',x:h.x,y:h.y,r:h.r,h:h.h});
   for(const t of trees)objs.push({kind:'tree',x:t.x,y:t.y,r:t.r,hue:t.hue});
   for(const c of cacti)objs.push({kind:'cactus',x:c.x,y:c.y,s:c.s});
   for(const m of mountains)objs.push({kind:'mountain',x:m.x,y:m.y,r:m.r});
@@ -1789,7 +1805,15 @@ function drawObjectSide(o,sx,gy,sc){
     ctx.font=`800 ${Math.max(12,15*sc)}px system-ui`;ctx.fillStyle='#fde68a';
     ctx.strokeText('Press Talk / Battle to go in!',sx,gy+26*sc);ctx.fillText('Press Talk / Battle to go in!',sx,gy+26*sc);
     return}
-  if(o.kind==='tree'){
+  if(o.kind==='hill'){
+    const hw=Math.min(560,o.r*1.15)*sc,hh=(120+o.h*130)*sc;
+    const hg=ctx.createLinearGradient(sx,gy-hh,sx,gy);hg.addColorStop(0,'#86c65c');hg.addColorStop(1,'#4d8f3a');
+    ctx.fillStyle=hg;ctx.beginPath();ctx.moveTo(sx-hw,gy);ctx.quadraticCurveTo(sx-hw*.45,gy-hh,sx,gy-hh);ctx.quadraticCurveTo(sx+hw*.45,gy-hh,sx+hw,gy);ctx.closePath();ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.28)';ctx.beginPath();ctx.ellipse(sx-hw*.28,gy-hh*.72,hw*.34,hh*.20,-.35,0,7);ctx.fill();
+    ctx.strokeStyle='rgba(21,101,52,.65)';ctx.lineWidth=Math.max(1.5,3*sc);ctx.lineCap='round';
+    for(let i=-2;i<=2;i++){const gx=sx+i*hw*.30,gyy=gy-hh*(0.82-Math.abs(i)*0.16);ctx.beginPath();ctx.moveTo(gx,gyy);ctx.lineTo(gx-5*sc,gyy-16*sc);ctx.moveTo(gx+5*sc,gyy);ctx.lineTo(gx+8*sc,gyy-19*sc);ctx.stroke()}
+    ctx.fillStyle='#fda4af';for(let i=0;i<5;i++){ctx.beginPath();ctx.arc(sx+(i-2)*hw*.36,gy-hh*(0.55+((i*37)%40)/100),Math.max(2,4*sc),0,7);ctx.fill()}
+  }else if(o.kind==='tree'){
     ctx.fillStyle='#7c4a21';ctx.fillRect(sx-5*sc,gy-52*sc,10*sc,52*sc);
     const base=o.hue>.82?'#6d28d9':o.hue>.55?'#14532d':'#166534';
     const lite=o.hue>.82?'#a78bfa':'#4ade80';
@@ -2248,6 +2272,7 @@ function update(dt){
   if(dx||dy){const len=Math.hypot(dx,dy);const nx=state.x+dx/len*speed*dt,ny=state.y+dy/len*speed*dt;
     if(!blocked(nx,state.y))state.x=nx;if(!blocked(state.x,ny))state.y=ny;}
   for(const w of wilds){
+    if(Math.abs(w.x-state.x)>7000||Math.abs(w.y-state.y)>7000)continue;
     if(Math.random()<dt*.25){w.vx=rand(-24,24);w.vy=rand(-24,24)}
     const nx=w.x+w.vx*dt,ny=w.y+w.vy*dt;
     if(!blocked(nx,ny)&&nx>w.zone.x[0]&&nx<w.zone.x[1]&&ny>w.zone.y[0]&&ny<w.zone.y[1]){w.x=nx;w.y=ny}else{w.vx*=-1;w.vy*=-1}
