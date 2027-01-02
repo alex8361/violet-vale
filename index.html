@@ -86,7 +86,7 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V50 · monster adventure</small></div>
+  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V51 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="card" id="trainPill" title="Your training level: creatures above it will disobey">🎓 Training Lv.<b id="trainCount">10</b></div>
@@ -195,7 +195,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V50';
+const BUILD = 'V51';
 const WORLD = {w:28800,h:19200}; // huge map: each section is about 10,000 steps across
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -1487,10 +1487,17 @@ function drawRideSide(cx,gy,dir,lift){
       ctx.fillStyle='#fff7ed';for(let i=0;i<8;i++){const a=i/8*6.283+t*(moving?7:0);ctx.beginPath();ctx.moveTo(wx+Math.cos(a)*r*.2,wy+Math.sin(a)*r*.2);ctx.lineTo(wx+Math.cos(a+.32)*r*.64,wy+Math.sin(a+.32)*r*.64);ctx.lineTo(wx+Math.cos(a+.64)*r*.2,wy+Math.sin(a+.64)*r*.2);ctx.closePath();ctx.fill()}
       ctx.fillStyle='#78350f';ctx.beginPath();ctx.arc(wx,wy,r*.16,0,7);ctx.fill();
     }else{
-      ctx.strokeStyle='rgba(34,211,238,.35)';ctx.lineWidth=r*.48;ctx.beginPath();ctx.arc(wx,wy,r*.92,0,7);ctx.stroke();
-      ctx.strokeStyle='#a5f3fc';ctx.lineWidth=r*.2;ctx.beginPath();ctx.arc(wx,wy,r*.92,t*(moving?6:1),t*(moving?6:1)+4.6);ctx.stroke();
-      ctx.strokeStyle='#fde047';ctx.lineWidth=r*.14;ctx.beginPath();ctx.arc(wx,wy,r*.72,-t*(moving?6:1),-t*(moving?6:1)+3.8);ctx.stroke();
-      ctx.fillStyle='#4c1d95';ctx.beginPath();ctx.arc(wx,wy,r*.2,0,7);ctx.fill();
+      // SOLID tech wheel (not hollow): filled disc, glowing rim, circuit spokes
+      const wg=ctx.createRadialGradient(wx-r*.3,wy-r*.3,r*.1,wx,wy,r);
+      wg.addColorStop(0,'#312e81');wg.addColorStop(.7,'#1e1b4b');wg.addColorStop(1,'#0f172a');
+      ctx.fillStyle=wg;ctx.beginPath();ctx.arc(wx,wy,r,0,7);ctx.fill();
+      ctx.strokeStyle='#22d3ee';ctx.lineWidth=r*.13;ctx.beginPath();ctx.arc(wx,wy,r*.9,0,7);ctx.stroke();
+      ctx.strokeStyle='rgba(34,211,238,.55)';ctx.lineWidth=r*.07;ctx.beginPath();ctx.arc(wx,wy,r*.62,0,7);ctx.stroke();
+      ctx.strokeStyle='#fde047';ctx.lineWidth=r*.1;ctx.beginPath();ctx.arc(wx,wy,r*.78,t*(moving?6:1),t*(moving?6:1)+2.2);ctx.stroke();
+      ctx.strokeStyle='#67e8f9';ctx.lineWidth=r*.08;
+      for(let i=0;i<6;i++){const a=i/6*6.283+t*(moving?6:0);ctx.beginPath();ctx.moveTo(wx+Math.cos(a)*r*.18,wy+Math.sin(a)*r*.18);ctx.lineTo(wx+Math.cos(a)*r*.6,wy+Math.sin(a)*r*.6);ctx.stroke();ctx.fillStyle='#a5f3fc';ctx.beginPath();ctx.arc(wx+Math.cos(a)*r*.6,wy+Math.sin(a)*r*.6,r*.07,0,7);ctx.fill()}
+      ctx.fillStyle='#22d3ee';ctx.beginPath();ctx.arc(wx,wy,r*.2,0,7);ctx.fill();
+      ctx.fillStyle='#ecfeff';ctx.beginPath();ctx.arc(wx,wy,r*.09,0,7);ctx.fill();
     }
   };
   drawWheel(-66,-42,40); // back wheel
@@ -1503,6 +1510,29 @@ function drawRideSide(cx,gy,dir,lift){
   const bg=ctx.createLinearGradient(0,-125,0,-40);bg.addColorStop(0,body2);bg.addColorStop(1,body);
   ctx.fillStyle=bg;ctx.beginPath();ctx.ellipse(-4,-84,90,27,-.04,0,7);ctx.fill(); // skinny body
   ctx.fillStyle=belly;ctx.beginPath();ctx.ellipse(10,-68,62,14,-.04,0,7);ctx.fill();
+  if(pyro){
+    // ANCIENT Pyrodrake: tribal sun markings, bone-white patterns, feather tufts
+    ctx.strokeStyle='#fff7ed';ctx.lineWidth=4;
+    ctx.beginPath();ctx.arc(-34,-88,13,0,7);ctx.stroke();
+    for(let i=0;i<8;i++){const a=i/8*6.283;ctx.beginPath();ctx.moveTo(-34+Math.cos(a)*15,-88+Math.sin(a)*15);ctx.lineTo(-34+Math.cos(a)*22,-88+Math.sin(a)*22);ctx.stroke()}
+    ctx.strokeStyle='#2563eb';ctx.lineWidth=5;
+    for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(6+i*18,-104);ctx.lineTo(14+i*18,-88);ctx.lineTo(6+i*18,-74);ctx.stroke()}
+    ctx.fillStyle='#fef3c7';
+    for(let i=0;i<4;i++){ctx.beginPath();ctx.ellipse(-66+i*14,-106-Math.sin(i)*4,10,5,-.7,0,7);ctx.fill()}
+    ctx.fillStyle='rgba(120,53,15,.5)';
+    for(let i=0;i<6;i++){ctx.beginPath();ctx.ellipse(-58+i*22,-72+(i%2)*7,7,4,.3,0,7);ctx.fill()}
+  }else{
+    // TECHY Voltisaur: glowing circuit lines, panels, lights
+    ctx.strokeStyle='#22d3ee';ctx.lineWidth=3;ctx.shadowColor='#22d3ee';ctx.shadowBlur=7;
+    ctx.beginPath();ctx.moveTo(-72,-84);ctx.lineTo(-38,-84);ctx.lineTo(-28,-96);ctx.lineTo(8,-96);ctx.lineTo(18,-84);ctx.lineTo(58,-84);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(-48,-72);ctx.lineTo(-14,-72);ctx.lineTo(-4,-82);ctx.lineTo(34,-82);ctx.stroke();
+    ctx.shadowBlur=0;
+    ctx.fillStyle='#a5f3fc';
+    [[-72,-84],[-28,-96],[18,-84],[58,-84],[-48,-72],[34,-82]].forEach(pt=>{ctx.beginPath();ctx.arc(pt[0],pt[1],3.6,0,7);ctx.fill()});
+    ctx.fillStyle='rgba(34,211,238,.25)';ctx.beginPath();ctx.roundRect(-6,-108,42,17,5);ctx.fill();
+    ctx.strokeStyle='#67e8f9';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(-6,-108,42,17,5);ctx.stroke();
+    for(let i=0;i<4;i++){ctx.fillStyle=i%2?'#fde047':'#22d3ee';ctx.beginPath();ctx.arc(3+i*10,-99.5,2.8,0,7);ctx.fill()}
+  }
   // smooth back, NO spikes (user request): soft stripe along the spine
   ctx.strokeStyle=accent;ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(-72,-98);ctx.quadraticCurveTo(0,-126,64,-104);ctx.stroke();
   ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-66,-104);ctx.quadraticCurveTo(0,-130,58,-110);ctx.stroke();
@@ -1525,9 +1555,9 @@ function drawRideSide(cx,gy,dir,lift){
   ctx.strokeStyle='rgba(0,0,0,.45)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(138,-84,10,.2,2.4);ctx.stroke();
   // big saddle with backrest, seat and strap (user picture)
   ctx.strokeStyle='#451a03';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(-8,-112);ctx.lineTo(-4,-58);ctx.stroke();
-  ctx.fillStyle='#78350f';ctx.beginPath();ctx.roundRect(-42,-138,20,34,9);ctx.fill(); // backrest
-  ctx.fillStyle='#92400e';ctx.beginPath();ctx.roundRect(-40,-128,74,18,9);ctx.fill(); // seat
-  ctx.fillStyle='#b45309';ctx.beginPath();ctx.roundRect(-36,-130,66,9,5);ctx.fill();
+  ctx.fillStyle=pyro?'#fef3c7':'#164e63';ctx.beginPath();ctx.roundRect(-42,-138,20,34,9);ctx.fill(); // backrest (bone / tech)
+  ctx.fillStyle=pyro?'#92400e':'#0e7490';ctx.beginPath();ctx.roundRect(-40,-128,74,18,9);ctx.fill(); // seat
+  ctx.fillStyle=pyro?'#b45309':'#22d3ee';ctx.beginPath();ctx.roundRect(-36,-130,66,9,5);ctx.fill();
   ctx.fillStyle='#facc15';ctx.beginPath();ctx.arc(-6,-118,5,0,7);ctx.arc(-32,-122,4,0,7);ctx.fill();
   ctx.strokeStyle='#451a03';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(28,-122);ctx.quadraticCurveTo(52,-112,72,-104);ctx.stroke(); // rein to head
   // ---- rider sitting on its back ----
