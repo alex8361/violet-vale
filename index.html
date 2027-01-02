@@ -86,14 +86,14 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V99 · monster adventure</small></div>
+  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V108 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="card" id="trainPill" title="Your training level: creatures above it will disobey">🎓 Training Lv.<b id="trainCount">10</b></div>
   <div class="btns">
     <button id="teamBtn" class="secondary">Team</button>
     <button id="dexBtn" class="secondary">Dex</button>
-    <button id="shopBtn" class="secondary">Bag / Buy</button>
+    <button id="shopBtn" class="secondary">🛒 Shop</button>
     <button id="healBtn" class="secondary" disabled>Pokemon Center</button>
     <button id="viewBtn" class="secondary">View: 3D Person</button>
   </div>
@@ -112,7 +112,6 @@
   <button id="storyBtn" class="secondary">📖 Story</button>
   <button id="menuBtn" class="secondary">☰ Menu (M)</button>
   <button id="mapBtn" class="secondary">🗺 Map</button>
-  <button id="moveShopBtn" class="secondary">💿 Buy Moves</button>
   <button id="classesBtn" class="secondary">🎓 Classes</button>
   <button id="pickupBtn" class="secondary">🖐️ Pick Up</button>
   <button id="interactBtn">Talk / Battle</button>
@@ -196,7 +195,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V99';
+const BUILD = 'V108';
 const WORLD = {w:288000,h:192000}; // HUGE map: each section is about 100,000 steps across
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -686,6 +685,9 @@ const tsp=['voltrix','sproutle','puddlet','dunepup','frostkit','shadimp','galeep
 for(let i=0;i<36;i++){const x=12000+seeded(i+41000)*264000,y=10000+seeded(i+42000)*172000;
 const lv=Math.max(5,Math.min(38,Math.round(5+Math.hypot(x-121370,y-65000)/6500)));
 TRAINERS.push({id:'roam'+i,name:titles[i%titles.length]+' '+tnames[i],x,y,color:['#ec4899','#0ea5e9','#22c55e','#f59e0b','#8b5cf6','#ef4444'][i%6],species:tsp[i%tsp.length],level:lv,reward:140+lv*22,team:[[tsp[i%tsp.length],lv],[tsp[(i+5)%tsp.length],lv+1]],line:'I have been training all over Ledgends of Vale. Battle me!'});}}
+{const goff={'gym-meadow':[5200,-2400],'gym-lake':[5200,1800],'gym-plains':[-5600,-2200],'gym-desert':[-5600,2000],'gym-crystal':[-5600,-2400],'gym-frost':[4800,2200]};
+const gtown={'gym-meadow':0,'gym-lake':1,'gym-plains':2,'gym-desert':3,'gym-crystal':4,'gym-frost':5};
+for(const tr of TRAINERS)if(goff[tr.id]){const t=TOWNS[gtown[tr.id]];tr.x=t.x+goff[tr.id][0];tr.y=t.y+goff[tr.id][1];}}
 const STORES=[{name:'Vale Shop',x:163400,y:91400},...TOWNS.map(t=>({name:t.name+' Store',x:t.x+15,y:t.y+235}))];
 function nearestStore(){let best=STORES[0],bd=1e9;for(const h of STORES){const d=Math.hypot(state.x-h.x,state.y-h.y);if(d<bd){bd=d;best=h}}return{...best,dist:bd}}
 const HEAL_CENTERS=[{name:'Academy Pokemon Center',x:99700,y:91400},...TOWNS.map(t=>({name:t.name+' Pokemon Center',x:t.x-95,y:t.y+105}))];
@@ -1160,7 +1162,7 @@ $('storyBtn').onclick=()=>{
   openPanel('📖 Story — The Herba Mystica Quest',`
     <p>One day before the academy, a mysterious dragon fell from the sky, lost all its powers, ate your mom’s sandwich, and became your friend. Principal Cleve started the great adventure, and Professor Turo called your floating phone: travel with Aven, defeat the seven Titan bosses in their caverns, and collect the Herba Mystica.</p>
     <p><b>Ride partner:</b> ${rideName()}<br><b>Herba Mystica:</b> ${n}/7<br><b>Powers back:</b> ${powers}<br><b>Battle Mode:</b> ${state.story.battleMode?'✅ unlocked — your ride partner can fight (dismount first!) and grants 🪽 FLYING: jump off anywhere, never land, soar over everything':'🔒 locked — beat all 7 Titans, then battle the opposite dragon at the Mythic Shrine (also grants flying!)'}</p>
-    <p><b>🎓 Your training level: Lv.${trainingLevel()}/100</b> — starts at 10, +10 for every gym leader you beat (and becoming Champion, healing Bramblefang, and Battle Mode take you to 100). A creature above your training level shakes its head and refuses to attack! Max creature level is 100.<br><b>🐕 Bramblefang (Aven’s sick partner):</b> ${herbaCount()>=7?'✅ fully recovered after all 7 Herba Mystica sandwiches!':herbaCount()+'/7 sandwiches — getting better with every one'}<br><b>🧑‍🍳 Aven’s story:</b> ${herbaCount()}/7 Herba Mystica · <b>⚔️ Nemo’s story:</b> ${state.badges||0}/6 gym badges · <b>🎒 Penny’s story:</b> ${starCount()}/9 Team Star bases raided${state.story.pennyDone?' — Penny defeated, Team Star saved!':''}<br><b>Adventuring first with:</b> ${state.story.companion==='nemo'?'Nemo':state.story.companion==='penny'?'Penny':'Aven'} (you can play all three stories anytime)</p><p class="muted">${turoMessage()}</p><p class="muted">${nemoMessage()}</p><p class="muted">${pennyMessage()}</p><p><b>🕳️ Area Zero:</b> ${state.story.gameComplete?'🏆 completed — shiny Psygen auto-caught!':state.story.areaZero?'unlocked at the center of the map ◎ — legendaries only found there, and the shiny Psygen waits at the core':'🔒 locked — complete every story (Aven, Nemo and Penny) to unlock the crater at the center of the map'}</p><button id="switchCompanion">Switch who I adventure with first</button>
+    <p><b>🎓 Your training level: Lv.${trainingLevel()}/100</b> — starts at 10, +10 for every gym leader you beat (and becoming Champion, healing Bramblefang, and Battle Mode take you to 100). A creature above your training level usually shakes its head and refuses to attack — but it still obeys sometimes: 60% if it's 1–10 levels over, 45% at 11–20 over, 30% at 21–40 over, 15% if way over! Max creature level is 100.<br><b>🐕 Bramblefang (Aven’s sick partner):</b> ${herbaCount()>=7?'✅ fully recovered after all 7 Herba Mystica sandwiches!':herbaCount()+'/7 sandwiches — getting better with every one'}<br><b>🧑‍🍳 Aven’s story:</b> ${herbaCount()}/7 Herba Mystica · <b>⚔️ Nemo’s story:</b> ${state.badges||0}/6 gym badges · <b>🎒 Penny’s story:</b> ${starCount()}/9 Team Star bases raided${state.story.pennyDone?' — Penny defeated, Team Star saved!':''}<br><b>Adventuring first with:</b> ${state.story.companion==='nemo'?'Nemo':state.story.companion==='penny'?'Penny':'Aven'} (you can play all three stories anytime)</p><p class="muted">${turoMessage()}</p><p class="muted">${nemoMessage()}</p><p class="muted">${pennyMessage()}</p><p><b>🕳️ Area Zero:</b> ${state.story.gameComplete?'🏆 completed — shiny Psygen auto-caught!':state.story.areaZero?'unlocked at the center of the map ◎ — legendaries only found there, and the shiny Psygen waits at the core':'🔒 locked — complete every story (Aven, Nemo and Penny) to unlock the crater at the center of the map'}</p><button id="switchCompanion">Switch who I adventure with first</button>
     <button id="replayIntro">▶ Replay the intro story</button>`);
   $('switchCompanion').onclick=()=>{closePanel();showCompanionChoice()};
   $('replayIntro').onclick=()=>{closePanel();showStory(introPages().concat(academyPages()))};
@@ -1191,11 +1193,12 @@ const cacti=[];for(let i=0;i<1600;i++){cacti.push({x:180000+seeded(i+4100)*98400
 const buildings=[
   {x:121200,y:62400,w:340,h:150,name:'Violet Academy',roof:'#6d28d9'},
   {x:99600,y:91200,w:190,h:110,name:'Pokemon Center',roof:'#db2777'},
-  ...TOWNS.flatMap(t=>[
+  ...TOWNS.flatMap((t,i)=>{const off=[[5200,-2400],[5200,1800],[-5600,-2200],[-5600,2000],[-5600,-2400],[4800,2200]][i];
+    return [
     {x:t.x-190,y:t.y-40,w:190,h:110,name:'Pokemon Center',roof:'#db2777'},
-    {x:t.x+30,y:t.y-40,w:190,h:110,name:t.gym,roof:'#6d28d9'},
+    {x:t.x+off[0]-95,y:t.y+off[1]-260,w:190,h:110,name:t.gym,roof:'#6d28d9'}, // gym WAY separated from the Pokemon Center
     {x:t.x-150,y:t.y+130,w:120,h:80,name:'',roof:'#b45309'}
-  ])
+  ]})
 ];
 function inIsland(x,y){const dx=Math.abs((x-WORLD.w/2)/(WORLD.w*.495)),dy=Math.abs((y-WORLD.h/2)/(WORLD.h*.49));return Math.pow(dx,3)+Math.pow(dy,3)<1}
 function blocked(x,y){
@@ -1751,6 +1754,7 @@ function collectObjects(){
   for(const t of TOWNS)objs.push({kind:'town',x:t.x,y:t.y-150,name:t.name});
   for(const tr of TRAINERS)objs.push({kind:'trainer',x:tr.x,y:tr.y,tr});
   for(const st of STAFF)objs.push({kind:'staff',x:st.x,y:st.y,st});
+  poofs=poofs.filter(pf=>Date.now()<pf.until);for(const pf of poofs)objs.push({kind:'poof',x:pf.x,y:pf.y,label:pf.label,until:pf.until});
   for(const w of wilds)if(Math.abs(w.x-state.x)<9000&&Math.abs(w.y-state.y)<9000)objs.push({kind:'wild',x:w.x,y:w.y,w});
   for(const d of GROUND_DISCS)if(!(state.collectedDiscs||[]).includes(d.id))objs.push({kind:'disc',x:d.x,y:d.y,d});
   for(const g of GROUND_ITEMS)if(!(state.collectedItems||[]).includes(g.id))objs.push({kind:'grounditem',x:g.x,y:g.y,g});
@@ -1805,7 +1809,13 @@ function drawObjectSide(o,sx,gy,sc){
     ctx.font=`800 ${Math.max(12,15*sc)}px system-ui`;ctx.fillStyle='#fde68a';
     ctx.strokeText('Press Talk / Battle to go in!',sx,gy+26*sc);ctx.fillText('Press Talk / Battle to go in!',sx,gy+26*sc);
     return}
-  if(o.kind==='hill'){
+  if(o.kind==='poof'){
+    const left=Math.max(0,(o.until-Date.now())/2600),rise=(1-left)*70*sc;
+    ctx.font=`${Math.max(20,34*sc)}px system-ui`;ctx.textAlign='center';
+    ctx.fillText('💨✨⭐✨💨',sx,gy-rise);
+    ctx.font=`900 ${Math.max(16,24*sc)}px system-ui`;ctx.lineWidth=5;ctx.strokeStyle='rgba(0,0,0,.7)';
+    ctx.strokeText(o.label,sx,gy-56*sc-rise);ctx.fillStyle='#fde68a';ctx.fillText(o.label,sx,gy-56*sc-rise);
+  }else if(o.kind==='hill'){
     const hw=Math.min(560,o.r*1.15)*sc,hh=(120+o.h*130)*sc;
     const hg=ctx.createLinearGradient(sx,gy-hh,sx,gy);hg.addColorStop(0,'#86c65c');hg.addColorStop(1,'#4d8f3a');
     ctx.fillStyle=hg;ctx.beginPath();ctx.moveTo(sx-hw,gy);ctx.quadraticCurveTo(sx-hw*.45,gy-hh,sx,gy-hh);ctx.quadraticCurveTo(sx+hw*.45,gy-hh,sx+hw,gy);ctx.closePath();ctx.fill();
@@ -2288,6 +2298,7 @@ function update(dt){
   if(declinedTrainer&&(!bumped||dist(state,TRAINERS.find(t=>t.id===declinedTrainer)||state)>260))declinedTrainer=null;
   const nh=nearestHeal();$('healBtn').disabled = nh.dist>170;
   if(nh.dist<260&&!state.visitedCenters.includes(nh.name)){state.visitedCenters.push(nh.name);save();toast(`🏥 You reached the ${nh.name}! Press 🗺 Map anytime to fly back here.`,6000)}
+  {const sb=$('shopBtn');const nearC=nearestHeal().dist<950;sb.textContent=nearC?'🛒 Shop — TMs, Potions, Orbs':'🛒 Shop (Pokemon Center only)';sb.style.background=nearC?'#f97316':'';sb.style.color=nearC?'#fff':'';sb.style.opacity=nearC?'1':'.55'}
   updatePickupBtn();updateTalkBtn();
 }
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);draw();requestAnimationFrame(loop)}
@@ -2300,10 +2311,13 @@ function fighterHTML(c,label){
 }
 function catchChance(type,e){
   if(type==='masterBall')return 1; // Master Ball: 100% catch
-  const hpFactor=1-(e.hp/e.maxHp)*.72; // less HP left = easier to catch
+  const hpFrac=e.hp/e.maxHp;
+  let hpFactor=.22+(1-hpFrac)*.85; // MUCH easier to catch at low HP
+  if(hpFrac<.3)hpFactor+=.25; // under 30% HP: big bonus
+  if(hpFrac<.15)hpFactor+=.35; // under 15% HP: huge bonus
   const levelFactor=clamp(1-(e.level-5)*.008,.5,1.1); // higher level = harder to catch
   const mult=type==='greatOrb'?1.5:type==='ultraOrb'?2:1; // better ball = easier
-  return clamp((SPECIES[e.species].catch/255)*hpFactor*levelFactor*2.7*mult,.12,.99); // higher catch chances (user request)
+  return clamp((SPECIES[e.species].catch/255)*hpFactor*levelFactor*1.05*mult,.04,.90);
 }
 let battleMenuState='main';
 function showBattleMenu(which){
@@ -2337,7 +2351,8 @@ function renderBattle(log){
   $('catchMenuBtn').disabled=battle.busy||!battle.canCatch;
   $('catchMenuBtn').innerHTML=battle.canCatch?'🎯 Catch<small>choose a ball to throw</small>':battle.teraRaid?'🎯 Catch<small>💎 defeat it first, then catch!</small>':'🎯 Catch<small>cannot catch this one</small>';
   const balls=[['violet','🟣 Violet Ball',state.orbs],['greatOrb','🔵 Great Ball',state.items.greatOrb||0],['ultraOrb','🟡 Ultra Ball',state.items.ultraOrb||0],['masterBall','🟣 Master Ball',state.items.masterBall||0]];
-  $('catchMenu').innerHTML=balls.map(([k,name,n])=>`<button data-ball="${k}" ${battle.busy||n<=0?'disabled':''} style="font-size:18px">${ballSVG(k,52)}<br>${name.replace(/^[\S]+ /,'')} (${n})<small>${Math.round(catchChance(k,battle.enemy)*100)}% catch chance</small></button>`).join('')
+  const hpPct=Math.round(battle.enemy.hp/battle.enemy.maxHp*100);
+  $('catchMenu').innerHTML=`<div style="grid-column:1/-1;text-align:center;font-weight:900">${hpPct<15?'🔴 HP super low — catch chance is HUGE!':hpPct<30?'🟠 HP low — catch chance is much higher!':hpPct<60?'🟡 HP half — weaken it more for a better catch chance!':'🟢 HP high — weaken it first, low HP = way easier to catch!'}<br><small>Enemy HP: ${hpPct}%</small></div>`+balls.map(([k,name,n])=>`<button data-ball="${k}" ${battle.busy||n<=0?'disabled':''} style="font-size:18px">${ballSVG(k,52)}<br>${name.replace(/^[\S]+ /,'')} (${n})<small>${Math.round(catchChance(k,battle.enemy)*100)}% catch chance</small></button>`).join('')
     +`<div class="muted" style="grid-column:1/-1">Chance depends on the ball, the creature's level (Lv.${battle.enemy.level}) and HP left (${Math.ceil(battle.enemy.hp)}/${battle.enemy.maxHp}). Weaken it first!</div>`;
   document.querySelectorAll('[data-ball]').forEach(b=>b.onclick=()=>throwBall(b.dataset.ball));
   $('potionBtn').textContent=(state.items.superPotion>0&&battle.player.hp<battle.player.maxHp-45)?`Use Super Potion (${state.items.superPotion})`:`Use Potion (${state.potions})`;
@@ -2384,8 +2399,10 @@ function startBattle(enemy,opts={}){
   const rar=rarityOf(enemy.species);
   renderBattle(opts.trainer?`${opts.trainer.name}: “${opts.trainer.line}”`:rar==='legendary'?`★ A LEGENDARY ${SPECIES[enemy.species].name} appeared! Weaken it carefully — it is very hard to catch!`:rar==='mythical'?`✦ A MYTHICAL ${SPECIES[enemy.species].name} appeared at the shrine!`:enemy.shiny?`✨ A SHINY ${SPECIES[enemy.species].name} appeared! (${state.shinyCharm?'1 in 300 with your Shiny Charm':'1 in 400'}!) Catch it!`:rar==='rare'?`★ A rare ${SPECIES[enemy.species].name} appeared!`:`A wild ${SPECIES[enemy.species].name} appeared!`);
 }
+let poofs=[];
 function endBattle(msg){
   const wasWild=battle&&battle.wild;
+  const caughtFlag=!!(battle&&battle.caught);const wildGone=wasWild&&(battle.enemy.hp<=0||caughtFlag); // defeated or caught -> disappears
   if(battle&&battle.enemy.hp<=0&&battle.titan&&!state.story.herbas[battle.titan.id]){
     const t=battle.titan;state.story.herbas[t.id]=true;state.story.powers[t.power]=true;state.coins+=600;
     const ride=state.team.find(c=>c.species===state.ride);if(ride){ride.level+=2;ride.maxHp=maxHp(ride);ride.hp=ride.maxHp}
@@ -2427,7 +2444,10 @@ function endBattle(msg){
   }
   if(battle&&battle.crystalized){const c=battle.crystalized;c.maxHp-=battle.crystalBonus||0;c.hp=Math.min(c.hp,c.maxHp)}
   battle=null;$('battle').classList.remove('open');
-  if(wasWild){wilds=wilds.filter(w=>w!==wasWild);setTimeout(spawnWilds,1200)}
+  if(wildGone){wilds=wilds.filter(w=>w!==wasWild);
+    poofs.push({x:wasWild.x,y:wasWild.y,until:Date.now()+2600,label:caughtFlag?'🎉 CAUGHT!':'✅ DEFEATED!'});
+    // one replacement appears far away later, not right here
+    setTimeout(()=>{if(wilds.length<19000)wilds.push({...wasWild,x:Math.max(6000,Math.min(WORLD.w-6000,wasWild.x+(Math.random()<.5?-1:1)*rand(20000,60000))),y:Math.max(6000,Math.min(WORLD.h-6000,wasWild.y+(Math.random()<.5?-1:1)*rand(15000,40000)))})},25000)}
   save();objective();if(msg)toast(msg);
 }
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -2598,9 +2618,14 @@ async function allyTurns(){
 }
 async function playerMove(moveName){
   if(!battle||battle.busy)return;battle.busy=true;renderBattle();
-  if(battle.player.level>trainingLevel()){
+  const overBy=battle.player.level-trainingLevel();
+  const obeyChance=overBy<=0?1:overBy<=10?.60:overBy<=20?.45:overBy<=40?.30:.15;
+  if(overBy>0&&Math.random()<obeyChance){
+    renderBattle(`😤 ${SPECIES[battle.player.species].name} Lv.${battle.player.level} is above your training level ${trainingLevel()}… but it OBEYS this time! (${Math.round(obeyChance*100)}% chance)`);
+    await wait(1100);
+  }else if(overBy>0){
     const nm=SPECIES[battle.player.species].name;
-    renderBattle(`🙅 ${nm} Lv.${battle.player.level} shakes its head and refuses to attack! Your training level is ${trainingLevel()} — beat gym leaders to raise it by 10 each time.`);
+    renderBattle(`🙅 ${nm} Lv.${battle.player.level} shakes its head and refuses to attack! Your training level is ${trainingLevel()} — it only obeys ${Math.round(obeyChance*100)}% of the time. Beat gym leaders to raise your training level by 10 each time.`);
     const el=document.getElementById('playerCard');if(el){el.classList.remove('shakehead');void el.offsetWidth;el.classList.add('shakehead')}
     await wait(1500);await enemyTurn();
     if(battle){battle.busy=false;renderBattle('What will your partner do? (Switch, catch, use an item, or run!)')}
@@ -2641,10 +2666,10 @@ async function throwBall(type){
   renderBattle(`You threw a ${orbType==='violet'?'🟣 Violet Ball':ITEMS[orbType].name}… shake… shake… shake…`);await wait(900);
   const e=battle.enemy;const chance=catchChance(orbType,e);
   if(Math.random()<chance){
-    const caught={...e};markDex(e.species,true,e.shiny);if(rarityOf(e.species)==='mythical')state.mythical[e.species]=true;let where='your team';
+    const caught={...e};caught.hp=caught.maxHp;caught.status=null;caught.confused=0;markDex(e.species,true,e.shiny);if(rarityOf(e.species)==='mythical')state.mythical[e.species]=true;let where='your team';
     if(state.team.length<6)state.team.push(caught);else{state.box.push(caught);where='your storage box'}
     await gainXP(10+e.level*4);
-    endBattle(`Gotcha! ${e.shiny?'✨ SHINY ':''}${SPECIES[e.species].name} joined ${where}.`);
+    battle.caught=true;endBattle(`🎉 Gotcha! ${e.shiny?'✨ SHINY ':''}${SPECIES[e.species].name} joined ${where} with FULL HP! 💚`);
   }else{
     renderBattle(`${SPECIES[e.species].name} broke free!`);await wait(800);await enemyTurn();
     if(battle){battle.busy=false;renderBattle('What will your partner do?')}
@@ -2721,7 +2746,7 @@ function grantDisc(from){
   const pool=TRAINER_ONLY_MOVES.filter(m=>!state.discs.includes(m));
   const m=pool.length?pool[Math.floor(Math.random()*pool.length)]:TRAINER_ONLY_MOVES[Math.floor(Math.random()*TRAINER_ONLY_MOVES.length)];
   if(!state.discs.includes(m))state.discs.push(m);
-  return ` 💿 ${from} gave you a move disc: ${m} (${MOVES[m].type} · power ${MOVES[m].power})! Teach it free at a Pokemon Center 💿 Buy Moves.`;
+  return ` 💿 ${from} gave you a move disc: ${m} (${MOVES[m].type} · power ${MOVES[m].power})! Teach it free at a Pokemon Center 🛒 Shop → 💿 Buy TMs.`;
 }
 // move discs lying on the ground around the world
 const GROUND_DISCS=[];{let seed=7;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
@@ -2732,7 +2757,7 @@ const GROUND_ITEMS=[];{let seed=99;const rnd=()=>{seed=(seed*1103515245+12345)%2
 let moveShopTarget=0,pendingMove=null;
 function openMoveShop(){
   const nh=nearestHeal();
-  if(nh.dist>200){toast(`💿 You can ONLY buy move discs at a Pokemon Center (Pokémon Center)! Nearest: ${nh.name}, about ${Math.round(nh.dist)} steps away — go inside, then press 💿 Buy Moves.`,5200);return}
+  if(nh.dist>950){toast(`💿 You can ONLY buy TMs at a Pokemon Center (Pokémon Center)! Nearest: ${nh.name}, about ${Math.round(nh.dist)} steps away — go inside, then press 🛒 Shop → 💿 Buy TMs.`,5200);return}
   if(!state.team.length){toast('Pick a starter first!');return}
   const c=state.team[moveShopTarget]||state.team[0];moveShopTarget=state.team.indexOf(c);
   const known=creatureMoves(c);
@@ -2750,13 +2775,13 @@ function openMoveShop(){
     body+='<p class="muted">Some strong discs are not sold here — beat trainers or find them shining on the ground!</p>';
     body+='<div class="teamGrid">'+buyable.map(m=>`<div class="member"><b>${m}</b><br><small>${MOVES[m].type} · power ${MOVES[m].power} · acc ${MOVES[m].acc}</small><br><button data-buy-move="${m}" ${state.coins<movePrice(m)?'disabled':''}>Buy 🪙 ${movePrice(m)}</button></div>`).join('')+'</div>';
   }
-  openPanel('💿 Buy Moves at the Pokemon Center',body);
+  openPanel('💿 Buy TMs at the Pokemon Center',body);
   document.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{moveShopTarget=+b.dataset.mt;pendingMove=null;openMoveShop()});
   document.querySelectorAll('[data-buy-move]').forEach(b=>b.onclick=()=>{pendingMove=b.dataset.buyMove;openMoveShop()});
   document.querySelectorAll('[data-disc-move]').forEach(b=>b.onclick=()=>{pendingMove=b.dataset.discMove;openMoveShop()});
   document.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>{
     const price=(state.discs||[]).includes(pendingMove)?0:movePrice(pendingMove);
-    if(price>0&&nearestHeal().dist>200){toast('💿 Discs can ONLY be bought at a Pokemon Center! Come back inside to buy.',5200);pendingMove=null;closePanel();return}
+    if(price>0&&nearestHeal().dist>950){toast('💿 Discs can ONLY be bought at a Pokemon Center! Come back inside to buy.',5200);pendingMove=null;closePanel();return}
     if(state.coins<price){toast('Not enough coins!');return}
     state.coins-=price;
     if(!c.moves)c.moves=[...SPECIES[c.species].moves];
@@ -2772,17 +2797,14 @@ function nearestGround(){
   for(const g of GROUND_ITEMS)if(!(state.collectedItems||[]).includes(g.id)){const dist=Math.hypot(state.x-g.x,state.y-g.y);if(dist<bd){bd=dist;best={type:'item',g,dist,label:g.label}}}
   return best;
 }
+let lastTalkCheck=0;
 function updateTalkBtn(){
   const b=$('interactBtn');if(!b)return;
-  const tr=TRAINERS.some(t=>dist(state,t)<420);
-  const w=wilds.some(x=>dist(state,x)<460);
-  const npc=Math.hypot(state.x-133200,state.y-99600)<320||Math.hypot(state.x-142200,state.y-99600)<320||Math.hypot(state.x-151200,state.y-99600)<320;
-  const staff=typeof nearestStaff==='function'&&nearestStaff().dist<340;
-  const raidNear=(()=>{const nr=nearestTeraRaid();return nr.raid&&nr.dist<620})();const cave=TITANS.some(t=>!state.story.herbas[t.id]&&Math.hypot(state.x-t.x,state.y-t.y)<560);
-  const on=tr||w||npc||staff||cave||raidNear;
-  b.textContent=on?'💬 Talk / Battle!':'Talk / Battle';
-  b.style.background=on?'#f59e0b':'';
-  b.style.color=on?'#111827':'';
+  const now=Date.now();if(now-lastTalkCheck<250)return;lastTalkCheck=now;
+  const near=nearestInteract().find(c=>c.dist<=c.range);
+  b.textContent=near?'💬 '+near.label:'Talk / Battle';
+  b.style.background=near?'#f59e0b':'';
+  b.style.color=near?'#111827':'';
 }
 function updatePickupBtn(){
   const b=$('pickupBtn');if(!b)return;
@@ -2810,10 +2832,9 @@ function doPickup(){const now=Date.now();if(now-lastPickup<350)return;lastPickup
 }
 $('pickupBtn').addEventListener('pointerdown',e=>{e.preventDefault();doPickup()});
 $('pickupBtn').addEventListener('click',e=>{e.preventDefault();doPickup()});
-$('moveShopBtn').onclick=()=>openMoveShop();
 $('menuBtn').onclick=()=>toggleMenu();
 $('menuClose').onclick=()=>toggleMenu(false);
-$('menuBag').onclick=()=>{toggleMenu(false);$('shopBtn').click()};
+$('menuBag').onclick=()=>{toggleMenu(false);openBag()};
 $('menuDex').onclick=()=>{toggleMenu(false);renderDex('')};
 $('menuTeam').onclick=()=>{toggleMenu(false);$('teamBtn').click()};
 $('menuBoxes').onclick=()=>{toggleMenu(false);openBoxes()};
@@ -2894,16 +2915,30 @@ canvas.addEventListener('mouseup',e=>{
   if(viewMode!=='side'){facing=dx>0?1:-1;setView('side');toast('👀 Side view! Drag again to go back to 3D.',2600)}
   else{setView('3d');toast('🧍 Back to 3D person view.',2600)}
 });
+function openBag(){
+  const inv=Object.keys(ITEMS).filter(k=>(state.items[k]||0)>0);
+  const useRows=inv.map(k=>`<div class="row"><span style="flex:1"><b>${ITEMS[k].name}</b> × ${state.items[k]}<br><small class="muted">${ITEMS[k].desc}</small></span><button data-use="${k}" class="secondary">Use</button></div>`).join('');
+  openPanel('🎒 Bag',`<p class="muted">🪙 Coins: <b>${state.coins}</b> · Violet Orbs: <b>${state.orbs}</b> · Potions: <b>${state.potions}</b></p><h3>Your bag</h3>${useRows||'<p class="muted">No special items yet. Buy TMs, potions and orbs at a Pokemon Center shop!</p>'}`);
+  document.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>useItem(b.dataset.use));
+}
 $('shopBtn').onclick=()=>{
-  const store=nearestHeal();const atStore=store.dist<340;
+  const store=nearestHeal();const atStore=store.dist<950;
+  if(!atStore){openPanel('🛒 Shop',`<p>🔒 The shop only works at a <b>Pokemon Center</b>!</p><p>Nearest: <b>${store.name}</b>, about <b>${Math.round(store.dist)} steps</b> away.</p><p>Go there, then press 🛒 Shop to buy <b>💿 TMs, 🧪 potions and 🟣 orbs</b>.</p>`);toast(`🛒 Shop only works at a Pokemon Center! Nearest: ${store.name}, ${Math.round(store.dist)} steps away.`,5200);return}
   const inv=Object.keys(ITEMS).filter(k=>(state.items[k]||0)>0);
   const buyRows=Object.entries(ITEMS).filter(([k])=>k!=='masterBall'&&!k.startsWith('expCrystal')).map(([k,it])=>`<div class="row"><span style="flex:1"><b>${it.name}</b> — ${it.price} coins<br><small class="muted">${it.desc} · owned: ${state.items[k]||0}</small></span><button data-buy="${k}" ${atStore&&state.coins>=it.price?'':'disabled'}>Buy</button></div>`).join('');
   const useRows=inv.map(k=>`<div class="row"><span style="flex:1"><b>${ITEMS[k].name}</b> × ${state.items[k]}<br><small class="muted">${ITEMS[k].desc}</small></span><button data-use="${k}" class="secondary">Use</button></div>`).join('');
-  openPanel(atStore?store.name:'Bag',`<p class="muted">🪙 Coins: <b>${state.coins}</b> · Violet Orbs: <b>${state.orbs}</b> · Potions: <b>${state.potions}</b></p>
-  ${atStore?`<h3>Buy items</h3><div class="row"><button id="buyOrb">Violet Orb — 80 coins</button><button id="buyPotion">Potion — 60 coins</button></div>${buyRows}`:`<p class="muted">You buy stuff at the Pokemon Center (red roof, Nurse Joy inside). Nearest: <b>${store.name}</b>, about ${Math.round(store.dist)} steps away. You can still use items from your bag anywhere.</p>`}
-  <h3>Your bag</h3>${useRows||'<p class="muted">No special items yet. Buy evolution stones and more at a town store!</p>'}`);
+  openPanel('🛒 Shop — '+store.name,`<p class="muted">🪙 Coins: <b>${state.coins}</b> · Violet Orbs: <b>${state.orbs}</b> · Potions: <b>${state.potions}</b></p>
+  ${`<h3>💿 TMs (move discs)</h3><div class="row"><span style="flex:1"><b>Buy TMs</b><br><small class="muted">Teach your pokemon new moves</small></span><button id="shopTMs">💿 Buy TMs</button></div>
+  <h3>🟣 Orbs & 🧪 Potions</h3>
+  <div class="row"><span style="flex:1"><b>🟣 Violet Orb</b> — 80 coins<br><small class="muted">Catch wild pokemon · you have ${state.orbs}</small></span><button id="buyOrb">Buy 1</button><button id="buyOrb5" class="secondary">Buy 5</button></div>
+  <div class="row"><span style="flex:1"><b>🧪 Potion</b> — 60 coins<br><small class="muted">Heal in battle · you have ${state.potions}</small></span><button id="buyPotion">Buy 1</button><button id="buyPotion5" class="secondary">Buy 5</button></div>
+  ${buyRows}`}
+  <h3>Your bag</h3>${useRows||'<p class="muted">No special items yet.</p>'}`);
+  const stm=$('shopTMs');if(stm)stm.onclick=()=>openMoveShop();
   const bo=$('buyOrb');if(bo)bo.onclick=()=>buy('orbs',80,'Violet Orb');
   const bp=$('buyPotion');if(bp)bp.onclick=()=>buy('potions',60,'Potion');
+  const bo5=$('buyOrb5');if(bo5)bo5.onclick=()=>buy('orbs',400,'5 Violet Orbs',5);
+  const bp5=$('buyPotion5');if(bp5)bp5.onclick=()=>buy('potions',300,'5 Potions',5);
   document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>buyItem(b.dataset.buy));
   document.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>useItem(b.dataset.use));
 };
@@ -2936,9 +2971,9 @@ function useItem(key){
       save();closePanel();toast(`🔷 ${SPECIES[c.species].name} gained ${amt} XP! ${c.level>before?`Level up! Lv.${before} → Lv.${c.level}! 🎉`:`XP ${c.xp}/${c.level*22} to Lv.${c.level+1}`}`,5200)}
   });
 }
-function buy(key,price,label){
+function buy(key,price,label,amount=1){
   if(state.coins<price){toast('Not enough coins. Win battles to earn more.');return}
-  state.coins-=price;state[key]++;save();closePanel();toast(`Bought 1 ${label}.`);if(battle)renderBattle();
+  state.coins-=price;state[key]+=amount;save();toast(`Bought ${label}! You now have ${state[key]}.`);if(battle)renderBattle();else $('shopBtn').click();
 }
 $('healBtn').onclick=()=>{
   const h=nearestHeal();
@@ -3112,60 +3147,62 @@ function finishTest(feedback){
 }
 $('classesBtn').onclick=openAcademy;
 let lastInteract=0;
-function doInteract(){
-  {const nr=nearestTeraRaid();if(nr.raid&&nr.dist<620){openTeraRaid(nr.raid);return}}
-  const now=Date.now();if(now-lastInteract<350)return;lastInteract=now;
-  if(battle){toast('⚔️ You are already in a battle!');return}
-  if(Math.hypot(state.x-144000,state.y-69000)<210){
+function nearestInteract(){
+  const cands=[];
+  const add=(kind,label,x,y,range,act)=>cands.push({kind,label,dist:Math.hypot(state.x-x,state.y-y),range,act});
+  // gym leaders + trainers
+  for(const tr of TRAINERS)add(tr.badge?'gym':'trainer',(tr.badge?'🏟️ ':'⚔️ ')+tr.name,tr.x,tr.y,700,()=>{
+    const team=tr.team||[[tr.species,tr.level]];
+    startBattle(makeCreature(team[0][0],team[0][1]),{trainer:tr,trainerQueue:team.slice(1),canCatch:false});});
+  // titans
+  for(const t of TITANS)if(!state.story.herbas[t.id])add('titan','◆ Titan '+t.name,t.x,t.y,750,()=>startTitanBattle(t));
+  // pokemon centers
+  for(const h of HEAL_CENTERS)add('center','🏥 '+h.name,h.x,h.y,1000,()=>{
+    openPanel('🏥 '+h.name,`<p>👩‍⚕️ Nurse Joy: “Welcome! Rest your pokemon, or buy supplies!”</p>
+    <div class="row"><button id="pcHeal">💚 Heal my team</button><button id="pcShop">🛒 Shop — TMs, potions, orbs</button></div>`);
+    $('pcHeal').onclick=()=>{closePanel();$('healBtn').click()};
+    $('pcShop').onclick=()=>$('shopBtn').click();
+});
+  // wild pokemon (nearest few only, for speed)
+  let bw=null,bd=1e18;for(const w of wilds){const d=Math.hypot(state.x-w.x,state.y-w.y);if(d<bd){bd=d;bw=w}}
+  if(bw)add('wild','🐾 Wild '+SPECIES[bw.species].name+' Lv.'+bw.level,bw.x,bw.y,700,()=>startBattle(makeCreature(bw.species,bw.level,bw.shiny),{canCatch:true,wild:bw}));
+  // tera raids
+  {const nr=nearestTeraRaid();if(nr.raid)add('raid','💎 Tera Raid',nr.raid.x,nr.raid.y,750,()=>openTeraRaid(nr.raid));}
+  // staff / principal
+  {const ns=nearestStaff();add('staff','🎓 Academy staff',ns.x||121370,ns.y||67200,550,()=>{if(ns.id==='principal')openAcademy();else enterRoom(ns.id)});}
+  // story friends
+  add('npc','⚔️ Nemo',133200,99600,550,()=>{const b=state.badges||0;const team=[['voltil',8+b*4],['emberhawk',10+b*4],['raivolt',12+b*4]];
+    toast('⚔️ Nemo: “There you are! Battle me — right now!”',5000);
+    startBattle(makeCreature(team[0][0],team[0][1]),{trainer:{id:'nemo',name:'Nemo',reward:200+b*120,badge:false,line:'Battling is the BEST!'},trainerQueue:team.slice(1),canCatch:false});});
+  add('npc','🎒 Penny',142200,99600,550,()=>{
+    if(starCount()>=9&&!state.story.pennyDone){showStory([{art:'🎒😳',title:'Penny’s secret',text:'Penny hugs her backpack. “I… I have to tell you the truth. I am Team Star’s boss. I asked you to raid the bases because I could not stop them myself. But I have to battle you now — for Team Star!”'}],()=>{
+      const team=[['cindermane',44],['brookmane',45],['voltmane',46],['fernmane',47],['frostmane',48],['ribbomane',50]];
+      startBattle(makeCreature(team[0][0],team[0][1]),{trainer:{id:'penny',name:'Penny, Team Star Boss',reward:1500,badge:false,line:'Morphkit and all its evolutions… we will give it everything!'},trainerQueue:team.slice(1),canCatch:false,penny:true});});}
+    else toast('🎒 '+pennyMessage(),7000);});
+  add('npc','🧑 Aven',151200,99600,550,()=>toast('🧑 Aven: “'+(herbaCount()>=7?'The opposite dragon is at the Mythic Shrine, northeast!':'Bramblefang is counting on the next sandwich. The Titan is marked ◆ on your minimap!')+'”',5200));
+  // team star bases, shrine, area zero
+  for(const b of STAR_BASES)if(!state.story.star[b.id])add('base','⭐ '+b.name,b.x,b.y,600,()=>startRaid(b));
+  add('shrine','✦ Mythic Shrine',246000,38400,600,()=>{
+    if(herbaCount()>=7&&!state.story.finalDone){startFinalBattle();return}
+    const mythic=!state.mythical.prismira?'prismira':!state.mythical.chronowisp?'chronowisp':choice(['prismira','chronowisp']);
+    toast('The shrine crystals sing… a mythical creature appears!');startBattle(makeCreature(mythic,24),{canCatch:true});});
+  add('areazero','◎ Area Zero gate',144000,69000,650,()=>{
     checkAreaZero();
-    if(!state.story.areaZero){
-      toast(`🔒 Area Zero is sealed. Complete every story first: Aven ${state.story.finalDone?'✅':'⬜'} · Nemo/Champion ${state.champion?'✅':'⬜'} · Penny ${state.story.pennyDone?'✅':'⬜'}`,6400);return;
-    }
+    if(!state.story.areaZero){toast(`🔒 Area Zero is sealed. Complete every story first: Aven ${state.story.finalDone?'✅':'⬜'} · Nemo/Champion ${state.champion?'✅':'⬜'} · Penny ${state.story.pennyDone?'✅':'⬜'}`,6400);return}
     if(state.story.gameComplete){toast('🏆 Area Zero: shiny Psygen is yours. The crater legendaries still roam here!',5200);return}
     showStory([{art:'🕳️✨🐱',title:'The crater core',text:'Deep in Area Zero, crystals hum. A white cat-like creature with a long green tail and green eyes floats above the core — a ✨ SHINY Psygen, Lv.70! Defeat it and it will be auto-caught. This is the final battle!'}],()=>{
-      const e=makeCreature('psygen',70,true);e.hp=Math.floor(e.maxHp*1.6);e.maxHp=e.hp;
-      startBattle(e,{canCatch:false,psygen:true});
-    });
-    return;
-  }
-  const base=STAR_BASES.find(b=>!state.story.star[b.id]&&Math.hypot(state.x-b.x,state.y-b.y)<200);
-  if(base){startRaid(base);return}
-  if(Math.hypot(state.x-142200,state.y-99600)<320){
-    if(starCount()>=9&&!state.story.pennyDone){
-      showStory([{art:'🎒😳',title:'Penny’s secret',text:'Penny hugs her backpack. “I… I have to tell you the truth. I am Team Star’s boss. I asked you to raid the bases because I could not stop them myself. But I have to battle you now — for Team Star!”'}],()=>{
-        const team=[['cindermane',44],['brookmane',45],['voltmane',46],['fernmane',47],['frostmane',48],['ribbomane',50]];
-        startBattle(makeCreature(team[0][0],team[0][1]),{trainer:{id:'penny',name:'Penny, Team Star Boss',reward:1500,badge:false,line:'Morphkit and all its evolutions… we will give it everything!'},trainerQueue:team.slice(1),canCatch:false,penny:true});
-      });
-      return;
-    }
-    toast('🎒 '+pennyMessage(),7000);return;
-  }
-  const titan=TITANS.find(t=>!state.story.herbas[t.id]&&Math.hypot(state.x-t.x,state.y-t.y)<560);
-  if(titan){startTitanBattle(titan);return}
-  if(herbaCount()>=7&&!state.story.finalDone&&Math.hypot(state.x-246000,state.y-38400)<260){startFinalBattle();return}
-  if(Math.hypot(state.x-133200,state.y-99600)<320){
-    const b=state.badges||0;
-    const nemoTeam=[['voltil',8+b*4],['emberhawk',10+b*4],['raivolt',12+b*4]];
-    toast(`⚔️ Nemo: “There you are! Battle me — right now! I never say no to a battle!”`,36000);
-    startBattle(makeCreature(nemoTeam[0][0],nemoTeam[0][1]),{trainer:{id:'nemo',name:'Nemo',reward:200+b*120,badge:false,line:'Battling is the BEST! Show me what you learned at the gyms!'},trainerQueue:nemoTeam.slice(1),canCatch:false});
-    return}
-  if(Math.hypot(state.x-151200,state.y-99600)<320){toast('🧑 Aven: “'+(herbaCount()>=7?'The opposite dragon is at the Mythic Shrine, northeast! I believe in you two!':'Bramblefang is counting on the next sandwich. The Titan is marked ◆ on your minimap — heal up, then let’s go!')+'”',5200);return}
-  if(Math.hypot(state.x-246000,state.y-38400)<220){
-    const mythic=!state.mythical.prismira?'prismira':!state.mythical.chronowisp?'chronowisp':choice(['prismira','chronowisp']);
-    toast('The shrine crystals sing… a mythical creature appears!');
-    startBattle(makeCreature(mythic,24),{canCatch:true});return;
-  }
-  const ns=nearestStaff();
-  if(ns.dist<340){if(ns.id==='principal')openAcademy();else enterRoom(ns.id);return}
-  if(academyDist()<700){toast('🎓 Walk right up to a teacher (or Principal Cleve) in front of the Academy, then Talk!');return}
-  const tr=TRAINERS.slice().sort((a,b)=>dist(state,a)-dist(state,b))[0];if(tr&&dist(state,tr)<420)
-  if(tr){const team=tr.team||[[tr.species,tr.level]];startBattle(makeCreature(team[0][0],team[0][1]),{trainer:tr,trainerQueue:team.slice(1),canCatch:false});return}
-  if(nearestHeal().dist<170){$('healBtn').click();return}
-  const w=wilds.slice().sort((a,b)=>dist(state,a)-dist(state,b))[0];
-  if(w&&dist(state,w)<460){startBattle(makeCreature(w.species,w.level,w.shiny),{canCatch:true});return}
-  const spots=[['Nemo',133200,99600],['Penny',142200,99600],['Aven',151200,99600],['Academy staff',121370,67200],['Area Zero gate',144000,69000]];
-  const near=spots.map(a=>[a[0],Math.round(Math.hypot(state.x-a[1],state.y-a[2]))]).sort((a,b)=>a[1]-b[1])[0];
-  openPanel('💬 Talk / Battle',`<p>Nothing close enough to talk to yet.</p><p>Nearest: <b>${near[0]}</b> (${near[1]} steps)${w?` · nearest wild <b>${SPECIES[w.species].name}</b> (${Math.round(dist(state,w))} steps)`:''}.</p><p>Walk closer — the button lights <b>orange</b> when someone is in range — then tap Talk / Battle again!</p>`);toast(`💬 Nothing close enough to talk to. Nearest: ${near[0]} (${near[1]} steps)${w?` · nearest wild ${SPECIES[w.species].name} (${Math.round(dist(state,w))} steps)`:''}. Walk closer, then tap Talk / Battle!`,5600);
+      const e=makeCreature('psygen',70,true);e.hp=Math.floor(e.maxHp*1.6);e.maxHp=e.hp;startBattle(e,{canCatch:false,psygen:true});});});
+  cands.sort((a,b)=>a.dist-b.dist);
+  return cands;
+}
+function doInteract(){
+  const now=Date.now();if(now-lastInteract<350)return;lastInteract=now;
+  if(battle){toast('⚔️ You are already in a battle!');return}
+  const cands=nearestInteract();
+  const near=cands.find(c=>c.dist<=c.range);
+  if(near){toast('💬 '+near.label,2600);near.act();return}
+  const top=cands.slice(0,4);
+  openPanel('💬 Talk / Battle',`<p>Nothing close enough yet. Nearest things to interact with:</p>${top.map(c=>`<p>${c.label} — <b>${Math.round(c.dist)} steps</b></p>`).join('')}<p>Walk closer — the button lights <b>orange</b> and names the nearest gym, Titan, Pokemon Center, trainer or wild pokemon — then tap Talk / Battle!</p>`);
 }
 $('interactBtn').addEventListener('pointerdown',e=>{e.preventDefault();doInteract()});
 $('interactBtn').addEventListener('click',e=>{e.preventDefault();doInteract()});
