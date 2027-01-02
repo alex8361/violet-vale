@@ -73,3 +73,5 @@ MIT — see `LICENSE`.
 - **201 TM move discs** (from the player's TM screenshots): most sold for coins at Heal Centers; the strongest (power 80+, up to Giga Impact/Hyper Beam 150) are trainer/ground-only — beat trainers (first win guaranteed, rematches 30%) or pick up 60 shining discs scattered on the ground, then teach free.
 
 - **Recoil + status conditions**: Brave Bird/Flare Blitz/Double-Edge recoil 1/3, Takedown Rush/Wild Charge 1/4. Burn/poison chip HP each turn, paralysis can stop a move, confusion can cause self-hits; Nurse Joy cures all.
+
+- **Academy teacher rooms** (🎓 Classes at Violet Academy): Math (Ms. Digit), Nursing (Ms. Mend), Biology (Dr. Fern), Art (Ms. Palette), Physical Training (Coach Dash), Cooking (Chef Basil), History (Mr. Chronicle), Music (Ms. Melody). Each room has a 3-question test: 40 coins per correct answer, perfect score wins a prize item.
