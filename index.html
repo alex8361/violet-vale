@@ -86,7 +86,7 @@
 <canvas id="game"></canvas>
 
 <div class="hud">
-  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V89 · monster adventure</small></div>
+  <div class="card" id="title">LEGENDS OF VALE<small>BUILD V91 · monster adventure</small></div>
   <div class="card" id="objective"><b>Objective:</b> <span id="objectiveText">Choose your first partner.</span></div>
   <div class="card" id="coinPill" title="Coins earned from trainer and wild battles">🪙 <b id="coinCount">500</b></div>
   <div class="card" id="trainPill" title="Your training level: creatures above it will disobey">🎓 Training Lv.<b id="trainCount">10</b></div>
@@ -196,7 +196,7 @@
 
 <script>
 'use strict';
-const BUILD = 'V89';
+const BUILD = 'V91';
 const WORLD = {w:288000,h:192000}; // HUGE map: each section is about 100,000 steps across
 const MOVES = {
   'Tackle':{type:'normal',power:40,acc:100}, 'Quick Jab':{type:'normal',power:40,acc:100},
@@ -1803,7 +1803,7 @@ function drawObjectSide(o,sx,gy,sc){
     ctx.fillStyle='#f8fafc';ctx.beginPath();ctx.moveTo(sx-o.r*.42*sc,gy-o.r*1.52*sc);ctx.lineTo(sx,gy-o.r*2.1*sc);ctx.lineTo(sx+o.r*.42*sc,gy-o.r*1.52*sc);ctx.lineTo(sx+o.r*.18*sc,gy-o.r*1.34*sc);ctx.lineTo(sx,gy-o.r*1.48*sc);ctx.lineTo(sx-o.r*.2*sc,gy-o.r*1.32*sc);ctx.closePath();ctx.fill();
   }else if(o.kind==='building'&&o.b.name==='Pokemon Center'){
     // Pokémon Center like the picture: giant red ball-disc roof, banner, glass center, Nurse Joy inside
-    const b=o.b,cw=300*sc;
+    const b=o.b;sc=sc*1.8;const cw=300*sc;
     ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(sx,gy,cw*.62,14*sc,0,0,7);ctx.fill();
     // glass center body
     ctx.fillStyle='#e0f2fe';ctx.fillRect(sx-105*sc,gy-150*sc,210*sc,150*sc);
@@ -1932,6 +1932,12 @@ function drawMinimapSmall(){
   for(const h of HEAL_CENTERS)ctx.fillText('✚',mx+h.x/WORLD.w*mw,my+h.y/WORLD.h*mh+4);
   ctx.font='900 13px system-ui';for(const r of TERA_RAIDS)if(!(state.raidsDone||[]).includes(r.id))ctx.fillText('💎',mx+r.x/WORLD.w*mw,my+r.y/WORLD.h*mh+4);
   ctx.fillStyle='#7c2d12';ctx.font='900 11px system-ui';for(const t of TITANS)if(!state.story.herbas[t.id])ctx.fillText('◆',mx+t.x/WORLD.w*mw,my+t.y/WORLD.h*mh+4);
+  // 🎓 Academy marker
+  const ax=mx+121370/WORLD.w*mw,ay=my+65000/WORLD.h*mh;
+  ctx.fillStyle='rgba(124,58,237,.9)';ctx.beginPath();ctx.arc(ax,ay,11,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+  ctx.font='13px system-ui';ctx.fillText('🎓',ax,ay+4.5);
+  ctx.fillStyle='#fff';ctx.font='900 10px system-ui';ctx.strokeStyle='rgba(0,0,0,.65)';ctx.lineWidth=3;
+  ctx.strokeText('Academy',ax,ay-15);ctx.fillText('Academy',ax,ay-15);
   // YOU are here — pulsing red marker
   const px=mx+state.x/WORLD.w*mw,py=my+state.y/WORLD.h*mh,pulse=7+Math.sin(performance.now()/280)*2.5;
   ctx.strokeStyle='rgba(220,38,38,.75)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(px,py,pulse+5,0,7);ctx.stroke();
